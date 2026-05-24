@@ -1,0 +1,2845 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+
+
+\usetheme{Madrid}
+%\usecolortheme{seahorse}
+\definecolor{azul}{rgb}{0.75,0.75,0.95}
+\definecolor{Green2}{RGB}{0,102,42}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{red}{RGB}{210,0,0}
+\definecolor{tomato}{RGB}{255,99,71}
+\definecolor{color1}{RGB}{0, 0, 139}
+
+%  \usecolortheme[RGB={229,70,65}]{structure}
+  % \usecolortheme[RGB={237, 170, 125}]{structure} bege
+  \setbeamercolor{structure}{fg=Green2}
+  \setbeamercolor{alerted text}{fg=black}
+ % \setbeamercolor{block title}{fg=black, bg=pink}
+
+ \setbeamertemplate{navigation symbols}{} 
+
+
+
+
+\usepackage{eqnarray,amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{verbatim} % for multi-line comments
+\usepackage{tikz-network}
+\usepackage{colortbl}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{trees}
+\usetikzlibrary{graphs}
+\thispagestyle{empty}
+\usepackage{pgf, tikz}
+
+\usepackage{lmodern}
+\usepackage{tcolorbox}
+
+
+\usetikzlibrary{shapes,arrows}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{verbatim}
+\usepackage{amsthm}
+\usepackage{subcaption}
+\usepackage[lined,ruled,linesnumbered]{algorithm2e}
+
+\setbeamertemplate{theorems}[numbered]
+
+\newtheorem{mlemma}{Lemma}
+
+\newtheorem*{definition*}{Definition}
+
+\setbeamertemplate{page number in head/foot}[framenumber]
+\beamertemplatenavigationsymbolsempty
+
+\def\bq{\mbox{\kern.1ex\protect\raisebox{-1.3ex}[0pt][0pt]{''}\kern-.1ex}}
+\def\eq{\mbox{\kern-.1ex``\kern.1ex}}
+\def\ifundefined#1{\expandafter\ifx\csname#1\endcsname\relax }%
+\ifundefined{uv}%
+        \gdef\uv#1{\bq #1\eq}
+\fi
+
+\newcommand{\ds}[1]{\textcolor{color1}{#1}}
+\newcommand{\dsb}[1]{\textbf{\textcolor{color1}{#1}}}
+\newcommand{\observar}[1]{{\textcolor{violet}{\uppercase{#1}}}}
+
+
+\AtBeginSection[]{
+  \begin{frame}
+  \begin{centering}
+    {\usebeamerfont{section name}\usebeamercolor[fg]{section name}}
+    \vskip1em\par
+    \begin{beamercolorbox}[sep=12pt,center]{part title}
+      \usebeamerfont{section title}\textbf{\LARGE\insertsection}\par
+    \end{beamercolorbox}
+  \end{centering}
+  \end{frame}
+}
+
+\AtBeginSubsection[]{
+  \begin{frame}
+  \begin{centering}
+    {\usebeamerfont{subsection name}\usebeamercolor[fg]{subsection name}}
+    \vskip1em\par
+    \begin{beamercolorbox}[sep=12pt,center]{part title}
+      \usebeamerfont{section title}\textbf{\Large\insertsubsection}\par
+    \end{beamercolorbox}
+  \end{centering}
+  \end{frame}
+}
+
+
+
+
+%====================================================
+%========== DEFINITION OF AUTHORS ETC...=============
+%====================================================
+\author[Thailsson Clementino]{Student: Thailsson Clementino \\ Advisor: Rosiane de Freitas }
+\institute[PPGI/UFAM]{}
+\title[Algorithms and Complexity of GTSP-rd]{Algorithms and Complexity of Graphical Traveling Salesman Problem with Release Dates}
+
+  \subtitle{Master Qualifying Exam}
+%\subtitle{Subtitle}
+\date[MSc Quali Exam - 28 May, 2025]{28 May, 2025}
+
+
+\usepackage[style=authoryear,backend=bibtex]{biblatex}
+\bibliography{referencias}
+
+%====================================================
+%========== BEGINNING OF DOCUMENT ===================
+%====================================================
+\begin{document}
+
+\begin{frame}
+
+  \begin{center}
+    \small
+    Universidade Federal do Amazonas \\ Instituto de Computação \\  Programa de Pós-Graduação em Informática
+  \end{center}
+
+  \titlepage
+
+  % \vspace{1em}
+
+  % \hfill
+  % \includegraphics[height=1.2cm]{fig/logoAlgOX.png}
+	% \hspace{0.5em}
+  % \includegraphics[height=1.3cm]{fig/icomp.jpeg}
+  % \hspace{0.5em}
+  % \includegraphics[height=1.3cm]{fig/ufam.png}
+	% \hspace{0.5em}
+  
+  % \vspace{1em}
+
+	
+\end{frame}
+
+\section[Contents]{}
+\frame{
+	\frametitle{Contents}
+  \tableofcontents
+}
+
+
+\section{Introduction}
+
+\begin{frame}{Traveling Salesman Problem}
+  The Traveling Salesman Problem (TSP) is a well-known combinatorial optimization problem that seeks to determine
+   the shortest possible route to visit a given set of cities exactly once and return to the origin city. 
+   \footfullcite{cook2011traveling} \footfullcite{junger1995traveling}.
+
+
+    \vspace{1em}
+
+   \hfill
+   \includegraphics[width=0.5\textwidth]{fig/TSP_US.png}
+  
+\end{frame}
+
+
+% \begin{frame}{Growing Dynamism in Delivery Problems}
+
+%   With the increasing dynamism in routing problems, where \dsb{orders are placed throughout the day}, there is a growing need for real-time route adaptation.
+  
+%   \vspace{0.5cm}
+  
+%   This enviroment contributes for variants of TSP that incorporate \dsb{temporal availability}.
+
+%  \end{frame}
+  
+
+% \begin{frame}{TSP in Dynamic Environments}
+%   \begin{itemize}
+%     \item Classical problems like the \dsb{Traveling Salesman Problem (TSP)} assume all data is known beforehand.
+%     \item In dynamic scenarios, \dsb{deliveries arrive over time} — not all at once.
+%     \item This demands \dsb{flexible routing strategies} that adapt to newly available information.
+% \end{itemize}
+
+%   \vspace{0.5cm}
+
+  
+%   This enviroment contributes for variants of TSP that incorporate \dsb{temporal availability}.
+
+% \end{frame}
+
+
+\begin{frame}{TSP in a Complete Graph}
+  \dsb{TSP} is modeled as a graph $G = (V, E)$, where:
+  \begin{itemize}
+    \item each \dsb{vertex} $v \in V$ is a \dsb{city};
+    \item each edge $\{u,v\} \in E$ is a \dsb{road} with distance $d_{uv}$.
+  \end{itemize}
+  \vspace{0.3em}
+  
+  \dsb{Goal:} Find a \dsb{minimum-cost Hamiltonian cycle} — a tour that visits each city once and returns to the start.
+  
+  \pause
+  \vspace{1em}
+  
+  \vspace{0.5em}
+  If the graph is \dsb{not Hamiltonian}, we:
+  \begin{itemize}
+    \item \dsb{transform it} in a complete graph by defining $d_{uv}$ as the \dsb{shortest path}
+    from $u$ to $v$ in the original graph (\cite{hargrave1962relation}\footfullcite{hargrave1962relation}).
+  \end{itemize}
+\end{frame}
+
+
+
+
+% GTSP
+\begin{frame}{Applications}
+  
+  Solving the TSP and its variants for specific classes of graphs has significant practical implications mainly in routing systems.
+  
+  % \vspace{-1em}   
+  
+  \begin{columns}
+    \begin{column}{0.45\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=0.6\textwidth,height=2.25cm]{fig/bejin_cycle.png}
+        \caption{Beijing Cycle}
+      \end{figure}
+    \end{column}
+    
+    
+    \begin{column}{0.45\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[width=0.6\textwidth,height=2.25cm]{fig/barcelona-grid.jpeg}
+        \caption{Barcelona Grid}
+      \end{figure}
+    \end{column}
+  \end{columns}
+  
+  \begin{figure}
+    \centering
+    \includegraphics[height=2.5cm]{fig/mpu_caterpillar.png}
+    \caption{Caterpillar graph formed on road in Amazon rainforest}
+  \end{figure}
+  
+  
+\end{frame}
+
+
+\begin{frame}{Graphical Traveling Salesman Problem}
+  
+  \begin{block}{Definition (\cite{cornuejols1985traveling})}
+    Given a simple connected graph \( G = (V, E) \). A \dsb{tour} on $G$ is a sequence of nodes
+    $T = [v_1, \cdots, v_i, v_{i+1}, \cdots, v_p, v_{p+1}]$ such that \( \{v_{i}, v_{i+1}\} \in E \), $v_1 = v_{p+1}$, and each 
+    node of $V$ appears \dsb{at least once} in $T$.
+    Each edge $\{v_i, v_{i+1}\} \in E$ is associated with a travel time (distance), denoted by \(d_{v_i, v_{i+1}}\). 
+    The total distance traveled on a tour is determined by \( d_{T} = \sum_{i=0}^{p}d_{v_i, v_{i+1}} \). 
+    
+    \vspace{1em}
+    
+    The \dsb{Graphical Traveling Salesman Problem} (GTSP), consists of finding a tour on $G$ of minimum cost.
+  \end{block}
+  
+  \vspace{3em}
+  
+  \hrule 
+  
+  \vspace{0.3em}
+  
+  \footnotesize{\fullcite{cornuejols1985traveling}}
+\end{frame}
+
+
+\begin{frame}{Graphical Traveling Salesman Problem}
+  
+  There are results in the literature that addressed the GTSP for different graph classes. 
+  
+  \begin{table}[H]
+    
+    \resizebox{1.025\textwidth}{!}{
+      
+      \hspace{-1.5em}
+      \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Graph Class}                 & \textbf{Paper}                                                                                           & \textbf{Algorithm Approach} \\ \hline
+        \textbf{Rectangular Warehouse Graph} & \cite{ratliff1983order}                                                                                 & Dynamic Programming         \\ \hline
+        \textbf{Series-Parallel}             & \cite{cornuejols1985traveling}                                                                          & Dynamic Programming         \\ \hline
+        \textbf{Halin Graph}                 & \begin{tabular}[c]{@{}c@{}}\cite{cornuejols1983halin}\\ \cite{cornuejols1985travelingcut}\end{tabular} & Recursion                   \\ \hline
+      \textbf{Prismatic Graph}             & \cite{cornuejols1985travelingcut}                                                                       & Recursion                   \\ \hline
+      \textbf{TSP-perfect graphs}          & \cite{fonlupt1992traveling}                                                                             & Ellipsoid Method            \\ \hline
+      \textbf{r-sum composed graphs}       & \cite{fonlupt1993dynamic}                                                                               & Dynamic Programming         \\ \hline
+    \end{tabular}
+    
+    }
+  \end{table}
+
+\end{frame}
+
+\begin{frame}{TSP-rd}
+
+  In dynamic delivery settings, \dsb{orders are placed throughout the day}.
+  This has led to TSP variants that account for \dsb{temporal availability}.
+  One of the most recent variations is the \dsb{Traveling Salesman Problem with release dates (TSP-rd)} 
+  (\cite{archetti2015complexity}\footfullcite{archetti2015complexity}).
+
+  \vspace{1em}
+
+  \begin{itemize}
+    \item  An origin city is named as \ds{depot}. 
+    \item Each city has an associated \ds{release date}, which is the \ds{earliest time} that the tour 
+    containing this city can begin. 
+    % \item It is possible that the solution could be composed by \ds{several tours beginning and ending at depot}.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  
+  \begin{tcolorbox}[colback=color1!10,colframe=color1!70!black,title=What is GTSP-rd?]
+    \small
+    We study the \alert{Graphical Traveling Salesman Problem with release dates (GTSP-rd)}, 
+  a variation of \textbf{TSP-rd} where the problem is solved directly on the given graph (not necessarily complete).
+  \end{tcolorbox}
+  
+  \vspace{1em}
+  \pause
+  
+  \begin{tcolorbox}[colback=Green2!10,colframe=Green2!70!black,title=Initial Question]
+    \centering
+    \Large
+    \textbf{For which graph classes does GTSP-rd admit a polynomial-time solution?}
+  \end{tcolorbox}
+  
+\end{frame}
+
+
+\begin{frame}{Path-like graphs}
+  We are interested in graph classes whose we can build with paths as main structural components.
+  Here, we refer to these graphs as \dsb{Path-like graphs}.
+  
+  \begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.3\textwidth}
+      \centering
+      \resizebox{0.8\textwidth}{!}{
+        \begin{tikzpicture}
+          \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+          \node[vertex] (0) at (0,0) {};
+          \node[vertex] (1) at (1,0) {};
+          \node[vertex] (2) at (-1,0) {};
+          \node[vertex] (3) at (2,0) {};
+          \node[vertex] (4) at (3,0) {};
+          \node[vertex] (5) at (4,0) {};
+          \node[vertex] (6) at (0,1) {};
+          \node[vertex] (7) at (0,-1) {};
+          \node[vertex] (8) at (0,-2) {};
+          
+          \draw (0) -- (1) -- (3) -- (4) -- (5);
+          \draw (0) -- (7) -- (8);
+          \draw (0) -- (6);
+          \draw (0) -- (2);
+        \end{tikzpicture}}
+        \caption{Subdivided star}
+        \label{fig:star_sub}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \resizebox{0.6\textwidth}{!}{
+          \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \node[vertex] (0) at (0,0) {};
+            \foreach \x in {1,2,3,4} {
+              \node[vertex] (\x) at ({1.5*cos(\x*90)}, {1.5*sin(\x*90)}) {};
+              \draw (0) -- (\x);
+              }
+            \end{tikzpicture}}
+            \caption{Star graph}
+            \label{fig:star}
+          \end{subfigure}
+          \hfill
+          \begin{subfigure}[b]{0.3\textwidth}
+            \centering
+            \resizebox{0.8\textwidth}{!}{
+              \begin{tikzpicture}
+                \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+                \foreach \x in {0,1,2,3,4} {
+                  \node[vertex] (\x) at (\x,0) {};
+                  }
+                  \foreach \x in {0,1,2,3} {
+                    \pgfmathtruncatemacro{\y}{\x+1}
+                    \draw (\x) -- (\y);
+                    }
+                  \end{tikzpicture}}
+                  \caption{Path graph}
+                  \label{fig:path}
+                \end{subfigure}
+                
+    % \vspace{0.5cm}
+    
+    \begin{subfigure}[b]{0.3\textwidth}
+      \centering
+      \resizebox{0.4\textwidth}{!}{
+        \begin{tikzpicture}
+          \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+          \foreach \x in {0,1,2,3,4,5,6,7} {
+            \node[vertex] (\x) at ({cos(\x*45)}, {sin(\x*45)}) {};
+            }
+            \foreach \x in {0,1,2,3,4,5,6} {
+              \pgfmathtruncatemacro{\y}{mod(\x+1,8)}
+                \draw (\x) -- (\y);
+                }
+                \draw (0) -- (7);
+        \end{tikzpicture}}
+        \caption{Cycle graph}
+        \label{fig:cycle}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \resizebox{0.8\textwidth}{!}{
+          \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4} {
+              \node[vertex] (\x) at (\x,0) {};
+              }
+            \foreach \x in {0,1,2,3} {
+              \pgfmathtruncatemacro{\y}{\x+1}
+              \draw (\x) -- (\y);
+              }
+              \node[vertex] (5) at (1,1) {};
+              \node[vertex] (6) at (3,-1) {};
+              \draw (1) -- (5);
+              \draw (3) -- (6);
+            \end{tikzpicture}}
+            \caption{Caterpillar graph}
+            \label{fig:caterpillar}
+          \end{subfigure}
+          \hfill
+          \begin{subfigure}[b]{0.3\textwidth}
+            \centering
+            \resizebox{0.8\textwidth}{!}{
+              \begin{tikzpicture}
+                \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4} {
+              \node[vertex] (\x) at (\x,0) {};
+              }
+              \foreach \x in {0,1,2,3} {
+                \pgfmathtruncatemacro{\y}{\x+1}
+                \draw (\x) -- (\y);
+            }
+            \node[vertex] (5) at (1,1) {};
+            \node[vertex] (6) at (3,-1) {};
+            \node[vertex] (7) at (1.5,1.5) {};
+            \node[vertex] (8) at (3.5,-1.5) {};
+            \draw (1) -- (5) -- (7);
+            \draw (3) -- (6) -- (8);
+          \end{tikzpicture}}
+          \caption{Lobster graph}
+          \label{fig:lobster}
+        \end{subfigure}
+        \label{fig:graphs}
+      \end{figure}
+      
+      
+    \end{frame}
+    
+
+
+    \section{Research Question and Goals}
+    
+    
+    \begin{frame}{Research Question}
+      
+      \vspace{1.5cm}
+      
+      \centering
+      \dsb{
+        {\Large\textbf{Can improved asymptotic upper bounds be achieved}}\\[1em]
+        {\Large\textbf{for the GTSP-rd in path-like graphs?}}}
+        
+      \end{frame}
+  
+
+
+\begin{frame}{Goals}
+  \begin{block}{Main Goal}
+    Propose algorithms with better asymptotic computational complexity for solving the Graphical
+     Traveling Salesman Problem with Release Dates (GTSP-rd) on Path-like graphs.
+  \end{block}
+\end{frame}
+
+
+\begin{frame}{Goals}
+  \begin{block}{Secondary Goals}
+
+    \begin{itemize}
+      \item Investigate and characterize the structural properties of Path-like graphs that enable the development of polynomial-time algorithms for GTSP-rd.
+      \item Provide formal proofs of optimality for the proposed algorithms, ensuring their
+      correctness and exactness in solving GTSP-rd.
+      \item Provide complexity analysis for the proposed algorithms, giving its respective
+      asymptotic upper bound in $O$-notation.
+    \end{itemize}
+
+  \end{block}
+\end{frame}
+
+\begin{frame}{Research Nature and Approach}
+  \begin{block}{Type and Objective}
+  \begin{itemize}
+      \item \textbf{Basic Research}: Theoretical foundations in algorithm design, computational complexity, and graph theory.
+      \item \textbf{Explanatory}: Seeks to understand how structural graph properties affect GTSP-rd complexity.
+  \end{itemize}
+  \end{block}
+  
+  \begin{block}{Approach and Tools}
+  \begin{itemize}
+      \item \textbf{Qualitative Approach}: Formal modeling and asymptotic analysis of algorithms.
+      \item \textbf{Tools:} Graph Theory, Recursion, Recurrence Relations, Dynamic Programming, Complexity Theory, Formal Proofs.
+      \item \textbf{Documentation:} LaTeX for writing and structuring results.
+  \end{itemize}
+  \end{block}
+  
+  % \centering
+  % \includegraphics[width=0.25\textwidth]{graph-icon.png}
+  % \hspace{0.5cm}
+  % \includegraphics[width=0.25\textwidth]{complexity-icon.png}
+  
+  \end{frame}
+  
+  % % Slide 2 - Methodological Procedures
+  % \begin{frame}{Methodological Steps}
+  % \small
+  % \begin{enumerate}
+  %     \item \structure{Literature Review}: Survey of GTSP/GTSP-rd and existing algorithms.
+  %     \item \structure{GTSP-rd Properties}: Study impact of density, scheduling, connectivity.
+  %     \item \structure{Algorithm Analysis and Improvement}: Evaluate and propose better bounds for known classes.
+  %     \item \structure{Graph Class Selection}: Investigate path, star, cycle, tree, etc., for tractable cases.
+  %     \item \structure{Formal Proofs}: Ensure correctness and complexity of proposed methods.
+  %     \item \structure{Dissemination}: Write articles, present at events, refine through feedback.
+  %     \item \structure{Documentation}: Record development and write dissertation.
+  % \end{enumerate}
+  
+  % \vspace{0.3cm}
+  % \centering
+  % % \includegraphics[width=0.45\textwidth]{workflow-icon.png}
+  
+  % \end{frame}
+
+\begin{frame}{Research Schedule}
+  
+  \begin{table}[H]
+    
+    \resizebox{1.02\textwidth}{!}{
+      \hspace{-1.5em}
+    \begin{tabular}{|l|cc|cccc|ccc|}
+        \hline
+        \multicolumn{1}{|c|}{\multirow{2}{*}{\textbf{Activities}}}     & \multicolumn{2}{c|}{\textbf{2023}}             & \multicolumn{4}{c|}{\textbf{2024}}                                                                                                        & \multicolumn{3}{c|}{\textbf{2025}}                                  \\ \cline{2-10} 
+        \multicolumn{1}{|c|}{}                                         & \multicolumn{1}{c|}{\textbf{Q3}*} & \textbf{Q4} & \multicolumn{1}{c|}{\textbf{Q1}} & \multicolumn{1}{l|}{\textbf{Q2}} & \multicolumn{1}{l|}{\textbf{Q3}} & \multicolumn{1}{l|}{\textbf{Q4}} & \multicolumn{1}{l|}{\textbf{Q1}} & \multicolumn{1}{l|}{\textbf{Q2}} & \multicolumn{1}{l|}{\textbf{Q3}*} \\ \hline
+        Complete Mandatory and Optional Subjects                       & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{}}   & \textbf{}                        & \multicolumn{1}{c|}{\textbf{}}   & \multicolumn{1}{c|}{\textbf{}} & \textbf{}                        \\ \hline
+        Periodic Meeting with Supervisor                               & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{\textbf{X}}}   &  \textbf{X}                        & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}} & \textbf{}                        \\ \hline
+        Literature Review                                              & \multicolumn{1}{c|}{\textbf{}}   & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{}}   & \textbf{}                        & \multicolumn{1}{c|}{\textbf{}}   & \multicolumn{1}{c|}{\textbf{}}      & \textbf{}                  \\ \hline
+        Analysis of Structural Properties of GTSP-rd                   & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{X}}   & \textbf{X}                       & \multicolumn{1}{c|}{\textbf{X}}  &  \multicolumn{1}{c|}{\textbf{X}}         & \textbf{}        \\ \hline
+        Analysis and Improvement of Existing Algorithms                & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  &                                  & \multicolumn{1}{c|}{}            &    \multicolumn{1}{c|}{\textbf{}}      & \textbf{} \\ \hline
+        Selection of Graph Classes     & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}                       & \multicolumn{1}{c|}{}            &             \multicolumn{1}{c|}{\textbf{}}                    & \textbf{} \\ \hline
+        Preparation of Articles and Participation in Events & \multicolumn{1}{c|}{}            &        \textbf{X}    & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}                       & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}} & \textbf{X}                       \\ \hline
+        Dissertation Writing                                           & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{}}            & \multicolumn{1}{c|}{\textbf{X}}            &     \textbf{X}                             & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}& \textbf{X}                       \\ \hline
+        Qualification Exam and Dissertation Presentation               & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            &                                  & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}}             & \textbf{X}          \\ \hline
+        \end{tabular}}
+\end{table}
+
+\vspace{2em}
+
+{\footnotesize\textbf{*} The beginning of this master work was in the August 2023, and final prevision is in August 2025.}
+
+\end{frame}
+
+
+
+
+\section{Graphical Traveling Salesman Problem with release dates (GTSP-rd)}
+
+
+\begin{frame}{The Meaning of \texttt{Graphical}}
+
+  \begin{tcolorbox}[colback=color1!5,colframe=color1!60!black,title=Problem in Previous Works]
+  \small
+  Previous recent works on \dsb{TSP-rd} often propose solutions for specific graph classes, but still model the problem as a \alert{complete graph}.
+  \medskip
+  
+  \centering
+  \Large\alert{This causes a mismatch between the problem definition and solution approach.}
+  \end{tcolorbox}
+  
+  \vspace{1em}
+  \pause
+  
+  \begin{tcolorbox}[colback=Green2!5,colframe=Green2!60!black,title=Our Definition]
+  \small
+  To include \dsb{specific graph classes} as input we define the \alert{Graphical Traveling Salesman Problem with release dates (GTSP-rd)}.
+  \medskip
+  
+  This generalizes the approach similar to the \dsb{Graphical TSP}.
+  \end{tcolorbox}
+  
+  \vspace{1em}
+  
+  \end{frame}
+
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \small
+
+      \begin{block}{Definition: GTSP-rd} 
+
+        Given a simple connected graph \( G = (V, E) \), \( V = \{0\} \cup N \):
+        
+        \scriptsize
+        \begin{itemize}
+          \item The vertex \( 0 \) denotes the initial vertex (\textit{depot});
+          \item\( N = \{1, \ldots, |N|\} \) represents the \textit{customers} to be visited.
+        \end{itemize} 
+
+        \small
+        
+        \( d_{ij}  \) - \ds{travel time} between $i$ and $j$, $\forall (i,j) \in E$.
+    
+        \vspace{0.5em}
+
+        \( r_i \geq 0 \) -  the earliest moment when the item to be delivered at vertex $i$ 
+        can depart from the depot, $\forall i \in N$.
+
+      \end{block}  
+    
+  
+      \begin{center}
+        \resizebox{0.45\textwidth}{!}{
+          \begin{tikzpicture}
+            % Define the vertices
+            \node[draw] (0) at (0,0) {0};
+            \node[draw,circle] (1) at (1,1.5) {1};
+            \node[draw,circle] (2) at (1,-1.5) {2};
+            \node[draw,circle] (3) at (-1,-2) {3};
+            \node[draw,circle] (4) at (-1,1.5) {4};
+            \node[draw,circle] (5) at (2,0) {5};
+            \node[draw,circle] (6) at (3,1) {6};
+            \node[draw,circle] (7) at (2.5,-1.5) {7};
+            \node[draw,circle] (8) at (-2,0.3) {8};
+            \node[draw,circle] (9) at (-2,-1) {9};
+            \node[draw,circle] (10) at (-3,-2) {10};
+            %
+            \node[above=0.1em of 1, blue] {$r_1 = 7$};
+            \node[right=0.1em of 5, blue] {$r_5 = 10$};
+            \node[above=0.1em of 6, blue] {$r_6 = 15$};
+            \node[below=0.1em of 7, blue] {$r_7 = 4$};
+            \node[below=0.1em of 2, blue] {$r_2 = 2$};
+            \node[below=0.1em of 3, blue] {$r_3 = 3$};
+            \node[right=0.1em of 9, blue] {$r_9 = 5$};
+            \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+            \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+            \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+            
+            
+          
+            % Draw the highlighted edges with labels
+            \draw (0) -- (1) node[midway, left] {\scriptsize 1};
+            \draw (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+            \draw (0) -- (5) node[midway, above] {\scriptsize 1};
+            \draw (6) -- (5) node[midway, above] {\scriptsize 7};
+            \draw (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+            \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+            \draw (2) -- (7) node[midway, below] {\scriptsize 2};
+            \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+            \draw (4) -- (0) node[pos=0.4, right] {\scriptsize 2};
+            \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+            \draw (4) -- (8) node[midway, above] {\scriptsize 2};
+            \draw (8) -- (9) node[midway, left] {\scriptsize 3};
+            \draw (0) -- (9) node[midway, above] {\scriptsize 5};
+            \draw (3) -- (9) node[pos=0.7, below] {\scriptsize 2};
+            \draw (3) -- (2) node[midway, below] {\scriptsize 3};
+            \draw (10) -- (9) node[midway, above] {\scriptsize 1};
+            
+          \end{tikzpicture}
+        }  
+      \end{center}
+\end{frame}
+
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \small
+  \begin{block}{Definition}
+    A \dsb{route} $\mathcal{R}$ is a walk in $G$ that starts and ends at depot. $\mathcal{R} = [v_0, v_1, \dots , $$ v_s, s_{s+1}]$, where $v_0 = v_{s+1} = 0$ and: 
+    
+    \small
+
+    \begin{itemize}
+      \item $S = \{v_1,\dots , v_s \} \subseteq N$
+      \item $(v_k, v_{k+1}) \in E , \forall k \in \{0, 1, \dots, s\}$  
+    \end{itemize}
+  \end{block}
+
+\begin{columns}
+  \begin{column}{0.55\textwidth}
+    \resizebox{\textwidth}{!}{
+      \begin{tikzpicture}
+        % Define the vertices
+        \node[draw] (0) at (0,0) {0};
+        \node[draw,circle] (1) at (1,1.5) {1};
+        \node[draw,circle] (2) at (1,-1.5) {2};
+        \node[draw,circle] (3) at (-1,-2) {3};
+        \node[draw,circle] (4) at (-1,1.5) {4};
+        \node[draw,circle] (5) at (2,0) {5};
+        \node[draw,circle] (6) at (3,1) {6};
+        \node[draw,circle] (7) at (2.5,-1.5) {7};
+        \node[draw,circle] (8) at (-2,0.3) {8};
+        \node[draw,circle] (9) at (-2,-1) {9};
+        \node[draw,circle] (10) at (-3,-2) {10};
+        %
+        \node[above=0.1em of 1, blue] {$r_1 = 7$};
+        \node[right=0.1em of 5, blue] {$r_5 = 10$};
+        \node[above=0.1em of 6, blue] {$r_6 = 15$};
+        \node[below=0.1em of 7, blue] {$r_7 = 4$};
+        \node[below=0.1em of 2, blue] {$r_2 = 2$};
+        \node[below=0.1em of 3, blue] {$r_3 = 3$};
+        \node[right=0.1em of 9, blue] {$r_9 = 5$};
+        \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+        \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+        \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+        
+        
+      
+        % Draw the highlighted edges with labels
+        \draw[->,line width=0.6mm, draw=orange] (0) -- (1) node[midway, left] {\scriptsize 1};
+        \draw[->,line width=0.6mm, draw=orange] (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+        \draw[->,line width=0.6mm, draw=orange] (5) -- (0) node[midway, above] {\scriptsize 1};
+        \draw[->,line width=0.6mm, draw=orange] (6) -- (5) node[pos=0.3, left] {\scriptsize 7};
+        \draw[->,line width=0.6mm, draw=orange] (5) -- (6);
+        \draw (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+        \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+        \draw (2) -- (7) node[midway, below] {\scriptsize 2};
+        \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+        \draw (4) -- (0) node[pos=0.4, right] {\scriptsize 2};
+        \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+        \draw (4) -- (8) node[midway, above] {\scriptsize 2};
+        \draw (8) -- (9) node[midway, left] {\scriptsize 3};
+        \draw (0) -- (9) node[midway, above] {\scriptsize 5};
+        \draw (3) -- (9) node[pos=0.7, below] {\scriptsize 2};
+        \draw (3) -- (2) node[midway, below] {\scriptsize 3};
+        \draw (10) -- (9) node[midway, above] {\scriptsize 1};
+
+      \end{tikzpicture}
+    } 
+  \end{column}
+
+  \begin{column}{0.40 \textwidth}
+    $ \mathcal{R} = [0, 1, 5,6,5,0 ]$
+  \end{column}
+\end{columns}
+  
+
+\end{frame}
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \begin{block}{Definition}
+    The vertices within \( S \) are divided into two sets:
+    
+    \begin{itemize}
+      \item \ds{delivery vertices} $S^d$, which contains the vertices where deliveries are made.
+      \item \ds{traverse vertices} $S^t$, \( S^t = S\setminus S^d \).
+    \end{itemize}  
+  \end{block}
+
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}
+          % Define the vertices
+          \node[draw] (0) at (0,0) {0};
+          \node[draw,circle] (1) at (1,1.5) {1};
+          \node[draw,circle] (2) at (1,-1.5) {2};
+          \node[draw,circle] (3) at (-1,-2) {3};
+          \node[draw,circle] (4) at (-1,1.5) {4};
+          \node[draw,circle] (5) at (2,0) {5};
+          \node[draw,circle] (6) at (3,1) {6};
+          \node[draw,circle] (7) at (2.5,-1.5) {7};
+          \node[draw,circle] (8) at (-2,0.3) {8};
+          \node[draw,circle] (9) at (-2,-1) {9};
+          \node[draw,circle] (10) at (-3,-2) {10};
+          %
+          \node[above=0.1em of 1, blue] {$r_1 = 7$};
+          \node[right=0.1em of 5, blue] {$r_5 = 10$};
+          \node[above=0.1em of 6, blue] {$r_6 = 8$};
+          \node[below=0.1em of 7, blue] {$r_7 = 4$};
+          \node[below=0.1em of 2, blue] {$r_2 = 2$};
+          \node[below=0.1em of 3, blue] {$r_3 = 3$};
+          \node[right=0.1em of 9, blue] {$r_9 = 5$};
+          \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+          \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+          \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+          
+          
+        
+          % Draw the highlighted edges with labels
+          \draw[->,line width=0.6mm, draw=orange] (0) -- (1) node[midway, left] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=orange] (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (0) node[midway, above] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=orange] (6) -- (5) node[pos=0.3, left] {\scriptsize 7};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (6);
+          \draw (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+          \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+          \draw (2) -- (7) node[midway, below] {\scriptsize 2};
+          \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+          \draw (4) -- (0) node[pos=0.4, right] {\scriptsize 2};
+          \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+          \draw (4) -- (8) node[midway, above] {\scriptsize 2};
+          \draw (8) -- (9) node[midway, left] {\scriptsize 3};
+          \draw (0) -- (9) node[midway, above] {\scriptsize 5};
+          \draw (3) -- (9) node[pos=0.7, below] {\scriptsize 2};
+          \draw (3) -- (2) node[midway, below] {\scriptsize 3};
+          \draw (10) -- (9) node[midway, above] {\scriptsize 1};
+          
+          % \draw[->, line width=1mm, red] (B) -- (C) node[midway, right] {Label 2};
+          % \draw[->, line width=1mm, red] (C) -- (A) node[midway, left] {Label 3};
+        \end{tikzpicture}
+      } 
+    \end{column}
+  
+    \begin{column}{0.40 \textwidth}
+      
+      $ \mathcal{R} = [0, 1, 5,6,5,0 ]$
+      $S^d = \{1,6\}, S^t = \{5\}$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \begin{block}{Definition}
+    
+    The total \ds{distance traveled on a route }is determined by $d_\mathcal{R} = \sum_{k=0}^{s}d_{(v_k,v_{k+1})}$.
+
+    \vspace{1em}
+
+    The \ds{dispatch time} of a route $T_{\mathcal{R}}$ is defined as the moment the salesman departs from the depot to serve
+    the set $S^d$, $ T_\mathcal{R} \geq \max_{v \in S^d} \{r_v\} $.
+
+  \end{block}
+
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}
+          % Define the vertices
+          \node[draw] (0) at (0,0) {0};
+          \node[draw,circle] (1) at (1,1.5) {1};
+          \node[draw,circle] (2) at (1,-1.5) {2};
+          \node[draw,circle] (3) at (-1,-2) {3};
+          \node[draw,circle] (4) at (-1,1.5) {4};
+          \node[draw,circle] (5) at (2,0) {5};
+          \node[draw,circle] (6) at (3,1) {6};
+          \node[draw,circle] (7) at (2.5,-1.5) {7};
+          \node[draw,circle] (8) at (-2,0.3) {8};
+          \node[draw,circle] (9) at (-2,-1) {9};
+          \node[draw,circle] (10) at (-3,-2) {10};
+          %
+          \node[above=0.1em of 1, blue] {$r_1 = 7$};
+          \node[right=0.1em of 5, blue] {$r_5 = 10$};
+          \node[above=0.1em of 6, blue] {$r_6 = 8$};
+          \node[below=0.1em of 7, blue] {$r_7 = 4$};
+          \node[below=0.1em of 2, blue] {$r_2 = 2$};
+          \node[below=0.1em of 3, blue] {$r_3 = 3$};
+          \node[right=0.1em of 9, blue] {$r_9 = 5$};
+          \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+          \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+          \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+          
+          
+        
+          % Draw the highlighted edges with labels
+          \draw[->,line width=0.6mm, draw=orange] (0) -- (1) node[midway, left] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=orange] (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (0) node[midway, above] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=orange] (6) -- (5) node[pos=0.3, left] {\scriptsize 7};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (6);
+          \draw (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+          \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+          \draw (2) -- (7) node[midway, below] {\scriptsize 2};
+          \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+          \draw (4) -- (0) node[pos=0.4, right] {\scriptsize 2};
+          \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+          \draw (4) -- (8) node[midway, above] {\scriptsize 2};
+          \draw (8) -- (9) node[midway, left] {\scriptsize 3};
+          \draw (0) -- (9) node[midway, above] {\scriptsize 5};
+          \draw (3) -- (9) node[pos=0.7, below] {\scriptsize 2};
+          \draw (3) -- (2) node[midway, below] {\scriptsize 3};
+          \draw (10) -- (9) node[midway, above] {\scriptsize 1};
+          
+          % \draw[->, line width=1mm, red] (B) -- (C) node[midway, right] {Label 2};
+          % \draw[->, line width=1mm, red] (C) -- (A) node[midway, left] {Label 3};
+        \end{tikzpicture}
+      } 
+    \end{column}
+  
+    \begin{column}{0.40 \textwidth}
+     
+      $ \mathcal{R} = [0, 1, 5,6,5,0 ]$
+      $S^d = \{1,6\}, S^t = \{5\}$ \\
+      $T_\mathcal{R} = 8$,
+      $d_\mathcal{R} = 21$
+
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \begin{block}{Definition}
+    A \dsb{solution} to GTSP-rd consists of a sequence of $x$ routes 
+    \( \mathcal{R}_1, \mathcal{R}_2, \dots, \mathcal{R}_x \) containing the vertices set \( S_1,S_2, \dots, S_x \).
+    
+    \vspace{0.5em}
+
+    A solution to GTSP-rd is \ds{feasible} if
+    
+    \small
+    \begin{itemize}
+      \item All the set vertices $S_1^d, S_2^d, \cdots, S_x^d$ form a partition of $N$.
+      \item and the routes are performed one after other:
+      \begin{itemize}
+        \item \( T_{\mathcal{R}_{1}} < T_{\mathcal{R}_{2}} < \dots < T_{\mathcal{R}_{x}} \)
+        \item \( T_{\mathcal{R}_{i-1}}+d_{\mathcal{R}_{i-1}} \leq T_{\mathcal{R}_{i}}
+        \quad \forall i \in \{2,3, \cdots, n\} \) 
+      \end{itemize}
+    \end{itemize}
+  \end{block}
+
+  \small
+
+  \vspace{-0.3em}
+\end{frame}
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}
+          
+          \node[draw] (0) at (0,0) {0};
+          \node[draw,circle] (1) at (1,1.5) {1};
+          \node[draw,circle] (2) at (1,-1.5) {2};
+          \node[draw,circle] (3) at (-1,-2) {3};
+          \node[draw,circle] (4) at (-1,1.5) {4};
+          \node[draw,circle] (5) at (2,0) {5};
+          \node[draw,circle] (6) at (3,1) {6};
+          \node[draw,circle] (7) at (2.5,-1.5) {7};
+          \node[draw,circle] (8) at (-2,0.3) {8};
+          \node[draw,circle] (9) at (-2,-1) {9};
+          \node[draw,circle] (10) at (-3,-2) {10};
+          %
+          \node[above=0.1em of 1, blue] {$r_1 = 7$};
+          \node[right=0.1em of 5, blue] {$r_5 = 10$};
+          \node[above=0.1em of 6, blue] {$r_6 = 8$};
+          \node[below=0.1em of 7, blue] {$r_7 = 4$};
+          \node[below=0.1em of 2, blue] {$r_2 = 2$};
+          \node[below=0.1em of 3, blue] {$r_3 = 3$};
+          \node[right=0.1em of 9, blue] {$r_9 = 5$};
+          \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+          \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+          \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+        
+          % Draw the highlighted edges with labels
+          \draw[->,line width=0.6mm, draw=orange] (0) -- (1) node[midway, left] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=orange] (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (0) node[midway, below] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=green] (5) to[bend right=20] (0);
+          \draw[->,line width=0.6mm, draw=orange] (6) -- (5) node[pos=0.3, left] {\scriptsize 7};
+          \draw[->,line width=0.6mm, draw=orange] (5) -- (6);
+          \draw[->,line width=0.6mm, draw=green] (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+          \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+          \draw[->,line width=0.6mm, draw=green] (2) -- (7) node[midway, below] {\scriptsize 2};
+          \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+          \draw[->,line width=0.6mm, draw=green] (0) -- (4) node[pos=0.4, right] {\scriptsize 2};
+          \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+          \draw[->,line width=0.6mm, draw=green] (4) -- (8) node[midway, above] {\scriptsize 2};
+          \draw[->,line width=0.6mm, draw=green] (8) -- (9) node[pos=0.3, left] {\scriptsize 3};
+          \draw[->,line width=0.6mm, draw=purple] (0) -- (9) node[midway, above] {\scriptsize 5};
+          \draw[->,line width=0.6mm, draw=purple] (9) -- (0);
+          \draw[->,line width=0.6mm, draw=green] (9) -- (3) node[pos=0.2, below] {\scriptsize 2};
+          \draw[->,line width=0.6mm, draw=green] (3) -- (2) node[midway, below] {\scriptsize 3};
+          \draw[->,line width=0.6mm, draw=purple] (10) -- (9) node[pos=0.3, above] {\scriptsize 1};
+          \draw[->,line width=0.6mm, draw=purple] (9) -- (10);
+          
+          % \draw[->, line width=1mm, red] (B) -- (C) node[midway, right] {Label 2};
+          % \draw[->, line width=1mm, red] (C) -- (A) node[midway, left] {Label 3};
+        \end{tikzpicture}
+      } 
+    \end{column}
+  
+    \begin{column}{0.5 \textwidth}
+    
+
+      % \begin{itemize}
+        Route \textcolor{green}{$\mathcal{R}_1$}
+        
+        $T_{\mathcal{R}_1} = 5, d_{\mathcal{R}_1} = 17$ \\ 
+        $ \mathcal{R}_1 = [0,4, 8, 9,3,2,7,5,0]$
+        $ S^d_{1} = \{4, 8, 9,3,2,7\}$
+        
+        \vspace{1em}
+
+        Route \textcolor{orange}{$\mathcal{R}_2$}
+
+        $T_{\mathcal{R}_2} = 22, d_{\mathcal{R}_2} = 21$ \\
+        $ \mathcal{R}_2 = [0,1 5,6,5,0]$\\
+        $ S^d_{2} = \{1,5,6\}$
+
+        \vspace{1em}
+
+        Route \textcolor{purple}{$\mathcal{R}_3$}
+
+         $T_{\mathcal{R}_3} = 43, d_{\mathcal{R}_3} = 12$   
+        
+        $ \mathcal{R}_3 = [0,9,10,9,0]$\\
+        $ S^d_{3} = \{10\}$
+
+        % \end{itemize}
+      
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\begin{frame}{Graphical Traveling Salesman Problem with release dates}
+  We are interested in the solutions that optimize two objective functions:
+  
+  \begin{itemize}
+    \item \dsb{GTSP-rd(distance)} - a big deadline $D$ to complete all routes in the distribution is
+     given, and it seeks to minimize the total distance traveled $\sum_{i=1}^{x} d_{\mathcal{R}_i}$.
+    \item \dsb{GTSP-rd(time)} - no deadline is given, and the total time 
+    needed to complete all routes $T_{\mathcal{R}_{x}}+d_{\mathcal{R}_{x}}$ is minimized.
+  \end{itemize}
+
+  \pause 
+
+  \vspace{2em}
+
+  Just like GTSP, the GTSP-rd are also \ds{NP-Hard}. When all release dates are equal, that is,
+    $r_1 = r_2 = \cdots = r_n$, GTSP and GTSP-rd are equivalent, making GTSP a special case of GTSP-rd.
+
+\end{frame}
+
+
+\section{Related Works}
+
+\begin{frame}{Related Works}
+  The works\footnote{\scriptsize\fullcite{archetti2015complexity}}\footnote{\scriptsize\fullcite{reyes2018complexity}} bellow address the GTSP-rd to graphs Star and Path.
+
+\begin{columns}
+  \begin{column}{0.48\textwidth}
+    \begin{center}
+      \includegraphics[width=0.95\textwidth]{fig/art1.pdf}
+    \end{center}
+  \end{column}
+
+  \begin{column}{0.48\textwidth}
+    \begin{center}
+      \includegraphics[width=0.95\textwidth]{fig/art2.pdf}
+    \end{center}
+  \end{column}
+\end{columns}
+
+
+  
+\end{frame}
+
+
+\begin{frame}{GTSP-rd on Star}
+
+  If the input is a star, and the depot is the star center the \ds{GTSP-rd can be solved in polynomial-time} in both objective functions, 
+  GTSP-rd(time) and GTSP-rd(distance). 
+
+  \vspace{1em}
+
+  \begin{columns}
+    \begin{column}{0.3\textwidth}    
+      \begin{tikzpicture}
+        \tikzset{
+            vertex/.style={
+                draw,
+                minimum size=5mm,
+                line width=0.2mm
+            }
+          }
+    
+          \node[vertex] (0) at (0,0) {};
+          \node[vertex, circle] (1) at (1.5,0) {};
+          \node[vertex, circle] (2) at (0,1.5) {};
+          \node[vertex, circle] (3) at (0,-1.5) {};
+          \node[vertex, circle] (4) at (-1.5,0) {};
+    
+          \node[vertex, circle] (5) at (-1.1,-1.1) {};
+          \node[vertex, circle] (6) at (1.1,-1.1) {};
+          \node[vertex, circle] (7) at (-1.1,1.1) {};
+          \node[vertex, circle] (8) at (1.1,1.1) {};
+          
+          \draw (1) -- (0);
+          \draw (2) -- (0);
+          \draw (3) -- (0);
+          \draw (4) -- (0);
+          \draw (5) -- (0);
+          \draw (6) -- (0);
+          \draw (7) -- (0);
+          \draw (8) -- (0);
+    
+    
+        \end{tikzpicture}
+    \end{column}
+
+    \begin{column}{0.7\textwidth}
+      The solution is composed by \ds{$n$ routes leaving} the depot, one for each vertex.
+ 
+      \begin{itemize}
+        \vspace{0.4em}
+        \item GTSP-rd(distance) - The distance traveled by Salesman is constant 
+        and equal to $\sum_{i\in N} d_{0,i}$.
+        
+        \vspace{0.4em}
+        \item GTSP-rd(time) - The optimal solution in this case is to visit the vertices in 
+        non-decreasing order of their release dates.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+% \begin{frame}{GTSP-rd on Star}
+%   These solutions are proposed in \cite{archetti2015complexity}\footfullcite{archetti2015complexity}. 
+%   \ds{An interesting question to be answered is what happen if the depot are located in a leaf.} 
+ 
+ 
+%   \begin{figure}[h]
+%    \centering
+%    \begin{tikzpicture}
+%        \tikzset{
+%            vertex/.style={
+%                draw,
+%                minimum size=5mm,
+%                font=\bfseries\large,
+%                line width=0.3mm
+%            }
+%        }
+%        \node[vertex] (1) at (0,0) {};
+%        \node[vertex,circle] (2) at (0,-2) {};
+%        \node[vertex,circle] (3) at (0,-4) {};
+%        \node[vertex,circle] (4) at (-1.5,-4) {};
+%        \node[vertex,circle] (5) at (1.5,-4) {};
+%        \node[] (6) at (0.8,-4) {$\dots$};
+ 
+%        \draw (1) -- (2);
+%        \draw (2) -- (3);
+%        \draw (2) -- (4);
+%        \draw (2) -- (5);
+ 
+%    \end{tikzpicture}
+%  \end{figure}
+
+% \end{frame}
+
+
+
+\begin{frame}{Results for GTSP-rd in Paths}
+
+  The following works proposes algorithms to solve the GTSP-rd in paths.
+
+  % \begin{table}[h]
+  %   \centering
+  %   \resizebox{\textwidth}{!}{%
+  %   \begin{tabular}{|c|c|c|c|}
+  %     \hline 
+  % \textbf{Paper}                          & \textbf{Path}      & \textbf{time}     & \textbf{distance} \\ \hline
+  % \multirow{2}{*}{\cite{archetti2015complexity}\footfullcite{archetti2015complexity}} & Depot at extremity & -                 & -                 \\ \cline{2-4} 
+  %                                         & General case       & $O(n^3)$          & $O(n^3)$          \\ \hline 
+  % \multirow{2}{*}{\cite{reyes2018complexity}\footfullcite{reyes2018complexity}}    & Depot at extremity & $O(n^2)$          & $O(n^2)$          \\ \cline{2-4} 
+  %                                         & General case       & -                 & -                 \\ \hline
+  % \end{tabular}
+  %   }
+  % \end{table}
+
+
+
+  \begin{table}[]
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|cccc|}
+    \hline
+                                     & \multicolumn{4}{c|}{\textbf{Path}}                                                                                                                                                                                     \\ \cline{2-5} 
+                                     & \multicolumn{2}{c|}{\textbf{Depot at extremity}}                                                                  & \multicolumn{2}{c|}{\textbf{General case}}                                                         \\ \cline{2-5} 
+    \multirow{-3}{*}{\textbf{Paper}} & \multicolumn{1}{c|}{\textbf{time}}                 & \multicolumn{1}{c|}{\textbf{distance}}                       & \multicolumn{1}{c|}{\textbf{time}}                   & \textbf{distance}                           \\ \hline
+    \cite{archetti2015complexity}\footfullcite{archetti2015complexity}    & \multicolumn{1}{c|}{-}                             & \multicolumn{1}{c|}{-}                                       & \multicolumn{1}{c|}{$O(n^3)$}                        & $O(n^3)$                                    \\ \hline
+    \cite{reyes2018complexity}\footfullcite{reyes2018complexity}  & \multicolumn{1}{c|}{\only<2>{\cellcolor[HTML]{32CB00}}$O(n^2)$}                      & \multicolumn{1}{c|}{$O(n^2)$}                                & \multicolumn{1}{c|}{}                                &                                             \\ \hline
+     \end{tabular} }
+    \end{table}
+
+\end{frame}
+
+
+% \section{GTSP-rd in Paths with Depot at Extremity}
+
+\begin{frame}{GTSP-rd in Paths with Depot at Extremity}
+
+  \dsb{\large Special Case:}
+
+  \vspace{1em}
+
+  A path is considered where \ds{the depot is at one of the extremity}.
+
+  \vspace{1em}
+
+  \begin{figure}[h]
+    \begin{center}
+          \begin{tikzpicture}
+            \draw 
+            (0, 0) node[circle, draw](0){0}
+            (2, 0) node[circle, draw](n){u}
+            (4, 0) node (dot){$\cdots$}
+            (6, 0) node[circle, draw](1){v};
+  
+            \path[-] (0) edge [bend left=0] node[above, font=\small] {} (n);
+            \path[-] (n) edge [bend left=0] node[above, font=\small] {} (dot);
+            \path[-] (dot) edge [bend left=0] node[above, font=\small] {} (1);
+            
+          \end{tikzpicture}
+    \end{center}
+  \end{figure}
+
+  \vspace{1em}
+
+  \(\tau_u\) denotes the distance from any vertex \(u\) to the depot.
+
+\end{frame}
+
+\begin{frame}{GTSP-rd in Paths with Depot at Extremity}
+
+  Without loss of generality, we can assume that customers index \ds{sorted by the release date in non-decreasing way.} ($r_i \leq r_{i+1}$)
+  % Sem perda de generalidade, podemos considerar os indices dos clientes \ds{ordenados 
+  % de forma não-decrescente pela data de liberação} ($r_i \leq r_{i+1}$).
+
+  \vspace{1em}
+
+\begin{center}
+  \begin{tikzpicture}
+    \Vertex[shape=rectangle,label=\textbf{0},fontsize=\large, size=.8] {0}
+        
+    \Vertex[x=2,label=\textbf{4},fontsize=\large, size=.8, style={color=white,draw=black}] {4}
+    \Text[x=2, y=-0.7]{$r_4 = 23$}
+    
+    \Vertex[x=4,label=\textbf{2},fontsize=\large, size=.8, style={color=white,draw=black}] {2}
+    \Text[x=4, y=-0.7]{$r_2 = 16$}
+
+    \Vertex[x=6,label=\textbf{3},fontsize=\large, size=.8 ,style={color=white,draw=black}] {3}
+    \Text[x=6, y=-0.7]{$r_3 = 22$}
+
+    \Vertex[x=8,label=\textbf{5},fontsize=\large, size=.8, style={color=white,draw=black}] {5}
+    \Text[x=8, y=-0.7]{$r_5 = 28$}
+
+    \Vertex[x=10,label=\textbf{1},fontsize=\large, size=.8, style={color=white,draw=black}] {1}
+    \Text[x=10, y=-0.7]{$r_1 = 15$}
+    
+    
+    % \Vertex[x=6,label=\textbf{2},fontsize=\large, size=.8] {2}
+    % \Text[x=6, y=-0.7]{$r_2 = 8$}
+  
+    % \Text[x=8, y=0.7,color=red]{\textbf{$j$}}
+    
+    \Edge[position=above,label=1,fontsize=\normalsize](0)(4)
+    \Edge[position=above,label=3,fontsize=\normalsize](4)(2)
+    \Edge[position=above,label=4,fontsize=\normalsize](2)(3)
+    \Edge[position=above,label=2,fontsize=\normalsize](3)(5)
+    \Edge[position=above,label=1,fontsize=\normalsize](5)(1)
+
+  \end{tikzpicture}  
+\end{center}
+
+\pause
+
+\begin{block}{Proposition (\cite{archetti2015complexity})}
+  Given two vertices $i$ and $j$ such that $i<j$, if $\tau_i < \tau_j$ then there exists an optimal solution such 
+  that $i$ and $j$ are delivered in the same route.
+\end{block}
+
+\end{frame}
+
+
+
+\begin{frame}{GTSP-rd in Paths with Depot at Extremity} 
+
+   It is \ds{sufficient} to consider only pairs \(i, j\) where \(i < j \text{ and } \tau_i \geq \tau_j\) as input.
+
+  
+    \vspace{1em}
+  
+    \begin{center}
+      \begin{tikzpicture}
+        \Vertex[shape=rectangle,label=\textbf{0},fontsize=\large, size=.8] {0}
+            
+        \Vertex[x=2,label=\textbf{2},fontsize=\large, size=.8, style={color=white,draw=black}] {2}
+        \Text[x=2, y=-0.7]{$r_2 = 28$}
+    
+        \Vertex[x=4,label=\textbf{1},fontsize=\large, size=.8, style={color=white,draw=black}] {1}
+        \Text[x=4, y=-0.7]{$r_1 = 15$}
+        
+        \Edge[position=above,label=10,fontsize=\normalsize](0)(2)
+        \Edge[position=above,label=1,fontsize=\normalsize](4)(1)
+    
+      \end{tikzpicture}  
+    \end{center}
+  
+  
+    \[
+      i<j \Rightarrow \tau_i \geq \tau_j  
+    \]
+  
+  \end{frame}
+
+
+  % \begin{frame}{Non-interlacing Routes}
+
+  %   \vspace{1em}
+  
+  %   \begin{definition*}
+  %     A solution $\mathcal{X} $ containing \ds{non-interlacing routes} can be characterized by the set of
+  %     customers with the highest index in each route, i.e., $\mathcal{X} = \{i_1, i_2, \dots , i_k, n\}$ with $1 \leq i_1 \leq i_2 \leq \dots \leq i_k \leq n$, 
+  %     indicating that customers $S_{1}^{d} = \{1, \dots , i_1\}$ are attended on the first route, orders $ S_{2}^{d} = \{i_{1 + 1}, \dots , i_2\}$ 
+  %     are delivered on the second route, and so on.
+  %   \end{definition*}
+    
+  %   \vspace{0.5em}
+  %   \dsb{Non-interlacing}: $S_{1}^{d} = \{1,2,3\}, S_{2}^{d} = \{4, 5, 6\}$
+  %   \\
+  %   \dsb{Interlacing}: $S_{1}^{d} = \{1, 3\}, S_{2}^{d} = \{2, 4, 5, 6\}$
+
+  %   \vspace{0.5em}
+  
+  % \end{frame}
+  
+
+\begin{frame}{Non-interlacing Routes}
+
+  We can construct a solution to GTSP-rd (time) that uses only
+  non-interlacing routes.
+
+  \dsb{Non-interlacing}: $S_{1}^{d} = \{1,2,3\}, S_{2}^{d} = \{4, 5, 6\}$
+  \\
+  \dsb{Interlacing}: $S_{1}^{d} = \{1, 3\}, S_{2}^{d} = \{2, 4, 5, 6\}$
+
+  \vspace{1em}
+
+  \begin{block}{Proposition (\cite{reyes2018complexity})}
+    \ds{Any feasible solution} for a GTSP-rd on path with the depot
+    on an extremity can be transformed into a \ds{feasible solution with non-interlacing routes},
+    without increase in the total travel time
+  \end{block}
+
+
+
+
+\end{frame}
+  
+
+
+% \begin{frame}{Non-interlacing Routes}
+
+%     The following Proposition demonstrates that the problem exhibits an \ds{optimal substructure property}.
+
+%     \begin{block}{Proposition (\cite{reyes2018complexity})}
+%       If a solution minimizing the completion time exists, then there exists an optimal
+%       non-interlacing solution $\mathcal{X} = \{v_1, v_2, \dots , v_k, n\}$ with \ds{the property that each partial solution}
+%       $\mathcal{X}_{[1,p]} = \{v_1, v_2,$ $ \dots , v_p\}$, delivering orders $\{1,\dots, v_p\}$, for $p = 1, \dots , k$, \ds{completes}
+%        the delivery of these order subsets \ds{as early as possible}.
+%     \end{block}
+
+% \end{frame}
+
+
+\begin{frame}{Recurrence Relation (\cite{reyes2018complexity})}
+
+  \ds{ \( c(i) \) is the minimum completion} time to attend the customers
+ \( \{1,\dots,i\} \) with non-interlacing routes:
+
+  \begin{equation*}
+    c(i) = 
+    \begin{cases}
+         0 , \quad \text{if } i = 0 \\
+         \displaystyle \min_{0 \leq j < i} \{\max\{c(j), r_i\} + 2\tau_{j+1}\}, \quad \text{otherwise}
+    \end{cases}
+  \end{equation*}
+
+  \vspace{1em}
+  
+  
+  \begin{itemize}
+    \item The delivery to customer $i$ can be included with other vertices $j+1, \dots, i-1$:
+    % \begin{itemize}
+    %   \item Junto com outros clientes de entrega $j+1, \dots, i-1$.
+    %   \item Criando uma nova rota contendo apenas $i$.
+    % \end{itemize}
+    
+    \vspace{-3em}
+    
+    \begin{figure}[h]
+      \begin{center}
+      \begin{tikzpicture}
+        % Defina o tamanho mínimo para todos os nós
+        \tikzstyle{every node}=[circle, draw, minimum size=0.65cm, inner sep=0]
+        
+        \draw 
+        (0, 0) node (0){0}
+          (1.5, 0) node[draw=none] (dot){$\cdots$}
+          (3, 0) node (i){i}
+          (4.5, 0) node[draw=none] (dot1){$\cdots$}
+          (6, 0) node (j1){\scriptsize{$j+1$}}
+          (7.5, 0) node (j){j}
+          (9, 0) node[draw=none] (dot2){$\cdots$};
+
+          \path[-] (0) edge [bend left=0]  (dot);
+          \path[-] (dot) edge [bend left=0]  (i);
+          \path[-] (i) edge [bend left=0]  (dot1);
+          \path[-] (dot1) edge [bend left=0]  (j1);
+          \path[-] (j1) edge [bend left=0]  (j);
+          \path[-] (j) edge [bend left=0]  (dot2);
+          
+          % Adicione os destaques e rótulos
+          \draw[thick, dashed, red] (i.north) -- (j1.north) ;
+          \draw[thick, dashed, blue] (j.north) -- (dot2.north);
+          
+          \node[draw=none] at (4.5, 0.7) {\textcolor{red}{New Route}};
+          \node[draw=none] at (8.8, 0.7) {\textcolor{blue}{Previous Route}};
+          
+          
+        \end{tikzpicture}
+      \end{center}
+    \end{figure}
+
+    % \vspace{1em}
+    
+    \pause
+
+    \item The minimum completion time to the new route including $i$ is:
+    
+    \begin{itemize}
+      \item the earliest possible dispatch time for this route: $\max\{c(j), r_i\}$,
+      \item added to the travel time of route that would be: $2\tau_{j+1}$
+    \end{itemize}
+  
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Time Complexity}
+
+  \begin{equation*}
+    c(i) = 
+    \begin{cases}
+         0 , \quad \text{if } i = 0 \\
+         \displaystyle \min_{0 \leq j < i} \{\max\{c(j), r_i\} + 2\tau_{j+1}\}, \quad \text{otherwise}
+    \end{cases}
+  \end{equation*}
+
+  \vspace{2em}
+
+
+
+  \begin{itemize}
+    \item  It is not difficult to observe that, using \ds{Dynamic Programming}, this recurrence relation can be
+     \ds{calculated in \( O(n^2) \)}.
+    
+    \item For each \( i \in N \) we need
+    to compute the terms \( \max\{c(j),r_i\} + 2\tau_{j+1} \) for minimization where \( 0 \leq j < i \).
+  \end{itemize}
+
+  
+  
+  
+   
+\end{frame}
+
+
+
+
+% \begin{frame}{GTSP-rd(distance) - minimize the total distance traveled}
+%   \ds{If} we consider a version of this problem where \ds{there is no final deadline $M$}, the
+%  optimal strategy is to wait until all packages are available. \ds{To complete a single route that includes all customers,
+%   the final cost will be $2\tau_1$}.
+
+
+%   \vspace{1em}
+
+%   \begin{figure}[h]
+%     \begin{center}
+%           \begin{tikzpicture}
+
+%             \tikzstyle{every node}=[circle, draw, minimum size=0.9cm, inner sep=0]
+
+%             \draw 
+%             (0, 0) node (0){0}
+%             (2, 0) node (n){$n$}
+%             (4, 0) node (n1){\scriptsize{$n-1$}}
+%             (6, 0) node[draw=none] (dot){$\cdots$}
+%             (8, 0) node(1){$1$};
+  
+%             \path[-] (0) edge [bend left=0] (n);
+%             \path[-] (n) edge [bend left=0]  (n1);
+%             \path[-] (n1) edge [bend left=0]  (dot);
+%             \path[-] (dot) edge [bend left=0] (1);
+            
+%           \end{tikzpicture}
+%     \end{center}
+%   \end{figure}
+
+
+%   \pause
+
+
+%   \vspace{1em}
+
+
+%  The same principle could be employed when there is a final deadline M. \dsb{We wait as long as possible to initiate the
+%    deliveries.}
+
+% \end{frame}
+
+% \begin{frame}{GTSP-rd(distance) - minimize the total distance traveled}
+
+%   \begin{itemize}
+%     \item In the \ds{first route} we incorporate all customers who are \ds{already available at the latest moment 
+%     which the customer $1$ could be dispatched ($\nu(1)$)};
+%   \end{itemize}
+
+%   \vspace{-2em}
+
+%   \begin{figure}[h]
+%     \begin{center}
+%           \begin{tikzpicture}
+
+%             \tikzstyle{every node}=[circle, draw, minimum size=0.9cm, inner sep=0]
+
+%             \draw 
+%             (0, 0) node (0){0}
+%             (2, 0) node[draw=none] (n){$\cdots$}
+%             (4, 0) node (n1){$u$}
+%             (6, 0) node (n2){\scriptsize{$u-1$}}
+%             (8, 0) node[draw=none] (dot){$\cdots$}
+%             (10, 0) node(1){$1$};
+  
+%             \path[-] (0) edge [bend left=0] (n);
+%             \path[-] (n) edge [bend left=0]  (n1);
+%             \path[-] (n1) edge [bend left=0]  (n2);
+%             \path[-] (n2) edge [bend left=0]  (dot);
+%             \path[-] (dot) edge [bend left=0] (1);
+
+            
+%             \draw[thick, dashed, red] (1.north) .. controls +(0,0.5) and +(0,0.5) .. (n2.north);
+
+%             \node[draw=none] at (8, 1.2) {\textcolor{red}{First Route}};
+            
+%             \node[draw=none] at (4, 0.7) {\textcolor{blue}{$r_u > \nu(1)$}};
+
+          
+%           \end{tikzpicture}
+%     \end{center}
+%   \end{figure}
+
+%   \pause
+%     \begin{itemize}
+%       \item we begin the second route with the first customer $u$ who has not  been included in the route with 
+%       customer $1$ at the time of the latest dispatch for $u$;
+      
+%       \item and continue in this manner until there are no more customers left.
+      
+%       \end{itemize}    
+% \end{frame}
+
+
+
+% \begin{frame}{GTSP-rd(distance) - minimize the total distance traveled}
+
+%   Let \(\nu(i)\) denote the latest time to dispatch customer \(i\) to serve the customers \(\{i, \ldots, n\}\) with 
+% non-interlacing routes.
+
+
+% \begin{equation*}\label{eq:reyes2}
+%     \nu(i) = 
+%     \begin{cases}
+%          M , \quad \text{if } i = n+1 \\
+%          \max_{ j > i} \{ \nu(j) - 2\tau_i  \mid  \nu(j) - 2\tau_i \geq r_{j-1} \}, \quad \text{otherwise.}
+%     \end{cases}
+% \end{equation*}
+
+% % \observar{maybe put some figures here to support explanation}
+
+% % As we are working with non-interlacing routes, to determine the latest time to dispatch customer $i$ 
+% % we attempt to incorporate the customer $i$ into all previously established routes, such as $\{i, \cdots , j-1\}$, and the
+% % next route begin at $j$. 
+
+% % The latest time to dispatch this route will be $\nu(j)$ (the latest time for the next route
+% %   dispatch) minus the cost of executing this route, which is $2\tau_i$. And the latest time to dispatch $i$ will be 
+% %   the maximum between all these routes. 
+  
+% %   The feasibility condition $\nu(j) - 2\tau_i \geq r_{j-1}$ ensures that the 
+% %   time of dispatch from each route is at least the greatest release date of the customers into this route, which 
+% %   is $r_{j-1}$.
+
+% \vspace{-1em}
+
+% \begin{figure}[]
+%   \begin{center}
+%      \resizebox{\textwidth}{!}{
+%         \begin{tikzpicture}
+
+%           \tikzstyle{every node}=[circle, draw, minimum size=1cm, inner sep=0]
+
+%           \draw 
+%           (0, 0) node (0){0}
+%           (2, 0) node[draw=none] (n){$\cdots$}
+%           (4, 0) node (n1){$i+3$}
+%           (6, 0) node (n2){$i+2$}
+%           (8, 0) node (n3){$i+1$}
+%           (10, 0) node (n4){$i$}
+%            (12, 0) node[draw=none] (dot){$\cdots$}
+%            (14, 0) node(1){$1$};
+
+%           \path[-] (0) edge [bend left=0] (n);
+%           \path[-] (n) edge [bend left=0]  (n1);
+%           \path[-] (n1) edge [bend left=0]  (n2);
+%           \path[-] (n2) edge [bend left=0]  (n3);
+%           \path[-] (n3) edge [bend left=0]  (n4);
+%           \path[-] (n4) edge [bend left=0]  (dot);
+%           \path[-] (dot) edge [bend left=0] (1);
+
+%           \draw[thick, dashed, red] (n4.north) .. controls +(0,1) and +(0,1) .. (n1.north);
+%           \draw[thick, dashed, red] (n4.north) .. controls +(0,0.7) and +(0,0.7) .. (n2.north);
+%           \draw[thick, dashed, red] (n4.north) .. controls +(0,0.3) and +(0,0.3) .. (n3.north);
+
+%           % \node[draw=none] at (8, 1.2) {\textcolor{red}{First Route}};
+          
+%           \node[draw=none] at (7, 1.6) {\textcolor{blue}{$\nu(j) - 2\tau_i $}};
+
+        
+%         \end{tikzpicture}
+%       }
+%   \end{center}
+% \end{figure}
+
+% \end{frame}
+
+
+% \begin{frame}{GTSP-rd(distance) - minimize the total distance traveled}
+  
+%   \begin{equation*}
+%     \nu(i) = 
+%     \begin{cases}
+%       M , \quad \text{if } i = n+1 \\
+%       \max_{ j > i} \{ \nu(j) - 2\tau_i  \mid  \nu(j) - 2\tau_i \geq r_{j-1} \}, \quad \text{otherwise.}
+%     \end{cases}
+%   \end{equation*}
+  
+%   \vspace{2em}
+  
+%   \begin{itemize}
+%     \item $\nu(1)$ can be calculated in \( O(n^2) \) time complexity.
+%     \item The minimum total distance traveled by these routes is given by \(M - \nu(1)\).
+%   \end{itemize}
+  
+  
+% \end{frame}
+
+\section{Partial Results}
+
+\begin{frame}{Results for GTSP-rd in Paths}
+
+  \begin{table}[]
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|cccc|}
+    \hline
+                                     & \multicolumn{4}{c|}{\textbf{Path}}                                                                                                                                                                                     \\ \cline{2-5} 
+                                     & \multicolumn{2}{c|}{\textbf{Depot at extremity}}                                                                  & \multicolumn{2}{c|}{\textbf{General case}}                                                         \\ \cline{2-5} 
+    \multirow{-3}{*}{\textbf{Paper}} & \multicolumn{1}{c|}{\textbf{time}}                 & \multicolumn{1}{c|}{\textbf{distance}}                       & \multicolumn{1}{c|}{\textbf{time}}                   & \textbf{distance}                           \\ \hline
+    \cite{archetti2015complexity}    & \multicolumn{1}{c|}{-}                             & \multicolumn{1}{c|}{-}                                       & \multicolumn{1}{c|}{$O(n^3)$}                        & $O(n^3)$                                    \\ \hline
+    \cite{reyes2018complexity}  & \multicolumn{1}{c|}{$O(n^2)$}                      & \multicolumn{1}{c|}{$O(n^2)$}                                & \multicolumn{1}{c|}{}                                &                                             \\ \hline
+    {\color{color1} This work} & \multicolumn{1}{c|}{\only<2>{\cellcolor[HTML]{32CB00}}{\color{color1} $O(n)$}} & \multicolumn{1}{c|}{{\color{color1} $O(n\log\log n)$}} & \multicolumn{1}{c|}{{\color{color1} \only<2>{\cellcolor[HTML]{32CB00}} $O(n^2)$}} & {\color{color1} $O(n^2 \log \log n)$} \\ \hline
+    \end{tabular} }
+    \end{table}
+
+\end{frame}
+
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  \setcounter{mlemma}{2}
+  \begin{mlemma}
+    The function $c(i)$  is non-decreasing.
+  \end{mlemma}
+
+\vspace{1em}
+
+\pause
+From this lemma, we can divide the general case of $c(i)$ into two parts.
+The first when $c(j) \leq r_i$ and other when it is false.
+
+\vspace{1em}
+
+Let $\displaystyle  k = \max_{0 \leq j \leq n}\{j \text{ }|\text{ } c(j) \leq r_i\}$: 
+ 
+\vspace{1em}
+
+  \begin{equation*}
+    c(i) = \min_{ 0 \leq j < i}
+    \begin{cases}
+    r_i + 2\tau_{j+1}, \quad \text{se } j \leq k;\\
+    c(j) + 2\tau_{j+1}, \quad \text{ otherwise.}
+    \end{cases}
+  \end{equation*}
+\end{frame}
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  \begin{equation*}
+    c(i) = \min \{
+        \min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\},
+        \min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}
+    \}
+  \end{equation*}
+
+  \vspace{1em}
+  
+  To \ds{demonstrate that $c(n)$ can be computed in $O(n)$}, we must show that the following terms 
+  can be determined in constant time for each $i \in [1\dots n]$:
+
+  \vspace{1em}
+
+  \begin{itemize}
+    \item $\displaystyle  k = \max_{0 \leq j \leq n}\{j \text{ }|\text{ } c(j) \leq r_i\}$ (Lemma 4)
+    \item  $\displaystyle\min_{0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ (Lemma 5)
+    \item $\displaystyle\min_{k < j < i}\{ c(j) + 2\tau_{j+1}\}$.  (Lemma 6)
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  \begin{mlemma}\label{lema:lk}
+    $\displaystyle k =  \max_{0\leq j \leq n}\{j \text{ } | \text{ } c(j) \leq r_i\}$ is calculated in $O(1)$ for some $i \in [1\dots n]$.
+\end{mlemma}
+
+  \vspace{1em}
+
+  \only<1-4>{
+    % \textbf{Ilustração do Processo:}
+
+    Since \ds{$c(j)$ e and release dates $r_i$ are sorted in non-decreasing way}. There is no need to consider values of $j \leq k$.
+    \begin{enumerate}
+      \item For each \(i \in N\), iterate \(j\) starting from the last stored value of \(k\).
+      \item Until finding the largest \(j\) such that \(c(j) \leq r_i\).
+      \item Store this new value as \(k\).
+  \end{enumerate}
+    }
+
+    \only<2>{
+      \begin{center}
+        \includegraphics[width=0.8\textwidth]{fig/k1.png}
+      \end{center}
+    }
+
+    \only<3>{
+      \begin{center}
+        \includegraphics[width=0.8\textwidth]{fig/k2.png}
+      \end{center}
+    }
+
+    \only<4>{
+      \begin{center}
+        \includegraphics[width=0.8\textwidth]{fig/k3.png}
+      \end{center}
+    }  
+  
+  \only<5>{
+  \textbf{Execution Time:}
+
+    \vspace{1em} 
+
+    Over the entire process, the variable \dsb{$j$} ranged sequentially from $0$ to $n-1$ in the \dsb{worst case}.
+
+    \vspace{1em}
+    \pause
+    
+
+    Hence, the \dsb{total time complexity} for computing $k \text{  ,} \forall i \in [1 \dots n]$ is \ds{$O(n)$}. 
+    And, \ds{each update} of $k$ for a specific $i$ is \ds{performed in constant amortized time} $O(1)$.
+
+  }
+\end{frame}
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  \begin{mlemma}\label{lema:l2}
+    $\displaystyle\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ is calculated in $O(1)$ for some $i \in [1 \dots n]$.
+\end{mlemma}
+
+As showed in the first Proposition, we work only with instances were for some pair $(i,j)$, 
+ $i<j \Rightarrow \tau_i \geq \tau_j$. Hence:
+  
+ \[\min_{0 \leq j \leq k}\{r_i + 2\tau_{j+1}\} = r_i + 2\tau_{k+1}\] 
+
+ 
+ It is valid because:
+ \begin{itemize}
+  \item $r_i$ is constant for each $i \in [1 \dots n];$
+  \item $\tau_k \leq \tau_j$ for each $j \in [1 \dots k-1]$.
+ \end{itemize}
+  
+ \vspace{1em}  
+
+  Then, $\displaystyle\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ can be substituted by $r_i + 2\tau_{k+1}$ and 
+  calculated in $O(1)$ time.
+
+\end{frame}
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+
+  \begin{mlemma}
+    $\displaystyle\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ is calculated in $O(1)$ for some $i \in [1 \dots n]$.
+  \end{mlemma}
+
+  \vspace{1em}
+
+  \begin{itemize}
+    \item Let  \(a_j = c(j) + 2\tau_{j+1}\).
+    \item The objective is to find the \ds{minimum value \(a_j\)} such that \(k < j < i\).
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  To achieve this, we can use a structure called \dsb{minqueue}, which is nothing but 
+    a queue with a \dsb{find\_min} operation, besides the operations of \texttt{enqueue(x)} and \texttt{dequeue(x)}. 
+  
+    \vspace{2em}
+    
+    These operations could be implemented in:
+    \begin{itemize}
+      \item  amortized $O(1)$ time complexity (\cite{brass2008advanced}\footfullcite{brass2008advanced})
+      \item  $O(1)$ in the worst case (\cite{sundar1989worst}\footfullcite{sundar1989worst}). 
+    \end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+
+  \begin{center}
+    $\min_{k < j < i}\{a_j\}$ 
+  \end{center}
+
+  \vspace{1em}
+
+  For each $i$, we efficiently generate a corresponding $k$ in $O(1)$ time, where $k < i$.
+
+  \begin{itemize}
+    \item insert the element $a_{i-1}$ into the \texttt{minqueue} (\texttt{enqueue($a_{i-1}$)})
+    \item remove all $a_j$ (\texttt{dequeue($a_{j}$)}) for $j \in [k'+1, k]$, where $k'$ represents the value of $k$ from the 
+    previous iteration.
+  \end{itemize} 
+ 
+
+  \pause 
+  
+  \vspace{1em}
+
+  Thus $O(n)$ Insertion operations and $O(n)$ removal operations will be performed. 
+  Compute $\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ for each $i \in [1,n]$ is performed in constant time $O(1)$.
+
+  % \vspace{1em}
+
+  % \begin{itemize}
+  %   \item Os \ds{elementos são mantidos ordenados na fila}, de modo que a resposta está na cabeça da fila;
+  % \end{itemize}
+
+\end{frame}
+
+
+
+
+% \begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+
+
+% A possible implementation described in \cite{brass2008advanced} uses a double-ended queue.
+
+% \vspace{1em}
+
+%   \only<1>{
+%   \includegraphics[width=\textwidth]{fig/deq_1.png}
+% }
+
+% \only<2>{
+%   \dsb{\Large enqueue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_2.png}
+% }
+
+
+% \only<3>{
+%   \dsb{\Large enqueue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_3.png}
+% }
+
+
+% \only<4>{
+%   \dsb{\Large enqueue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_4.png}
+% }
+
+% \only<5>{
+%   \dsb{\Large enqueue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_5.png}
+% }
+
+
+% \only<6>{
+
+% \dsb{\Large dequeue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_6.png}
+% }
+
+% \only<7>{
+
+% \dsb{\Large dequeue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_7.png}
+% }
+
+% \only<8>{
+
+% \dsb{\Large dequeue:}
+
+%   \includegraphics[width=\textwidth]{fig/deq_8.png}
+% }
+
+
+% \end{frame}
+
+
+% \begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+%   Thus $O(n)$ Insertion operations and $O(n)$ removal operations will be performed.
+
+%   \vspace{1em}
+
+%   We can thus conclude 
+%     that computing $\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ for each $i \in [1,n]$ is performed in constant time $O(1)$.
+% \end{frame}
+
+
+\begin{frame}{Proposed Solution for GTSP-rd (time) in $O(n)$}
+  
+  We can rewrite the recurrence as:
+
+  \begin{equation*}\label{eq:e2}
+    c(i) = \min \{
+        r_i + 2\tau_{k+1},
+        \min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}
+    \}
+  \end{equation*}
+
+  \begin{theorem}
+    The time complexity to calculate $c(n)$ using the equation:  
+    $c(i) = \min \{
+      r_i + 2\tau_{k+1},
+      \min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}
+  \} 
+  $
+  is $O(n)$.
+  \end{theorem}
+
+  \begin{proof}
+    Lemmas 4, 5, and 6 demonstrate that the two terms in the recurrence relation of 
+Equation can be computed in constant time for each $i \in [1 \dots n]$. As the operation to determine the
+ minimum of two values has constant cost, \(c(n)\) can be calculated in \(O(n)\).
+  \end{proof}
+\end{frame}
+
+
+\begin{frame}{Algorithm}
+  \begin{center}
+    \resizebox{0.7\textwidth}{!}{
+      \begin{algorithm}[H]
+        \DontPrintSemicolon
+        \SetKwInOut{Input}{Input}
+        \SetKwInOut{Output}{Output}
+    
+        \Input{$n$: number of vertices, $r_i$: release dates, $\tau_i$: travel time from $i$ to depot, $i \in [1, n]$.}
+        \Output{$c[i]$: completion time for each node $i \in [1, n]$.}
+    
+    
+            $Q \gets minqueue()$ \;
+            $k \gets 0$ \;
+           $c[0] \gets 0$ \;       
+            $c[i] \gets \infty \quad \forall i \in [1,n] $ \;
+    
+            \;
+            \For{$i \leftarrow 1$ \KwTo $n$}{
+    
+                \While{$k < n$ \textbf{and} $c(k+1) \leq r_i$}{
+                    $k \gets k + 1$ \;
+                    Q.\texttt{dequeue($a_{k}$)} \;
+                }   
+    
+               \;
+    
+               
+                $\min_{ki} \gets $  $Q$.\texttt{find\_min()} \;
+                $c[i] \gets min(r_i + 2\tau_{k+1},\min_{ki} )$\;
+                $a_i \gets c[i] + 2\tau_{i+1}$ \;
+    
+                \;
+                Q.\texttt{enqueue($a_{i-1}$)}\; 
+            }
+    
+         \caption{GTSP-rd(time) MinQueue in path with depot at the extremity}\label{alg}
+    \end{algorithm}
+    }
+\end{center}
+
+\end{frame}
+
+
+
+% \section{GTSP-rd in Arbitrary Path}
+
+\begin{frame}{GTSP-rd in an Arbitrary Path}
+
+  If we remove the vertex $0$ from a path, will remain two connected components: \ds{left vertices $N_l$} and 
+  the \ds{right vertices $N_r$}.
+
+  % such that $N = N_l \cup N_r$. 
+  % Additionally, let $n_l = |N_l|$, $n_r = |N_r|$, and $n_r + n_l = n$.
+
+%   We use the following notation in this section. To the vertices in $N_l$, release dates and distance are 
+%  denoted by $r_i^{l}$ and $\tau_{i}^{l}$ respectively. The same are valid to vertices in $N_r$, which are 
+%  denoted as $r_i^{r}$ and $\tau_{i}^{r}$. As we are only treating two sides separately to build the 
+%  routes, the Propositions \ref{prop:p3}, \ref{prop:p1} and \ref{prop:p2} still holds for
+%   each side separately. Without loss of generality and we relabel the indices of vertices of
+%    $N_l$ and $N_r$ to $\{1, 2, \ldots, n_l\}$  and $\{1, 2, \l  dots, n_r\}$ in such way that 
+%    $r_i^{l} \leq r_{i+1}^{l}$ for $i \in N_l$ and $r_i^{r} \leq r_{i+1}^{r}$ for $i \in N_r$. 
+%   Based on Proposition \ref{prop:p3}, to the left (right) side, 
+%   $i<j \Rightarrow \tau_{i}^{l} \geq \tau_{i}^{l}$ ($\tau_{i}^{r} \geq \tau_{i}^{r}$).
+
+
+  \begin{center}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}
+
+     \tikzset{
+         vertex/.style={
+             draw,
+             minimum size=6mm,
+             font=\bfseries\large,
+             line width=0.2mm
+         }
+       }
+
+       \node[vertex, circle] (l1) at (-6,0) {};
+       \node[vertex, circle] (l2) at (-4.5,0) {};
+       \node[] (ldots) at (-3,0) {$\cdots$};
+       \node[vertex, circle] (ln) at (-1.5,0) {};
+       \node[vertex] (0) at (0,0) {0};
+       \node[vertex, circle] (rn) at (1.5,0) {};
+       \node[] (rdots) at (3,0) {$\cdots$};
+       \node[vertex, circle] (r2) at (4.5,0) {};
+       \node[vertex, circle] (r1) at (6,0) {};
+     
+       \draw (l1) -- (l2);
+       \draw (l2) -- (ldots);  
+       \draw (ldots) -- (ln);
+       \draw (ln) -- (0);
+       \draw (0) -- (rn);
+       \draw (rn) -- (rdots);
+       \draw (rdots) -- (r2);
+       \draw (r2) -- (r1);
+       
+       \draw[thick, dashed, red] (l1.north) .. controls +(0,0.3) and +(0,0.3) .. (ln.north);
+
+       \draw[thick, dashed, red] (r1.north) .. controls +(0,0.3) and +(0,0.3) .. (rn.north);
+
+       
+      \node[draw=none] at (-3.75, 1) {\textcolor{blue}{$N_l$}};
+      \node[draw=none] at (3.75, 1) {\textcolor{blue}{$N_r$}};
+
+     \end{tikzpicture}
+     }
+ \end{center}  
+
+
+\vspace{1em}
+
+\pause 
+
+ \ds{A route} in a path $P$ \ds{with customers belonging to both sets} $N_r$ and $N_l$ can 
+be transformed into \ds{two disjointed routes}. Each of these routes exclusively contains customers from one side, 
+maintaining equivalent costs.
+
+\end{frame}
+
+
+\begin{frame}{GTSP-rd in an Arbitrary Path - Notation}
+
+
+  \begin{columns}
+    \begin{column}{0.1\textwidth}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      
+        To the vertices in $N_l$:
+      
+        \begin{itemize}
+          \item $r_i^l$ release dates
+          \item $\tau_i^l$ distance.
+        \end{itemize}
+  
+    \end{column}
+
+
+    \begin{column}{0.45\textwidth}
+     
+      
+      To the vertices in $N_r$:
+    
+      \begin{itemize}
+        \item $r_i^r$ release dates
+        \item $\tau_i^r$ distance.
+      \end{itemize}
+
+  \end{column}
+  \end{columns}
+
+
+  \begin{center}
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}
+
+     \tikzset{
+         vertex/.style={
+             draw,
+             minimum size=6mm,
+             font=\bfseries\large,
+             line width=0.2mm
+         }
+       }
+
+       \node[vertex, circle] (l1) at (-6,0) {};
+       \node[vertex, circle] (l2) at (-4.5,0) {};
+       \node[] (ldots) at (-3,0) {$\cdots$};
+       \node[vertex, circle] (ln) at (-1.5,0) {};
+       \node[vertex] (0) at (0,0) {0};
+       \node[vertex, circle] (rn) at (1.5,0) {};
+       \node[] (rdots) at (3,0) {$\cdots$};
+       \node[vertex, circle] (r2) at (4.5,0) {};
+       \node[vertex, circle] (r1) at (6,0) {};
+     
+       \draw (l1) -- (l2);
+       \draw (l2) -- (ldots);  
+       \draw (ldots) -- (ln);
+       \draw (ln) -- (0);
+       \draw (0) -- (rn);
+       \draw (rn) -- (rdots);
+       \draw (rdots) -- (r2);
+       \draw (r2) -- (r1);
+       
+       \draw[thick, dashed, red] (l1.north) .. controls +(0,0.3) and +(0,0.3) .. (ln.north);
+
+       \draw[thick, dashed, red] (r1.north) .. controls +(0,0.3) and +(0,0.3) .. (rn.north);
+
+       
+      \node[draw=none] at (-3.75, 1) {\textcolor{blue}{$N_l$}};
+      \node[draw=none] at (3.75, 1) {\textcolor{blue}{$N_r$}};
+
+     \end{tikzpicture}
+     }
+ \end{center}  
+
+\end{frame}
+
+
+\begin{frame}{GTSP-rd in an Arbitrary Path}
+
+  As we are only treating two sides separately to build the routes, the Proposition 1 and Lemmas 1 and 2 still holds
+   for each side separately
+
+
+  \begin{figure}[h]
+    \begin{center}
+      \resizebox{\textwidth}{!}{
+       \begin{tikzpicture}
+            \draw 
+            (-6, 0) node[circle, draw] (l1){1}
+            (-4.5, 0) node[circle, draw] (l2){2}
+            (-3, 0) node (ldot){$\cdots$}
+            (-1.5, 0) node[circle, draw](ln){$n_l$}
+            (0, 0) node[draw](0){0}
+            (1.5, 0) node[circle, draw](rn){$n_r$}
+            (3, 0) node (dot){$\cdots$}
+            (4.5, 0) node[circle, draw] (2){2}
+            (6, 0) node[circle, draw](1){1};
+        
+            \path[-] (0) edge [bend left=0] node[above, font=\tiny] {} (rn);
+            \path[-] (0) edge [bend left=0] node[above, font=\tiny] {} (ln);
+            \path[-] (rn) edge [bend left=0] node[above, font=\tiny] {} (dot);
+            \path[-] (dot) edge [bend left=0] node[above, font=\tiny] {} (2);
+            \path[-] (1) edge [bend left=0] node[above, font=\tiny] {} (2);
+            \path[-] (ln) edge [bend left=0] node[above, font=\tiny] {} (ldot);
+            \path[-] (ldot) edge [bend left=0] node[above, font=\tiny] {} (l2);
+            \path[-] (l1) edge [bend left=0] node[above, font=\tiny] {} (l2);
+            
+        \end{tikzpicture}
+        }
+    \end{center}
+    \caption{An arbitrary Path instance with the depot in an arbitrary vertex\label{fig:p_instance}.}
+ \end{figure}
+
+\end{frame}
+
+
+\begin{frame}{Solution $O(n^2)$ for GTSP-rd (time)}
+
+  \ds{$c(i,j)$ is the minimum completion time} to attend the customers $\{1,\dots,i\} \subseteq N_l$ and
+   $\{1,\dots,j\} \subseteq N_r$.
+
+   \begin{equation*}\label{eq:rr2}
+        c(i,j) = 
+        \begin{cases}
+            0, \quad \text{if } i = j = 0\\
+            \min\{L(i,j),R(i,j)\}, \quad \text{otherwise }
+        \end{cases}
+    \end{equation*}
+
+  \vspace{1em}
+
+To compute $c(i,j)$, we select the optimal choice between:
+
+\begin{itemize}
+  \item customer $j$ into a non-interlacing route to the right of depot $R(i,j)$
+ \item  customer $i$ into a non-interlacing route to the left of depot $L(i,j)$.
+\end{itemize} 
+  
+\end{frame}
+
+
+\begin{frame}{Solution $O(n^2)$ for GTSP-rd (time)}
+  The recurrence relations $L(i,j)$ and $R(i,j)$ for each $i,j$ with $i \in N_l$ and $j \in N_r$ calculate the best 
+  choice for each side only containing customers of this side.
+
+  \begin{equation*}\label{eq:rr2_L}
+      L(i,j) = \min \{
+          r_i^{l} + 2\tau_{k_j^l+1}^{l},
+          \min_{k_j^l < w < i}\{ c(w,j) + 2\tau_{w+1}^{l} \}
+      \}
+  \end{equation*}
+
+  
+
+  \begin{equation*}\label{eq:rr2_R}
+      R(i,j) = \min \{
+          r_j^{r} + 2\tau_{k_i^r+1}^{r},
+          \min_{k_i^r < w < j}\{ c(i,w) + 2\tau_{w+1}^{r} \}
+      \}
+  \end{equation*}
+
+  \vspace{-1em}
+
+  \begin{figure}[h]
+    \begin{center}
+
+      \resizebox{1.025\textwidth}{!}{
+
+      \hspace{-1.5em}
+    \begin{tikzpicture}
+      % Defina o tamanho mínimo para todos os nós
+      \tikzstyle{every node}=[circle, draw, minimum size=0.75cm, inner sep=0]
+      
+      \draw 
+
+      (-1.1, 0) node[draw=none] (ldot){$\cdots$}
+      (-2.2, 0) node (i){$i$}
+      (-3.3, 0) node[draw=none] (ldot1){$\cdots$}
+      (-4.4, 0) node (wl1){\scriptsize{$w+1$}}
+      (-5.5, 0) node (wl){$w$}
+      (-6.6, 0) node[draw=none] (ldot2){$\cdots$}
+
+        (0, 0) node (0){0}
+        (1.1, 0) node[draw=none] (dot){$\cdots$}
+        (2.2, 0) node (j){$j$}
+        (3.3, 0) node[draw=none] (dot1){$\cdots$}
+        (4.4, 0) node (wr1){\scriptsize{$w+1$}}
+        (5.5, 0) node (wr){$w$}
+        (6.6, 0) node[draw=none] (dot2){$\cdots$};
+
+        \path[-] (0) edge [bend left=0]  (dot);
+        \path[-] (0) edge [bend left=0]  (ldot);
+        \path[-] (dot) edge [bend left=0]  (j);
+        \path[-] (ldot) edge [bend left=0]  (i);
+        
+        \path[-] (j) edge [bend left=0]  (dot1);
+        \path[-] (i) edge [bend left=0]  (ldot1);
+
+
+        \path[-] (dot1) edge [bend left=0]  (wr1);
+        \path[-] (ldot1) edge [bend left=0]  (wl1);
+        
+        \path[-] (wr1) edge [bend left=0]  (wr);
+        \path[-] (wl1) edge [bend left=0]  (wl);
+
+        \path[-] (wr) edge [bend left=0]  (dot2);
+        \path[-] (wl) edge [bend left=0]  (ldot2);
+        
+        % Adicione os destaques e rótulos
+
+        \draw[thick, dashed, red] (i.north) -- (wl1.north) ;
+        \draw[thick, dashed, blue] (wl.north) -- (ldot2.north);
+
+        \draw[thick, dashed, red] (j.north) -- (wr1.north) ;
+        \draw[thick, dashed, blue] (wr.north) -- (dot2.north);
+        
+        \node[draw=none] at (3.2, 0.7) {\textcolor{red}{New Route}};
+        \node[draw=none] at (6.2, 0.7) {\textcolor{blue}{Previous Route}};
+
+        \node[draw=none] at (-3.4, 0.7) {\textcolor{red}{New Route}};
+        \node[draw=none] at (-6.3, 0.7) {\textcolor{blue}{Previous Route}};
+        
+        
+      \end{tikzpicture}
+      }
+    \end{center}
+  \end{figure}  
+\end{frame}
+
+
+\begin{frame}{Solution $O(n^2)$ for GTSP-rd (time)}
+  \begin{mlemma}\label{lemma:subp}
+    The number of subproblems of $c(n_l,n_r)$ are the order of $O(n^2)$.
+\end{mlemma}
+
+\begin{mlemma}\label{lemma:constant}
+  For each $i \in N_l$ and $j \in N_r$, $c(i,j)$ can be computed in $O(1)$.
+\end{mlemma}   
+\end{frame}
+
+
+
+\begin{frame}{Solution $O(n^2)$ for GTSP-rd (time)}
+  \setcounter{mlemma}{7}
+\begin{mlemma}\label{lemma:constant}
+  For each $i \in N_l$ and $j \in N_r$, $c(i,j)$ can be computed in $O(1)$.
+\end{mlemma}
+
+
+\begin{equation*}\label{eq:rr2_L}
+  L(i,j) = \min \{
+      r_i^{l} + 2\tau_{k_j^l+1}^{l},
+      \min_{k_j^l < w < i}\{ c(w,j) + 2\tau_{w+1}^{l} \}
+  \}
+\end{equation*}
+
+We use $n_r$ \dsb{minqueue}s to compute efficiently $\min_{k_j^l < w < i}\{ c(w,j) + 2\tau_{w+1}^{l} \}$.
+
+
+\begin{figure}[h]
+  \begin{center}
+      \includegraphics[width=0.6\textwidth]{fig/example.png}    
+  \end{center}
+
+\end{figure}   
+\end{frame}
+
+
+\begin{frame}{Solution $O(n^2)$ for GTSP-rd (time)}
+
+  \begin{theorem}\label{theorem:n_squared}
+    The recurrence relation \( c(n_l, n_r) \), can be computed in \( O(n^2) \).
+\end{theorem}
+
+\begin{proof}
+  As shown in Lemma 7, the number of subproblems in computing \( c(n_l, n_r) \) is \( O(n^2) \).  
+  Furthermore, by Lemma 8, each subproblem can be solved in amortized constant time, \( O(1) \).  
+  Since both statements hold, we conclude that $c(n_l,n_r)$ can be computed via dynamic programming in \( O(n^2) \).
+\end{proof}
+
+
+\end{frame}
+
+
+% \begin{frame}{}
+%   \begin{center}
+%     \vspace{-0.25em}
+%     \resizebox{0.61\textwidth}{!}{
+      
+%       \begin{algorithm}[H]
+%         \footnotesize
+%         \DontPrintSemicolon
+    
+%         \SetKwInOut{Input}{Input}
+%         \SetKwInOut{Output}{Output}
+    
+%         \Input{$n_l$: number of left vertices, $n_l$: number of right vertices, $r$: release dates, $\tau$: travel time from depot.}
+%         \Output{$c[i,j]$: the minimum completion time to attend the customers $\{1,\dots,i\} \subseteq N_l$ and $\{1,\dots,j\} \subseteq N_r$}
+    
+    
+%            $c[i,j] \gets \infty \quad \forall i \in [0,n_l], \forall j \in [0,n_r] $\;
+%            $k_j^l \gets 0 \quad \forall j \in [0,n_r] $ \;
+%            $k_i^r \gets 0 \quad \forall i \in [0,n_l] $ \;
+%            $QL_j \gets minqueue() \quad \forall j \in [0,n_r]$ \;
+%            $QR_i \gets minqueue() \quad \forall i \in [0,n_l]$ \;
+    
+%            \;
+    
+%            \For{$i \leftarrow 0$ \KwTo $n_l$}{
+%             \For{$j \leftarrow 0$ \KwTo $n_r$}{
+                   
+%                    \If{$i = 0$ \textbf{and} $j = 0$}{
+%                        $c[i,j] \gets 0$ \;
+%                    }
+    
+    
+%                    \;
+%                    \While{$c[k_j^l,j] \leq r_i^l$}{
+%                        $QL_j$.\texttt{remove}($a_{k_j^lj}^l$) \;
+%                        $k_j^l \gets k_j^l + 1$ \;
+%                    } 
+    
+%                    \While{$c[i,k_i^r] \leq r_j^r$}{
+%                        $QR_i$.\texttt{remove}($a_{ik_i^r}^r$) \;
+%                        $k_i^r \gets k_i^r + 1$ \;
+%                    }
+                   
+%                    \;
+    
+%                    $L \gets \min(r_i^{l} + 2\tau_{k_j^l}^{l} , QL_j.\texttt{find\-min()})$\;
+%                    $R \gets \min(r_j^{r} + 2\tau_{k_i^r}^{r} , QR_i.\texttt{find\-min()})$\;
+%                    $c[i,j] \gets \min(L,R)$ \;
+                   
+%                    \;
+    
+%                    $a_{ij}^l \gets c[i,j] + 2\tau_{i+1}^l$\;
+%                    $QL_j$.\texttt{insert}($a_{ij}^l$)\;
+%                    $a_{ij}^r \gets c[i,j] + 2\tau_{j+1}^r$\;    
+%                    $QR_i$.\texttt{insert}($a_{ij}^r$)\;
+%                }
+%            }
+%         \caption{GTSP-rd(time) MinQueue in path}\label{alg2}
+%     \end{algorithm}
+%     }
+% \end{center}
+
+% \end{frame}
+
+
+
+
+
+\section{Concluding Remarks}
+
+\begin{frame}{Discussion of Results}
+
+  The following table shows the improvements of the partial results.
+
+\begin{table}[]
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{|c|cccc|}
+  \hline
+                                   & \multicolumn{4}{c|}{\textbf{Path}}                                                                                                                                                                                     \\ \cline{2-5} 
+                                   & \multicolumn{2}{c|}{\textbf{Depot at extremity}}                                                                  & \multicolumn{2}{c|}{\textbf{General case}}                                                         \\ \cline{2-5} 
+  \multirow{-3}{*}{\textbf{Paper}} & \multicolumn{1}{c|}{\textbf{time}}                 & \multicolumn{1}{c|}{\textbf{distance}}                       & \multicolumn{1}{c|}{\textbf{time}}                   & \textbf{distance}                           \\ \hline
+  \cite{archetti2015complexity}    & \multicolumn{1}{c|}{-}                             & \multicolumn{1}{c|}{-}                                       & \multicolumn{1}{c|}{$O(n^3)$}                        & $O(n^3)$                                    \\ \hline
+  \cite{reyes2018complexity}  & \multicolumn{1}{c|}{$O(n^2)$}                      & \multicolumn{1}{c|}{$O(n^2)$}                                & \multicolumn{1}{c|}{}                                &                                             \\ \hline
+  {\color{color1} This work} & \multicolumn{1}{c|}{{\color{color1} $O(n)$}} & \multicolumn{1}{c|}{{\color{color1} $O(n\log\log n)$}} & \multicolumn{1}{c|}{{\color{color1} $O(n^2)$}} & {\color{color1} $O(n^2 \log \log n)$} \\ \hline
+  \end{tabular} }
+  \end{table}
+
+
+  \begin{itemize}
+    \item For both objective functions (time and distance), we developed a recurrence relation and a dynamic programming algorithm.
+    \item For GTSP-rd (time), we use a \texttt{minqueue} data structure.
+    \item For GTSP-rd (distance), we use Thorup’s heap~\footfullcite{thorup2000ram}, which introduces the $\log \log n$ factor in the time complexity.
+  \end{itemize}
+  
+
+
+\end{frame}
+
+
+
+
+\begin{frame}{Discussion of Results}
+
+  A natural extension of these results is the development of an algorithm to solve
+the GTSP-rd for subdivided stars with complexity $O(n^k)$, where $k$ is the number of paths from
+ the central vertex.
+
+ \vspace{2em}
+
+
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}[t]{0.17\textwidth}
+      \hfill
+      \resizebox{0.3\textwidth}{!}{
+      \begin{tikzpicture}
+          \tikzset{
+              vertex/.style={
+                  draw,
+                  minimum size=5mm,
+                  font=\bfseries\large,
+                  line width=0.2mm
+                  }
+                  }
+                  
+                  \node[vertex, circle] (l2) at (0,-3) {};
+                  \node[] (ldots) at (0,-2) {$\cdots$};
+                  \node[vertex, circle] (ln) at (0,-1) {};
+                  \node[vertex] (0) at (0,0) {};
+                  
+           \draw (l2) -- (ldots);  
+           \draw (ldots) -- (ln);
+           \draw (ln) -- (0);
+           
+           
+          \end{tikzpicture}}
+          % \caption{}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[t]{0.5\textwidth}
+          \centering
+          \resizebox{0.6\textwidth}{!}{
+              \begin{tikzpicture}
+                  \tikzset{
+                      vertex/.style={
+                          draw,
+                          minimum size=5mm,
+                          line width=0.2mm
+                          }
+                          }
+                          
+                          \node[vertex] (0) at (0,0) {};
+                          \node[vertex, circle] (d1) at (1,0) {};
+                          \node[vertex, draw=none] (1) at (2,0) {$\ldots$};
+                          \node[vertex, circle] (11) at (3,0) {};
+                          
+                          \node[vertex, circle] (d2) at (-1,0) {};
+                          \node[vertex, draw=none] (2) at (-2,0) {$\ldots$};
+                          \node[vertex, circle] (22) at (-3,0) {};
+                          
+                          \node[vertex, circle] (d3) at (0,-1) {};
+                          \node[vertex, draw=none] (3) at (0,-2) {$\ldots$};
+                          \node[vertex, circle] (33) at (0,-3) {};
+                          
+                          \node[vertex, circle] (d4) at (0.8,0.8) {};
+                          \node[vertex, draw=none] (4) at (1.5,1.5) {$\ldots$};
+                          \node[vertex, circle] (44) at (2.1,2.1) {};
+                          
+                          \node[vertex, circle] (d5) at (0.8,-0.8) {};
+                          \node[vertex, draw=none] (5) at (1.5,-1.5) {$\ldots$};
+                          \node[vertex, circle] (55) at (2.1,-2.1) {};
+                          
+                          \node[vertex, circle] (d6) at (-0.8,0.8) {};
+                          \node[vertex, draw=none] (6) at (-1.5,1.5) {$\ldots$};
+                          \node[vertex, circle] (66) at (-2.1,2.1) {};
+                          
+        \node[vertex, circle] (d7) at (-0.8,-0.8) {};
+        \node[vertex, draw=none] (7) at (-1.5,-1.5) {$\ldots$};
+        \node[vertex, circle] (77) at (-2.1,-2.1) {};
+        
+        
+        
+        \node[vertex, circle,draw=none] (dd) at (0,1) {\textbf{$\ldots$}};
+        
+        \foreach \i in {1, 2, ..., 7} {
+            \draw (d\i) -- (0);
+            \draw (d\i) -- (\i);
+            \draw (\i) -- (\i\i);
+            }
+          \end{tikzpicture}}
+          % \caption{}
+      \end{subfigure}
+      \hfill
+      \begin{subfigure}[t]{0.2\textwidth}
+          % \centering
+          
+           \hspace{-3em}
+          \resizebox{1.1\textwidth}{!}{
+              \begin{tikzpicture}
+                  \tikzset{
+                      vertex/.style={
+                          draw,
+                          minimum size=5mm,
+                          line width=0.2mm
+                          }
+                          }
+                          
+                          \node[vertex] (0) at (0,0) {};
+                          \node[vertex, circle] (1) at (1.5,0) {};
+                          \node[vertex, circle,draw=none] (2) at (0,1) {\textbf{$\ldots$}};
+                          \node[vertex, circle] (3) at (0,-1.5) {};
+                          \node[vertex, circle] (4) at (-1.5,0) {};
+                          
+                          \node[vertex, circle] (5) at (-1.1,-1.1) {};
+                          \node[vertex, circle] (6) at (1.1,-1.1) {};
+                          \node[vertex, circle] (7) at (-1.1,1.1) {};
+                          \node[vertex, circle] (8) at (1.1,1.1) {};
+                          
+                          \draw (1) -- (0);
+                          % \draw (2) -- (0);
+                          \draw (3) -- (0);
+                          \draw (4) -- (0);
+                          \draw (5) -- (0);
+                          \draw (6) -- (0);
+        \draw (7) -- (0);
+        \draw (8) -- (0);
+      \end{tikzpicture}}
+ 
+      % \caption{}
+  \end{subfigure}
+ \end{figure}
+
+
+\end{frame}
+
+
+\begin{frame}{Ongoing work- Star Graph}
+  Address the star with the depot located at a leaf instead of
+  the center. It represents the simplest case where a fork exists in the path between the
+   depot and any other vertex in the graph.
+
+  \vspace{1em}
+
+   \begin{figure}[h]
+    \centering
+    \resizebox{0.2\textwidth}{!}{
+    \begin{tikzpicture}
+        \tikzset{
+            vertex/.style={
+                draw,
+                minimum size=5mm,
+                font=\bfseries\large,
+                line width=0.3mm
+            }
+        }
+        \node[vertex] (1) at (0,0) {};
+        \node[vertex,circle] (2) at (0,-2) {};
+        \node[vertex,circle] (3) at (0,-4) {};
+        \node[vertex,circle] (4) at (-1.5,-4) {};
+        \node[vertex,circle] (5) at (1.5,-4) {};
+        \node[] (6) at (0.8,-4) {$\dots$};
+  
+        \draw (1) -- (2);
+        \draw (2) -- (3);
+        \draw (2) -- (4);
+        \draw (2) -- (5);
+  
+    \end{tikzpicture}}
+  \end{figure}
+
+\end{frame}
+
+\begin{frame}{Next Steps - Path-like graphs}
+ The next phase of this research can involve exploring graph classes whose primary
+  structural components consist of paths.
+
+  \vspace{1em}
+
+  \begin{figure}[H]
+    \begin{center}
+    
+    \tikzset{
+        vertex/.style={
+            draw,
+            minimum size=7mm,
+            % font=\bfseries\large,
+            line width=0.3mm
+        }
+        }
+
+     \resizebox{0.6\textwidth}{!}{
+    \begin{tikzpicture}
+      
+      \node[vertex] (0) at (0,0) {Tree};
+      \node[vertex] (1) at (-3,-2) {Subdivided Star};
+      \node[vertex] (2) at (0,-2) {Caterpillar};
+      \node[vertex] (3) at (2.5,-2) {Lobster};
+      \node[vertex] (4) at (-4,-4) {Star};
+      \node[vertex] (5) at (-2,-4) {Path};
+
+      \node[vertex] (6) at (5,-1) {Cycle};
+    
+      % Draw the highlighted edges with labels
+      \draw[->] (0) -- (1);
+      \draw[->] (0) -- (2);
+      \draw[->] (0) -- (3);
+      \draw[->] (1) -- (4);
+      \draw[->] (1) -- (5);
+      
+
+    \end{tikzpicture}
+     }
+    \end{center}
+\end{figure}
+
+
+\end{frame}
+
+
+\begin{frame}{Events and Publications}
+
+  Some of the results here were previously presented at the:
+  
+  \begin{itemize}
+    \small
+    \item \fullcite{etceu}
+     
+    \vspace{0.5em}
+
+    \item \fullcite{clementino2024gtsp}
+  \end{itemize}
+
+  \vspace{1em} 
+
+  \begin{columns}
+    \begin{column}{0.45\textwidth}
+      \includegraphics[height=4cm]{fig/eu_etc.jpeg}
+    \end{column}
+
+    \begin{column}{0.5\textwidth}
+      \includegraphics[height=4cm]{fig/eu_lawcg.jpeg}
+    \end{column}
+  \end{columns}
+
+
+\end{frame}
+
+
+
+\begin{frame}{Events and Publications}
+
+  Additionally, a preprint of an article on GTSP-rd in paths, submitted to the \ds{European Journal of Operational Research}, 
+  is available at:
+  
+  \vspace{1em}
+
+  \begin{itemize}
+    \item \fullcite{clementino2025improving}
+  \end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+
+    \begin{center}
+      
+    {\Huge \bf \textcolor{color1}{Thanks!}}
+    
+    \vspace{0.7cm}
+      
+      \textbf{Thailsson Clementino}
+      
+      thailsson.clementino@icomp.ufam.edu.br
+    \end{center}
+    
+    
+    \begin{columns}
+    \begin{column}{0.25\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.7]{fig/logoAlgOX.png}
+    \end{center}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.11]{fig/PPGI 6 - PARA FUNDOS CLAROS .png}
+    \end{center}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.4]{fig/icomp.jpeg}
+    \end{center}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.2]{fig/ufam.png}
+    \end{center}
+    \end{column}
+    \end{columns}
+    
+    \begin{columns}
+    \begin{column}{0.3\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.23]{fig/fapeam.pdf}
+    \end{center}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.20]{fig/cnpq.pdf}
+    \end{center}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+    \begin{center}
+    \includegraphics[scale=0.23]{fig/capes.pdf}
+    \end{center}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+\section[References]{}
+
+\begin{frame}[allowframebreaks]{References}
+
+
+% \bibliographystyle{apalike}
+\printbibliography
+
+\end{frame}
+
+
+
+
+
+\end{document}
+% =============================================================
+% =========================== END =============================
+% =============================================================
+

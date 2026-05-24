@@ -1,0 +1,47 @@
+\begin{frame}{AU-AIR VI}
+  \framesubtitle{FedProx mitiga o \emph{client-drift} ($\mu{=}0{,}01$)}
+  \scriptsize
+  \textbf{Setup}: idêntico ao FedAvg anterior; muda apenas o algoritmo: FedProx com
+  termo proximal $(\mu/2)\,\|w - w_t\|^2$ na \emph{loss local}, $\mu{=}0{,}01$
+  (mesmo valor do NIID-Bench e do FL-JSDDC).
+
+  \vspace{0.1em}
+  \begin{center}
+    \includegraphics[width=0.82\linewidth]{img/results/fedprox_dir05_curve.png}
+  \end{center}
+
+  \vspace{-0.4em}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \begin{table}\centering\tiny
+      \renewcommand{\arraystretch}{1.15}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & $\boldsymbol{\Delta}$ \\
+        \hline
+        Best mAP@0,5     & 0{,}274 (r12) & 0{,}277 (r14) & $+0{,}3$ \\
+        \hline
+        Final (r50)      & 0{,}230 & \alert{\textbf{0{,}255}} & $\mathbf{+2{,}5}$ \\
+        \hline
+        Média últimas 10 & 0{,}245 & \alert{\textbf{0{,}250}} & $+0{,}5$ \\
+        \hline
+        \emph{Drift} (pico--final) & $-4{,}4$ pp & \alert{$\mathbf{-2{,}1}$ pp} & \alert{$-2{,}3$} \\
+        \hline
+      \end{tabular}
+    \end{table}
+
+    \column{0.50\textwidth}
+    \textbf{\scriptsize Leitura}
+    \begin{itemize}\tiny\setlength{\itemsep}{1pt}
+      \item Picos quase idênticos (0,274 \emph{vs} 0,277) --- regularização não
+        impede o aprendizado.
+      \item FedProx \alert{reduz pela metade a deriva pós-pico} ($-2{,}1$ vs
+        $-4{,}4$~pp) --- termo proximal funciona como âncora.
+      \item Ganho \emph{final} de $+2{,}5$~pp é o sinal mais relevante para
+        deploy real (sem \emph{early-stop} oraculado).
+      \item Bate com Li et al.\ (2020): $\mu>0$ amortece \emph{client-drift}
+        moderado, mas não o elimina --- por isso SCAFFOLD (próximo).
+    \end{itemize}
+  \end{columns}
+\end{frame}

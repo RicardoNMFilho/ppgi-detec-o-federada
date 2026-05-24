@@ -1,0 +1,144 @@
+\chapter{Trabalhos Relacionados}\label{cap:related_work}
+
+Este capítulo apresenta uma revisão estruturada da literatura recente (2020--2025) na interseção entre Aprendizado Federado, heterogeneidade de dados e sistemas Multi-UAV. O objetivo é posicionar a contribuição desta pesquisa em relação ao estado da arte, identificando lacunas que justificam os objetivos propostos.
+
+\section{Surveys e Revisões Sistemáticas}\label{sec:surveys}
+
+O campo de Aprendizado Federado tem sido objeto de revisões sistemáticas de amplo escopo que fundamentam a compreensão da área. \cite{kairouz2021advances} apresentam uma referência seminal com 210 páginas, catalogando problemas abertos que incluem heterogeneidade de dados, privacidade, comunicação e fairness. \cite{wang2021fieldguide} complementam com um guia prático para otimização federada, propondo uma taxonomia de desafios baseada em cenários de benchmark.
+
+No contexto específico de heterogeneidade de dados, \cite{jimenezsolans2024noniid} apresentam a revisão mais abrangente até o momento, analisando 235 artigos e propondo uma taxonomia formal de dados Non-IID que abrange \textit{label skew}, \textit{feature skew}, \textit{quantity skew}, \textit{participation skew} e \textit{modality skew}, além de métricas de quantificação e protocolos de partição. \cite{ye2024heterogeneousfl} complementam com uma análise focada em heterogeneidade multinível (dados, modelos, dispositivos e comunicação), identificando que a maioria dos trabalhos aborda apenas uma dimensão de heterogeneidade por vez.
+
+Na interseção entre FL e UAVs, \cite{zhang2024fluavswarms} fornecem uma revisão de modelos, algoritmos e aplicações de FL para enxames de UAVs, enquanto \cite{Al-Bataineh2025-ec} conduzem a revisão sistemática mais diretamente relevante para este trabalho, analisando 43 estudos sobre heterogeneidade estatística em aplicações de UAV com FL. Essa revisão revela que 44\% dos estudos foram publicados em 2022 e 2023, indicando crescimento acelerado do campo. Criticamente, os autores identificam que a maioria dos trabalhos utiliza datasets genéricos (CIFAR-10, MNIST) em vez de dados nativos de drones, e que poucos investigam múltiplos padrões de \textit{skew} simultaneamente.
+
+\section{Aprendizado Federado em Sistemas Multi-UAV}\label{sec:fl_uav}
+
+Os trabalhos seminais que estabelecem o FL como paradigma para redes de UAVs incluem \cite{zeng2020flsky}, que propõem um framework de alocação de potência e escalonamento para FL com enxames de UAVs, e \cite{qu2021decentralizedfl}, que introduzem uma arquitetura descentralizada eliminando o servidor central. Em ambos os casos, a avaliação experimental emprega tarefas de classificação sobre CIFAR-10, sem considerar heterogeneidade de dados.
+
+Trabalhos mais recentes avançam em direções complementares. \cite{tang2024multiuavfl} propõem um framework de FL assistido por múltiplos UAVs que otimiza conjuntamente a trajetória dos drones e a alocação de recursos computacionais para treinamento distribuído eficiente em termos energéticos. \cite{lim2023hierarchicalfl} desenvolvem um mecanismo de incentivo hierárquico para FL em ambientes de computação de borda assistidos por UAVs, abordando o problema de seleção de clientes e alocação de recompensas. \cite{yang2025uavswarmfl} introduzem um framework de FL multi-tarefa para enxames de UAVs, utilizando um mecanismo de atenção de tarefa (\textit{task attention}) para medir a importância dinâmica de múltiplas tarefas e facilitar o compartilhamento de conhecimento entre elas.
+
+Embora esses trabalhos avancem significativamente a aplicação de FL em UAVs, nota-se que o foco predominante recai sobre otimização de recursos (comunicação, energia, trajetória) e não sobre a robustez dos algoritmos de agregação frente à heterogeneidade intrínseca dos dados visuais capturados por drones.
+
+\section{Estratégias de Mitigação da Heterogeneidade de Dados}\label{sec:mitigation}
+
+No domínio de algoritmos de otimização federada, \cite{li2020fedprox} (FedProx) e \cite{karimireddy2020scaffold} (SCAFFOLD) representam as referências fundamentais para mitigação de \textit{client drift} via regularização e correção de gradiente, respectivamente, conforme detalhado na Seção~\ref{subsec:fed_baselines}. \cite{wang2020fednova} (FedNova) complementam abordando a inconsistência de objetivo causada por heterogeneidade no número de passos locais.
+
+Avanços recentes propõem soluções mais sofisticadas. \cite{zhao2024fljoint} apresentam o FL-Joint, um framework que alinha simultaneamente distribuições de rótulos e características entre clientes usando funções de perda auxiliares baseadas em informação condicional de classe e pseudo-rótulos, direcionando as distribuições de características dos clientes para um espaço compartilhado. \cite{fedcvg2025} propõem o FedCVG, um algoritmo de otimização federada de dois estágios que combina agrupamento de clientes com calibração de variância dos gradientes, demonstrando robustez sob heterogeneidade severa.
+
+No campo da personalização, \cite{li2021ditto} (Ditto) demonstram que a formulação bi-nível que mantém simultaneamente modelos global e local pode melhorar tanto a equidade entre clientes quanto a robustez a distribuições adversas. Abordagens baseadas em destilação de conhecimento \citep{lin2020feddf, springer2025kdfl} oferecem a vantagem adicional de suportar heterogeneidade de modelos, permitindo que cada cliente utilize uma arquitetura proporcional às suas restrições de SWaP --- característica altamente relevante para cenários Multi-UAV com dispositivos heterogêneos. Estratégias de clusterização \citep{nature2025clusteredfd} agrupam clientes com distribuições similares para treinar modelos especializados por cluster, abordagem promissora para UAVs operando em regiões geográficas similares.
+
+\section{Síntese e Identificação de Lacunas}\label{sec:gaps}
+
+A Tabela~\ref{tab:related_work} apresenta uma análise comparativa dos trabalhos relacionados mais relevantes, organizada segundo critérios que evidenciam as lacunas exploradas nesta pesquisa.
+
+\FloatBarrier
+\begin{table}[!h]
+\centering
+\caption[Análise comparativa dos trabalhos relacionados]{Análise comparativa dos trabalhos relacionados. As colunas \textbf{UAV?} e \textbf{Det.?} indicam, respectivamente, se o trabalho utiliza datasets reais de drones e se avalia tarefas de detecção de objetos.}
+\label{tab:related_work}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{2.5cm}|c|p{3.2cm}|p{2.2cm}|p{2cm}|c|c|}
+\hline
+\textbf{Trabalho} & \textbf{Ano} & \textbf{Algoritmo(s)} & \textbf{Skew Type(s)} & \textbf{Dataset} & \textbf{UAV?} & \textbf{Det.?} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Algoritmos de Otimização Federada}} \\
+\hline
+Zhao et al. & 2018 & FedAvg & Label & CIFAR-10 & Não & Não \\
+\hline
+Li et al. (FedProx) & 2020 & FedProx & Label & FEMNIST & Não & Não \\
+\hline
+Karimireddy et al. & 2020 & SCAFFOLD & Label, Feature & CIFAR-10 & Não & Não \\
+\hline
+Wang et al. (FedNova) & 2020 & FedNova & Quantity & CIFAR-10 & Não & Não \\
+\hline
+Li et al. (Ditto) & 2021 & Ditto & Label & FEMNIST & Não & Não \\
+\hline
+Li et al. & 2022 & FedAvg, FedProx, SCAFFOLD & Label, Feat., Quant. & CIFAR-10, SVHN & Não & Não \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Aprendizado Federado em Sistemas Multi-UAV}} \\
+\hline
+Zeng et al. & 2020 & FedAvg & --- (IID) & CIFAR-10 & Não & Não \\
+\hline
+Qu et al. & 2021 & FL descentralizado & Label & CIFAR-10 & Não & Não \\
+\hline
+Tang et al. & 2024 & FedAvg & Label & CIFAR-10 & Não & Não \\
+\hline
+Yang et al. & 2025 & Multi-tarefa FL & Label & CIFAR-10/100 & Não & Não \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Surveys e Revisões}} \\
+\hline
+Zhang et al. & 2024 & Survey & Múltiplos & --- & --- & --- \\
+\hline
+Al-Bataineh et al. & 2025 & Survey & Múltiplos & --- & --- & --- \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{azul}\textit{Proposta desta Dissertação}} \\
+\hline
+\textbf{Este trabalho} & \textbf{2026} & \textbf{FedAvg, FedProx, SCAFFOLD, FedNova, FedAvgM, MOON, Ditto} & \textbf{Label, Feat., Qual., Quant.} & \textbf{VisDrone, AU-AIR} & \textbf{Sim} & \textbf{Sim} \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+A Figura~\ref{fig:venn_gaps} sintetiza visualmente o posicionamento dos trabalhos revisados em relação às três dimensões-chave desta pesquisa, evidenciando que a interseção central permanece inexplorada.
+
+\FloatBarrier
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    every node/.style={align=center},
+    scale=0.85, transform shape
+]
+
+% Three circles
+\fill[Brown1!12] (-1.8, 0) circle (3cm);
+\fill[azul!15] (1.8, 0) circle (3cm);
+\fill[Green2!12] (0, 2.8) circle (3cm);
+
+\draw[Brown1, thick] (-1.8, 0) circle (3cm);
+\draw[azul!80, thick] (1.8, 0) circle (3cm);
+\draw[Green2!80, thick] (0, 2.8) circle (3cm);
+
+% Circle labels (outside)
+\node[font=\small\bfseries, Brown1] at (-4.2, 1.8) {Dados Reais\\de UAV};
+\node[font=\small\bfseries, azul!80] at (4.2, 1.8) {Múltiplos\\Skew Patterns};
+\node[font=\small\bfseries, Green2!80] at (0, 5.4) {Detecção de\\Objetos};
+
+% Works in "Dados Reais UAV" only (left)
+\node[font=\tiny, text=black!70] at (-3.5, -0.3) {VisDrone\\benchmark\\(classificação)};
+
+% Works in "Múltiplos Skews" only (right)
+\node[font=\tiny, text=black!70] at (3.5, -0.3) {Li et al. 2022\\(CIFAR-10)\\Zhao et al. 2018};
+
+% Works in "Detecção" only (top)
+\node[font=\tiny, text=black!70] at (0, 4.6) {YOLO/DETR\\(centralizado)};
+
+% Intersection: Detecção + Skews (top-right)
+\node[font=\tiny, text=black!70] at (1.6, 2.5) {\textit{Nenhum}\\trabalho};
+
+% Intersection: Detecção + UAV (top-left)
+\node[font=\tiny, text=black!70] at (-1.6, 2.5) {\textit{Nenhum}\\trabalho};
+
+% Intersection: UAV + Skews (bottom)
+\node[font=\tiny, text=black!70] at (0, -0.8) {Zeng 2020, Qu 2021\\Tang 2024, Yang 2025\\(CIFAR-10, label skew)};
+
+% CENTER — This work
+\node[fill=azul!50, rounded corners=3pt, inner sep=4pt, font=\small\bfseries, text=black] at (0, 1.2) {Este trabalho};
+
+\end{tikzpicture}
+\caption[Posicionamento desta pesquisa em relação à literatura existente]{Posicionamento desta pesquisa em relação à literatura existente. Os trabalhos atuais em FL + UAV concentram-se na interseção inferior (dados genéricos, label skew, classificação). A interseção central --- dados reais de UAV, múltiplos skew patterns e detecção de objetos --- permanece inexplorada, constituindo a contribuição deste trabalho.}
+\label{fig:venn_gaps}
+\end{figure}
+\FloatBarrier
+
+A análise comparativa da Tabela~\ref{tab:related_work} evidencia três lacunas fundamentais na literatura que este trabalho se propõe a endereçar:
+
+\begin{enumerate}
+    \item \textbf{Ausência de datasets reais de UAV:} A grande maioria dos trabalhos em FL + UAV utiliza datasets genéricos de classificação (CIFAR-10, MNIST) para validação experimental. Conforme identificado por \cite{Al-Bataineh2025-ec}, essa prática falha em capturar as nuances e artefatos visuais reais presentes na operação de drones --- como objetos minúsculos, oclusão severa, \textit{motion blur} e variação de altitude --- limitando a aplicabilidade prática dos resultados. Este trabalho utiliza os datasets VisDrone \citep{zhu2021detection} e AU-AIR \citep{bozcan2020auair}, ambos compostos por imagens reais capturadas por drones.
+
+    \item \textbf{Foco predominante em Label Skew:} A heterogeneidade de dados é majoritariamente avaliada apenas sob o aspecto de \textit{label distribution skew}, tipicamente simulado via partição Dirichlet. Padrões de \textit{Quality Skew} (degradação de imagem) e \textit{Feature Skew} (variação no domínio visual), que são intrínsecos à operação de UAVs heterogêneos, permanecem sub-explorados. Este trabalho investiga sistematicamente a coexistência de múltiplos padrões de \textit{skew} simultaneamente.
+
+    \item \textbf{Ausência de tarefas de detecção de objetos:} Praticamente todos os trabalhos em FL + UAV avaliam tarefas de classificação de imagens. A detecção de objetos, que é a tarefa de visão computacional mais relevante para monitoramento aéreo, introduz complexidade adicional devido à combinação de múltiplas funções de perda (classificação + regressão + \textit{objectness}), conforme discutido na Seção~\ref{subsec:federated_detection}. Este trabalho avalia o desempenho de algoritmos federados diretamente em tarefas de detecção.
+\end{enumerate}
+
+Em síntese, este trabalho posiciona-se na interseção pouco explorada entre algoritmos de otimização federada, múltiplos padrões de heterogeneidade de dados e detecção de objetos em imagens reais de UAV, contribuindo com uma avaliação experimental sistemática que endereça simultaneamente as três lacunas identificadas.

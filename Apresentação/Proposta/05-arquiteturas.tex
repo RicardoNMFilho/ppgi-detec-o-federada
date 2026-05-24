@@ -1,0 +1,34 @@
+\begin{frame}{Arquiteturas de detecção avaliadas}
+  \footnotesize
+  \begin{table}[H]\centering
+    \caption{Arquiteturas de detecção de objetos avaliadas no estudo.}
+    \resizebox{\textwidth}{!}{%
+      \begin{tabular}{|l|l|l|r|r|}
+        \hline
+        \textbf{Modelo} & \textbf{Paradigma} & \textbf{Motivação} & \textbf{Parâm.} & \textbf{GFLOPs} \\
+        \hline\hline
+        \alert{YOLOv8-n}     & 1-stage \emph{anchor-free}  & Edge/SWaP, principal  & 3.2M & 8.7  \\
+        \hline
+        YOLOv5s              & 1-stage \emph{anchor-based} & Baseline VisDrone     & 7.2M & 16.5 \\
+        \hline
+        Faster R-CNN R50-FPN & 2-stage                     & Objetos pequenos      & 41M  & 134  \\
+        \hline
+        RT-DETR-l            & \emph{Transformer} e2e      & Cenas densas, sem NMS & 32M  & 110  \\
+        \hline
+      \end{tabular}%
+    }
+  \end{table}
+
+  \vspace{0.4em}
+  \textbf{Justificativa do leque:} representar paradigmas distintos
+  (\emph{one-stage} vs.\ \emph{two-stage} vs.\ \emph{transformer};
+  \emph{anchor-free} vs.\ \emph{anchor-based}) permite isolar a interação
+  entre arquitetura e padrão de \emph{skew}.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{YOLO}: \emph{You Only Look Once};\quad
+    \textsuperscript{*}\textbf{R-CNN}: \emph{Region-based CNN};\quad
+    \textsuperscript{*}\textbf{FPN}: \emph{Feature Pyramid Network};\quad
+    \textsuperscript{*}\textbf{RT-DETR}: \emph{Real-Time DETR};\quad
+    \textsuperscript{*}\textbf{NMS}: \emph{Non-Maximum Suppression}.}
+\end{frame}

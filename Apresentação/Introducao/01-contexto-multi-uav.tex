@@ -1,0 +1,59 @@
+\begin{frame}{Aplicações reais de sistemas Multi-UAV}
+  \footnotesize
+  \alert{Múltiplos drones em rede cooperativa} (Multi-UAV) ampliam a cobertura
+  de cinco classes de aplicação que dependem de \textbf{inteligência visual}:
+
+  \vspace{0.7em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny, align=center, inner sep=1pt},
+      cardbase/.style={rectangle, rounded corners=2pt, minimum width=1.85cm,
+                       minimum height=2.1cm, inner sep=2pt, text=black},
+      iconbase/.style={circle, text=white,
+                       minimum size=0.55cm, inner sep=0pt, font=\scriptsize\bfseries},
+      title/.style={font=\tiny\bfseries, align=center}
+    ]
+    \def\posA{0}\def\posB{2.0}\def\posC{4.0}\def\posD{6.0}\def\posE{8.0}
+
+    \node[cardbase, draw=Green2!70!black, fill=Green2!18] (c1) at (\posA,0) {};
+    \node[iconbase, fill=Green2!75!black] at ([yshift=-0.35cm]c1.north) {A};
+    \node[title] at ([yshift=0.1cm]c1.center) {Agricultura\\de precisão};
+    \node[font=\tiny, text=black!60] at ([yshift=0.45cm]c1.south)
+      {pulverização\\monit.\ de plantio};
+
+    \node[cardbase, draw=azul!70!black, fill=azul!30] (c2) at (\posB,0) {};
+    \node[iconbase, fill=azul!75!black] at ([yshift=-0.35cm]c2.north) {M};
+    \node[title] at ([yshift=0.1cm]c2.center) {Monitoramento\\ambiental};
+    \node[font=\tiny, text=black!60] at ([yshift=0.45cm]c2.south)
+      {florestas\\queimadas};
+
+    \node[cardbase, draw=olive!60!black, fill=olive!20] (c3) at (\posC,0) {};
+    \node[iconbase, fill=olive!60!black] at ([yshift=-0.35cm]c3.north) {D};
+    \node[title] at ([yshift=0.1cm]c3.center) {Defesa\\e ISR\textsuperscript{*}};
+    \node[font=\tiny, text=black!60] at ([yshift=0.45cm]c3.south)
+      {vigilância\\enxames táticos};
+
+    \node[cardbase, draw=Brown1!70!black, fill=Brown1!18] (c4) at (\posD,0) {};
+    \node[iconbase, fill=Brown1!75!black] at ([yshift=-0.35cm]c4.north) {S};
+    \node[title] at ([yshift=0.1cm]c4.center) {Segurança\\pública};
+    \node[font=\tiny, text=black!60] at ([yshift=0.45cm]c4.south)
+      {vigilância\\eventos};
+
+    \node[cardbase, draw=tomato!70!black, fill=tomato!25] (c5) at (\posE,0) {};
+    \node[iconbase, fill=tomato!75!black] at ([yshift=-0.35cm]c5.north) {!};
+    \node[title] at ([yshift=0.1cm]c5.center) {Resposta a\\desastres};
+    \node[font=\tiny, text=black!60] at ([yshift=0.45cm]c5.south)
+      {busca e\\salvamento};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.8em}
+  \footnotesize Em todas elas, \alert{cada drone gera um fluxo massivo de
+  imagens} --- e os modelos precisam aprender com isso.
+
+  \begin{flushright}\tiny (Bekmezci et al., 2013; Gupta et al., 2016)\end{flushright}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{UAV}: Veículo Aéreo Não Tripulado;\quad
+    \textsuperscript{*}\textbf{ISR}: \emph{Intelligence, Surveillance, Reconnaissance}.}
+\end{frame}

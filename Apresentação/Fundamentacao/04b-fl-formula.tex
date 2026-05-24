@@ -1,0 +1,50 @@
+\begin{frame}{Aprendizado Federado I}
+  \footnotesize
+  \begin{block}{Objetivo global}\scriptsize
+    \vspace{-0.4em}
+    \[
+      \min_{w \in \mathbb{R}^m}\; F(w)
+      \;=\; \sum_{k=1}^{K} \tfrac{n_k}{n}\, F_k(w),
+      \qquad
+      F_k(w) = \mathbb{E}_{(x,y)\sim\mathcal{D}_k}\!\left[\ell(w; x, y)\right]
+    \]
+    \vspace{-0.9em}
+  \end{block}
+
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Termos}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item $w \in \mathbb{R}^m$: pesos do modelo global
+      \item $K$: nº de clientes (UAVs)
+      \item $\mathcal{D}_k$: dataset privado do cliente $k$
+      \item $n_k = |\mathcal{D}_k|$, $\;n = \sum_k n_k$
+      \item $\tfrac{n_k}{n}$: peso proporcional ao volume
+      \item $F_k(w)$: perda esperada no cliente $k$
+      \item $\ell(\cdot)$: função de perda
+    \end{itemize}
+
+    \column{0.50\textwidth}
+    \textbf{O que \alert{trafega} a cada rodada}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item $w_t$ (servidor $\to$ clientes), $w_t^k$ (volta)
+      \item Escalar $n_k$ (peso na agregação)
+    \end{itemize}
+
+    \textbf{O que \alert{nunca} sai do cliente}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item Imagens $x_i$, anotações $y_i$
+      \item Distribuição $P_k(x,y)$
+    \end{itemize}
+  \end{columns}
+
+  \begin{alertblock}{Regra de agregação (FedAvg)}\scriptsize
+    \vspace{-0.4em}
+    \[
+      w_{t+1} \;=\; \sum_{k \in S_t} \tfrac{n_k}{n_{S_t}}\, w_t^k
+    \]
+    \vspace{-0.9em}\\
+    $S_t \subseteq \{1,\dots,K\}$: subconjunto de clientes participantes da
+    rodada $t$ (em FANET, nem todos respondem).
+  \end{alertblock}
+\end{frame}

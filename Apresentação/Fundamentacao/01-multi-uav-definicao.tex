@@ -1,0 +1,62 @@
+\begin{frame}{Sistemas Multi-UAV I}
+  \footnotesize
+  \begin{block}{Definição}\footnotesize
+    Um \textbf{sistema Multi-UAV} é uma rede cooperativa composta por
+    múltiplas unidades aéreas que atuam de forma \alert{coordenada} para
+    atingir um objetivo comum que seria \alert{inviável ou ineficiente}
+    para um único veículo \hfill {\tiny (Bekmezci et al., 2013)}
+  \end{block}
+
+  \vspace{0.2em}
+
+  % --- Cinco características-chave em cards ---
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny, align=center, inner sep=1pt},
+      cardbase/.style={rectangle, rounded corners=2pt, minimum width=1.85cm,
+                       minimum height=2.1cm, inner sep=2pt, text=black},
+      iconbase/.style={circle, text=white,
+                       minimum size=0.55cm, inner sep=0pt, font=\scriptsize\bfseries},
+      title/.style={font=\tiny\bfseries, align=center}
+    ]
+    \def\posA{0}\def\posB{2.0}\def\posC{4.0}\def\posD{6.0}\def\posE{8.0}
+
+    % 1. FANETs
+    \node[cardbase, draw=Green2!70!black, fill=Green2!18] (c1) at (\posA,0) {};
+    \node[iconbase, fill=Green2!75!black] at ([yshift=-0.35cm]c1.north) {1};
+    \node[title] at ([yshift=0.15cm]c1.center) {Redes\\\emph{ad-hoc}\\voadoras};
+    \node[font=\tiny, text=black!60] at ([yshift=0.4cm]c1.south) {(FANETs)};
+
+    % 2. Geração massiva de dados
+    \node[cardbase, draw=azul!70!black, fill=azul!30] (c2) at (\posB,0) {};
+    \node[iconbase, fill=azul!75!black] at ([yshift=-0.35cm]c2.north) {2};
+    \node[title] at ([yshift=0.15cm]c2.center) {Geração\\massiva de\\dados visuais};
+    \node[font=\tiny, text=black!60] at ([yshift=0.4cm]c2.south)
+      {sensores\\heterogêneos};
+
+    % 3. Processamento na borda
+    \node[cardbase, draw=ufamblue!70!black, fill=ufamblue!18] (c3) at (\posC,0) {};
+    \node[iconbase, fill=ufamblue!75!black] at ([yshift=-0.35cm]c3.north) {3};
+    \node[title] at ([yshift=0.15cm]c3.center) {Processamento\\local em\\borda};
+    \node[font=\tiny, text=black!60] at ([yshift=0.4cm]c3.south)
+      {SWaP, bateria,\\banda};
+
+    % 4. Aprendizado descentralizado
+    \node[cardbase, draw=Brown1!70!black, fill=Brown1!18] (c4) at (\posD,0) {};
+    \node[iconbase, fill=Brown1!75!black] at ([yshift=-0.35cm]c4.north) {4};
+    \node[title] at ([yshift=0.15cm]c4.center) {Aprendizado\\de máquina\\descentralizado};
+    \node[font=\tiny, text=black!60] at ([yshift=0.4cm]c4.south)
+      {dados não\\saem dos nós};
+
+    % 5. Operação cooperativa
+    \node[cardbase, draw=tomato!70!black, fill=tomato!25] (c5) at (\posE,0) {};
+    \node[iconbase, fill=tomato!75!black] at ([yshift=-0.35cm]c5.north) {5};
+    \node[title] at ([yshift=0.15cm]c5.center) {Operação\\descentralizada\\colaborativa};
+    \node[font=\tiny, text=black!60] at ([yshift=0.4cm]c5.south) {decisões\\locais};
+  \end{tikzpicture}
+  \end{center}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FANET}: \emph{Flying Ad-hoc Network};\quad
+    \textsuperscript{*}\textbf{SWaP}: \emph{Size, Weight and Power}.}
+\end{frame}

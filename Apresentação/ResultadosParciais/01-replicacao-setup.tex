@@ -1,0 +1,31 @@
+\begin{frame}{NIID-Bench I}
+  \framesubtitle{Setup da replicação: CIFAR-10, Dir($\alpha{=}0{,}5$), K$=$10, 50 rodadas}
+  \footnotesize
+  \begin{block}{Objetivo}\scriptsize
+    Validar a infraestrutura federada (FedAvg, FedProx, SCAFFOLD) contra
+    números publicados antes de portar para o pipeline final
+    (Flower $+$ YOLOv8 $+$ VisDrone). Reproduz \textbf{Li et al.\ (2022)}
+    --- ``\emph{Federated Learning on Non-IID Data Silos}''.
+  \end{block}
+
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+    \textbf{Configuração}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item Dataset: CIFAR-10 (50k imagens, 10 classes)
+      \item Modelo: simple-CNN (2$\times$ conv $+$ FC)
+      \item Clientes: $K = 10$
+      \item Partição: Dirichlet $\alpha = 0{,}5$
+      \item Rodadas: $T = 50$, época local $E = 10$
+      \item \emph{Batch} 64, SGD lr 0,01, momentum 0,9
+      \item Algoritmos: FedAvg, FedProx ($\mu{=}0{,}01$), SCAFFOLD
+      \item Sementes: 0, 1, 2
+    \end{itemize}
+
+    \column{0.55\textwidth}
+    \centering
+    \textbf{\scriptsize Partição real --- seed 0}\\[-0.2em]
+    \includegraphics[width=\linewidth]{img/results/dirichlet_partition.png}\\[-0.4em]
+    {\tiny Cada cliente recebe distribuição enviesada via Dirichlet $\alpha{=}0{,}5$.}
+  \end{columns}
+\end{frame}

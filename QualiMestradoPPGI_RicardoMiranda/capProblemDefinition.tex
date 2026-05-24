@@ -1,0 +1,294 @@
+\chapter{Convergência Federada sob Assimetria de Dados em Enxames de UAVs}\label{cap:definition}
+
+Em um cenário ideal (IID), a média dos modelos locais se alinha com o modelo global ideal. Em cenários reais de UAV (Non-IID), os dados de cada drone são enviesados (um drone na cidade vê muitos carros, enquanto um na floresta vê muitas árvores), o que faz com que a agregação simples (como a proposta pelo algoritmo FedAVG) crie um modelo global impreciso ou que demore a convergir.
+
+\section{Formalização do Ecossistema Multi-UAV Federado}\label{sec:multi_uav_ecosystem}
+
+Seja $\mathcal{S} = (\mathcal{C}, \mathcal{K}, \mathcal{T})$ um sistema federado composto por um servidor central de agregação $\mathcal{C}$ (Estação de Controle de Solo - GCS) e um conjunto de clientes $\mathcal{K} = \{1, 2, \dots, K\}$ representando os UAVs ativos na rede, como mostrado na Figura \ref{fig:scheme}. O treinamento ocorre ao longo de um horizonte temporal discreto $t \in \{0, 1, \dots, T\}$.
+
+O conjunto $\mathcal{K}$ representa os UAVs como nós de borda (Edge Nodes). Diferente de nós em datacenters, estes dispositivos (e.g., baseados em NVIDIA Jetson ou Raspberry Pi) possuem recursos de hardware heterogêneos. Como discutido por \cite{lim2020flmobileedge}, essa heterogeneidade implica que o tempo de computação local $t_{comp}^k$ varia para cada cliente, introduzindo o problema de stragglers (nós lentos) que atrasam a agregação global. Mas tal heterogeneidade de dados é um dos fatores mais críticos para a convergência do modelo global, uma vez que introduz viés sistemático nas atualizações locais dos pesos, conforme será formalizado na Seção~\ref{subsec:heterogeneity_char}.
+
+Cada UAV $k \in \mathcal{K}$ é portador de um dataset local $\mathcal{D}_k = \{(x_i, y_i)\}_{i=1}^{n_k}$, onde $x_i \in \mathcal{X} \subseteq \mathbb{R}^d$ denota o espaço de características (imagens capturadas pelos sensores embarcados) e $y_i \in \mathcal{Y} = \{1, \dots, C\}$ o espaço de rótulos. Assumimos que $\mathcal{D}_k \cap \mathcal{D}_j = \emptyset$ para $k \neq j$.
+
+Neste contexto, $x_i$ representa os tensores de entrada brutos (ex: imagens RGB, mapas de profundidade e dados de sensores) e $y_i$ as anotações correspondentes (ex: \textit{Bounding Boxes} e classes para detecção de objetos). A suposição de disjunção $\mathcal{D}_k \cap \mathcal{D}_j = \emptyset$ reflete a realidade operacional onde cada drone coleta dados únicos de sua trajetória de voo exclusiva. \cite{kairouz2021advances} enfatizam que, em cenários reais, esses dados locais são não apenas privados, mas também desbalanceados em tamanho ($n_k \neq n_j$), o que exige estratégias de agregação ponderada.
+
+Definimos o dataset global virtual como $\mathcal{D} = \bigcup_{k=1}^K \mathcal{D}_k$, com cardinalidade total $n = \sum_{k=1}^K n_k$. O objetivo fundamental do Aprendizado Federado é encontrar os parâmetros ótimos $w^* \in \mathbb{R}^m$ que minimizam a função de perda global $F(w)$, sem que os elementos de $\mathcal{D}$ sejam transmitidos para $\mathcal{C}$.
+
+Essa formulação difere do treinamento distribuído clássico pois não assume controle sobre $\mathcal{D}_k$. O servidor $\mathcal{C}$ desconhece a distribuição $P_k(x, y)$ subjacente a cada cliente. Trabalhos como os de \cite{li2020flchallenges} demonstram que, em redes sem fio instáveis como FANETs, a minimização de $F(w)$ deve ser realizada sob restrições de comunicação, onde nem todos os $K$ clientes participam de todas as rodadas $t$, exigindo robustez contra dropouts parciais.
+
+\section{Caracterização Formal da Heterogeneidade (Non-IID)}
+\label{subsec:heterogeneity_char}
+
+Com base na taxonomia de \textit{Skew Patterns} apresentada na Seção~\ref{subsec:data_heterogeneity} e utilizando a notação do ecossistema Multi-UAV formalizada na Seção~\ref{sec:multi_uav_ecosystem}, esta seção define formalmente os tipos de heterogeneidade e as métricas para sua quantificação.
+
+\paragraph{Definição Formal dos Tipos de Heterogeneidade}
+Seja $P_k(x, y) = P_k(y) \cdot P_k(x|y)$ a distribuição conjunta no cliente $k \in \mathcal{K}$, e $P(x, y) = P(y) \cdot P(x|y)$ a distribuição global virtual correspondente ao dataset $\mathcal{D} = \bigcup_{k=1}^K \mathcal{D}_k$. Definimos cada tipo de heterogeneidade como:
+
+\begin{enumerate}
+    \item \textbf{Label Skew:} $\exists\, k, j \in \mathcal{K}$ tal que $P_k(y) \neq P_j(y)$. Em sistemas Multi-UAV, seja $\mathcal{R}_k$ a região geográfica de operação do drone $k$; a distribuição de classes $P_k(y)$ é condicionada por $\mathcal{R}_k$, ou seja, $P_k(y) \approx P(y \,|\, \mathcal{R}_k)$.
+
+    \item \textbf{Feature Skew:} $\exists\, k, j \in \mathcal{K}$ tal que $P_k(x|y) \neq P_j(x|y)$ para ao menos uma classe $y$. Seja $\phi_k$ o vetor de parâmetros do sensor do drone $k$ (resolução, distância focal, tipo de lente) e $h_k$ sua altitude de voo; então $P_k(x|y) = P(x \,|\, y, \phi_k, h_k)$.
+
+    \item \textbf{Quality Skew:} $x_k^i = g_k(x^{*i}) + \epsilon_k$, onde $g_k(\cdot)$ encapsula a degradação óptica e mecânica (motion blur, compressão) do drone $k$ e $\epsilon_k \sim \mathcal{N}(0, \sigma_k^2)$ modela o ruído do sensor, com $\sigma_k$ variando conforme as condições ambientais.
+
+    \item \textbf{Quantity Skew:} $n_k = |\mathcal{D}_k|$ varia entre clientes, com $n_k \propto \text{duração}(m_k) \cdot \text{taxa}(\phi_k)$, onde $m_k$ é a missão atribuída ao drone $k$.
+
+    \item \textbf{Temporal Skew:} $P_k^{(t)}(x, y) \neq P_k^{(t')}(x, y)$ para $t \neq t'$, induzido pela mobilidade do drone ao longo de sua trajetória $\mathcal{T}_k$.
+\end{enumerate}
+
+\paragraph{Métricas de Quantificação}
+Para quantificar a severidade da heterogeneidade, adotamos as seguintes métricas:
+
+\begin{itemize}
+    \item \textbf{Divergência KL para Label Skew:} A divergência de Kullback-Leibler entre a distribuição de rótulos local e a global mede o grau de desvio:
+    $$D_{KL}(P_k(y) \,\|\, P(y)) = \sum_{c=1}^{C} P_k(y=c) \log \frac{P_k(y=c)}{P(y=c)}$$
+
+    \item \textbf{Parâmetro de Concentração Dirichlet ($\alpha$):} Conforme descrito na Seção~\ref{subsec:data_heterogeneity}, o parâmetro $\alpha$ da distribuição Dirichlet controla a severidade da partição Non-IID. Nos experimentos deste trabalho, serão utilizados valores de $\alpha \in \{0.1, 0.5, 1.0, 5.0, \infty\}$ para simular cenários de heterogeneidade severa a IID.
+
+    \item \textbf{Earth Mover's Distance (EMD):} Para Feature Skew, a distância de Wasserstein entre as distribuições de características provê uma métrica robusta:
+    $$W_1(P_k(x), P_j(x)) = \inf_{\gamma \in \Pi(P_k, P_j)} \mathbb{E}_{(x, x') \sim \gamma} [\|x - x'\|]$$
+\end{itemize}
+
+\paragraph{Heterogeneidade Composta}
+Em cenários reais de Multi-UAV, múltiplos padrões de \textit{skew} coexistem simultaneamente. Definimos um índice composto de heterogeneidade para o cliente $k$ como:
+
+$$H_k = \lambda_L \cdot \hat{D}_{KL}^k + \lambda_F \cdot \hat{W}_1^k + \lambda_Q \cdot \hat{\sigma}_k + \lambda_N \cdot (1 - \hat{n}_k)$$
+
+\noindent onde $\hat{D}_{KL}^k$, $\hat{W}_1^k$, $\hat{\sigma}_k$ e $\hat{n}_k$ são os valores normalizados (min-max) das métricas de label skew, feature skew, quality skew e quantity skew do cliente $k$, respectivamente, e $\lambda_L, \lambda_F, \lambda_Q, \lambda_N \geq 0$ são pesos que permitem priorizar tipos específicos de heterogeneidade conforme o cenário experimental. Este índice será utilizado nos experimentos para correlacionar o grau de heterogeneidade individual de cada drone com a degradação do modelo global.
+
+A Figura~\ref{fig:convergence_concept} ilustra conceitualmente o efeito esperado da heterogeneidade crescente na curva de convergência do modelo global, motivando a necessidade dos algoritmos de mitigação avaliados neste trabalho.
+
+\FloatBarrier
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.85\textwidth,
+    height=6cm,
+    xlabel={\small Rodadas de comunicação ($T$)},
+    ylabel={\small mAP@0.5 (\%)},
+    xmin=0, xmax=100,
+    ymin=20, ymax=85,
+    xtick={0,20,40,60,80,100},
+    ytick={20,30,40,50,60,70,80},
+    grid=major,
+    grid style={dashed, gray!30},
+    legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west, draw=gray!40, fill=white, fill opacity=0.95, legend columns=2, column sep=6pt},
+    tick label style={font=\scriptsize},
+    every axis plot/.append style={thick, smooth, no markers},
+]
+
+% IID (C0) - fast convergence, high plateau
+\addplot[color=Green2, line width=1.5pt] coordinates {
+    (0,25) (5,40) (10,52) (15,60) (20,65) (25,69) (30,72) (35,74) (40,75.5) (50,77) (60,78) (70,78.5) (80,79) (90,79) (100,79)
+};
+
+% Non-IID leve (α=1.0) - slower, slightly lower
+\addplot[color=azul, line width=1.5pt] coordinates {
+    (0,24) (5,35) (10,44) (15,50) (20,55) (25,59) (30,62) (35,64) (40,66) (50,68) (60,70) (70,71) (80,71.5) (90,72) (100,72)
+};
+
+% Non-IID moderado (α=0.5) - oscillation, lower plateau
+\addplot[color=Brown1, line width=1.5pt] coordinates {
+    (0,23) (5,32) (10,38) (15,43) (20,47) (25,49) (30,52) (35,50) (40,53) (45,55) (50,54) (55,56) (60,57) (65,56) (70,58) (75,59) (80,59) (85,60) (90,60) (95,60) (100,61)
+};
+
+% Non-IID severo (α=0.1) - heavy oscillation, low plateau
+\addplot[color=mediumcandyapplered, line width=1.5pt] coordinates {
+    (0,22) (5,28) (10,32) (15,35) (20,37) (25,34) (30,38) (35,36) (40,39) (45,37) (50,40) (55,38) (60,41) (65,39) (70,42) (75,40) (80,42) (85,41) (90,43) (95,42) (100,43)
+};
+
+% Annotation: gap
+\draw[<->, thick, dashed, gray] (axis cs:98, 43) -- (axis cs:98, 79);
+\node[font=\scriptsize, rotate=90, anchor=south] at (axis cs:95, 61) {Degradação};
+
+\addlegendentry{IID (\ensuremath{\alpha \to \infty})}
+\addlegendentry{Non-IID leve (\ensuremath{\alpha = 1{,}0})}
+\addlegendentry{Non-IID moderado (\ensuremath{\alpha = 0{,}5})}
+\addlegendentry{Non-IID severo (\ensuremath{\alpha = 0{,}1})}
+\end{axis}
+\end{tikzpicture}
+\caption[Impacto da heterogeneidade de dados na convergência do modelo federado]{Representação conceitual do impacto da heterogeneidade de dados na convergência do modelo federado. À medida que a severidade do cenário Non-IID aumenta (menor $\alpha$), observam-se: (i) convergência mais lenta, (ii) maior instabilidade (oscilações) e (iii) patamar de desempenho inferior. A diferença entre os cenários IID e Non-IID severo pode atingir 36 pontos percentuais de mAP \citep{zhao2018noniid}.}
+\label{fig:convergence_concept}
+\end{figure}
+\FloatBarrier
+
+\section{Trabalhos Relacionados}\label{sec:related_work}
+
+Esta seção apresenta uma revisão estruturada da literatura recente (2020--2025) na interseção entre Aprendizado Federado, heterogeneidade de dados e sistemas Multi-UAV. O objetivo é posicionar a contribuição desta pesquisa em relação ao estado da arte, identificando lacunas que justificam os objetivos propostos.
+
+\textbf{Surveys e Revisões Sistemáticas.} O campo de Aprendizado Federado tem sido objeto de revisões sistemáticas de amplo escopo que fundamentam a compreensão da área. \cite{kairouz2021advances} apresentam uma referência seminal com 210 páginas, catalogando problemas abertos que incluem heterogeneidade de dados, privacidade, comunicação e fairness. \cite{wang2021fieldguide} complementam com um guia prático para otimização federada, propondo uma taxonomia de desafios baseada em cenários de benchmark.
+
+No contexto específico de heterogeneidade de dados, \cite{jimenezsolans2024noniid} apresentam a revisão mais abrangente até o momento, analisando 235 artigos e propondo uma taxonomia formal de dados Non-IID que abrange \textit{label skew}, \textit{feature skew}, \textit{quantity skew}, \textit{participation skew} e \textit{modality skew}, além de métricas de quantificação e protocolos de partição. \cite{ye2024heterogeneousfl} complementam com uma análise focada em heterogeneidade multinível (dados, modelos, dispositivos e comunicação), identificando que a maioria dos trabalhos aborda apenas uma dimensão de heterogeneidade por vez.
+
+Na interseção entre FL e UAVs, \cite{zhang2024fluavswarms} fornecem uma revisão de modelos, algoritmos e aplicações de FL para enxames de UAVs, enquanto \cite{Al-Bataineh2025-ec} conduzem a revisão sistemática mais diretamente relevante para este trabalho, analisando 43 estudos sobre heterogeneidade estatística em aplicações de UAV com FL. Essa revisão revela que 44\% dos estudos foram publicados em 2022 e 2023, indicando crescimento acelerado do campo. Criticamente, os autores identificam que a maioria dos trabalhos utiliza datasets genéricos (CIFAR-10, MNIST) em vez de dados nativos de drones, e que poucos investigam múltiplos padrões de \textit{skew} simultaneamente.
+
+\textbf{Aprendizado Federado em Sistemas Multi-UAV.} Os trabalhos seminais que estabelecem o FL como paradigma para redes de UAVs incluem \cite{zeng2020flsky}, que propõem um framework de alocação de potência e escalonamento para FL com enxames de UAVs, e \cite{qu2021decentralizedfl}, que introduzem uma arquitetura descentralizada eliminando o servidor central. Em ambos os casos, a avaliação experimental emprega tarefas de classificação sobre CIFAR-10, sem considerar heterogeneidade de dados.
+
+Trabalhos mais recentes avançam em direções complementares. \cite{tang2024multiuavfl} propõem um framework de FL assistido por múltiplos UAVs que otimiza conjuntamente a trajetória dos drones e a alocação de recursos computacionais para treinamento distribuído eficiente em termos energéticos. \cite{lim2023hierarchicalfl} desenvolvem um mecanismo de incentivo hierárquico para FL em ambientes de computação de borda assistidos por UAVs, abordando o problema de seleção de clientes e alocação de recompensas. \cite{yang2025uavswarmfl} introduzem um framework de FL multi-tarefa para enxames de UAVs, utilizando um mecanismo de atenção de tarefa (\textit{task attention}) para medir a importância dinâmica de múltiplas tarefas e facilitar o compartilhamento de conhecimento entre elas.
+
+Embora esses trabalhos avancem significativamente a aplicação de FL em UAVs, nota-se que o foco predominante recai sobre otimização de recursos (comunicação, energia, trajetória) e não sobre a robustez dos algoritmos de agregação frente à heterogeneidade intrínseca dos dados visuais capturados por drones.
+
+\textbf{Estratégias de Mitigação da Heterogeneidade de Dados.} No domínio de algoritmos de otimização federada, \cite{li2020fedprox} (FedProx) e \cite{karimireddy2020scaffold} (SCAFFOLD) representam as referências fundamentais para mitigação de \textit{client drift} via regularização e correção de gradiente, respectivamente, conforme detalhado na Seção~\ref{subsec:fed_baselines}. \cite{wang2020fednova} (FedNova) complementam abordando a inconsistência de objetivo causada por heterogeneidade no número de passos locais.
+
+Avanços recentes propõem soluções mais sofisticadas. \cite{zhao2024fljoint} apresentam o FL-Joint, um framework que alinha simultaneamente distribuições de rótulos e características entre clientes usando funções de perda auxiliares baseadas em informação condicional de classe e pseudo-rótulos, direcionando as distribuições de características dos clientes para um espaço compartilhado. \cite{fedcvg2025} propõem o FedCVG, um algoritmo de otimização federada de dois estágios que combina agrupamento de clientes com calibração de variância dos gradientes, demonstrando robustez sob heterogeneidade severa.
+
+No campo da personalização, \cite{li2021ditto} (Ditto) demonstram que a formulação bi-nível que mantém simultaneamente modelos global e local pode melhorar tanto a equidade entre clientes quanto a robustez a distribuições adversas. Abordagens baseadas em destilação de conhecimento \citep{lin2020feddf, springer2025kdfl} oferecem a vantagem adicional de suportar heterogeneidade de modelos, permitindo que cada cliente utilize uma arquitetura proporcional às suas restrições de SWaP --- característica altamente relevante para cenários Multi-UAV com dispositivos heterogêneos. Estratégias de clusterização \citep{nature2025clusteredfd} agrupam clientes com distribuições similares para treinar modelos especializados por cluster, abordagem promissora para UAVs operando em regiões geográficas similares.
+
+\textbf{Aprendizado Federado para Detecção de Objetos.} Embora a maior parte da literatura de FL avalie tarefas de classificação, alguns trabalhos avançaram a aplicação direta de FL à detecção de objetos --- raramente, porém, com foco em heterogeneidade estatística. \cite{liu2020fedvision} introduzem o FedVision, primeiro \textit{platform} industrial de FL aplicado a detecção (YOLOv3 e Faster R-CNN), implantado em colaboração entre WeBank e Extreme Vision para monitoramento de segurança em \textit{smart cities}; o trabalho não trata explicitamente de Non-IID, focando em viabilidade de privacidade e custos de comunicação.
+
+\cite{quemeneur2024fedpylot} apresentam o FedPylot, um \textit{framework} para otimização federada do YOLOv7 em \textit{Internet of Vehicles} (IoV), tratando explicitamente de \textit{label distribution skew}, desbalanceamento de classes e \textit{concept drift} em redes veiculares --- um dos poucos exemplos de FL+detecção que aborda heterogeneidade de forma estruturada. \cite{yu2024fodvehicles} conduzem uma revisão de cenários de detecção federada em veículos inteligentes, com \textit{case studies} comparando FedAvg e FedProx em CARLA e KITTI. Trabalhos mais recentes \citep{anon2025fodcav} avaliam YOLOv5/v8/v11 e Deformable DETR em \textit{Connected Autonomous Vehicles} (CAVs) sob dados Non-IID.
+
+A análise dessa subliteratura revela duas tendências relevantes para esta pesquisa: (i) a maior parte dos estudos de FL+detecção foca em \textbf{cenários veiculares terrestres} (CAVs, IoV), não em UAVs aéreos --- domínios com restrições operacionais e padrões visuais distintos; e (ii) mesmo quando heterogeneidade é considerada, trata-se predominantemente de \textit{label skew} isolado, raramente combinado com \textit{quality} ou \textit{feature skew}.
+
+Há, no entanto, dois trabalhos recentes que se aproximam diretamente do escopo desta dissertação. \cite{yu2026fljsddc} introduzem o FL-JSDDC (\textit{Federated Learning with Joint Self-Distillation and Drift Compensation}), avaliado sobre o dataset VisDrone-DET com YOLOv8n e 5/15/35 clientes. Os autores comparam o método proposto contra FedAvg, FedProx, FedNova, FedPer, FedMIX, FedYOLO e ACSFed, atingindo mAP@0.5 de 32{,}6\% em cenário IID e 20{,}3\% em cenário Non-IID severo. \cite{aldughayfiq2025forestguard} apresentam o ForestGuard, um sistema FL+YOLO embarcado em drones DJI para detecção em tempo real de incêndios florestais, com inferência na borda em Jetson Nano (55~ms/\textit{frame}). Esses dois trabalhos confirmam a viabilidade técnica do problema; nenhum deles, contudo, investiga simultaneamente múltiplos padrões de \textit{skew} além do \textit{label}, nem compara mais de uma arquitetura de detecção. Esta dissertação posiciona-se, portanto, como uma extensão sistemática: o trabalho mais próximo (FL-JSDDC) usa apenas YOLOv8n e \textit{label skew}; aqui são avaliados quatro detectores de paradigmas distintos (YOLOv8-n, YOLOv5s, Faster R-CNN, RT-DETR) sob a coexistência de quatro \textit{skews} simultâneos (\textit{label, feature, quality, quantity}) em VisDrone e AU-AIR.
+
+\textbf{Síntese e Identificação de Lacunas.} A Tabela~\ref{tab:related_work} apresenta uma análise comparativa dos trabalhos relacionados mais relevantes, organizada segundo critérios que evidenciam as lacunas exploradas nesta pesquisa.
+
+\FloatBarrier
+\begin{table}[!h]
+\centering
+\caption[Análise comparativa dos trabalhos relacionados]{Análise comparativa dos trabalhos relacionados. As colunas \textbf{UAV?} e \textbf{Det.?} indicam, respectivamente, se o trabalho utiliza datasets reais de drones e se avalia tarefas de detecção de objetos.}
+\label{tab:related_work}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{2.5cm}|c|p{3.2cm}|p{2.2cm}|p{2cm}|c|c|}
+\hline
+\textbf{Trabalho} & \textbf{Ano} & \textbf{Algoritmo(s)} & \textbf{Skew Type(s)} & \textbf{Dataset} & \textbf{UAV?} & \textbf{Det.?} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Algoritmos de Otimização Federada}} \\
+\hline
+Zhao et al. & 2018 & FedAvg & Label & CIFAR-10 & Não & Não \\
+\hline
+Li et al. (FedProx) & 2020 & FedProx & Label & FEMNIST & Não & Não \\
+\hline
+Karimireddy et al. & 2020 & SCAFFOLD & Label, Feature & CIFAR-10 & Não & Não \\
+\hline
+Wang et al. (FedNova) & 2020 & FedNova & Quantity & CIFAR-10 & Não & Não \\
+\hline
+Li et al. (Ditto) & 2021 & Ditto & Label & FEMNIST & Não & Não \\
+\hline
+Li et al. & 2022 & FedAvg, FedProx, SCAFFOLD & Label, Feat., Quant. & CIFAR-10, SVHN & Não & Não \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Aprendizado Federado em Sistemas Multi-UAV}} \\
+\hline
+Zeng et al. & 2020 & FedAvg & --- (IID) & CIFAR-10 & Não & Não \\
+\hline
+Qu et al. & 2021 & FL descentralizado & Label & CIFAR-10 & Não & Não \\
+\hline
+Tang et al. & 2024 & FedAvg & Label & CIFAR-10 & Não & Não \\
+\hline
+Yang et al. & 2025 & Multi-tarefa FL & Label & CIFAR-10/100 & Não & Não \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{FL para Detecção em Cenários Veiculares}} \\
+\hline
+Liu et al. (FedVision) & 2020 & FedAvg & --- & Próprio (smart city) & Não & \textbf{Sim} \\
+\hline
+Quéméneur \& Cherkaoui (FedPylot) & 2024 & FedAvg, FedProx & Label, drift & MS-COCO (IoV) & Não & \textbf{Sim} \\
+\hline
+Yu et al. & 2024 & FedAvg, FedProx & Label & CARLA, KITTI & Não & \textbf{Sim} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{FL para Detecção em Imagens de Drone}} \\
+\hline
+\textbf{Yu Hangsun et al.} (FL-JSDDC) & 2026 & 7 \textit{baselines} + JSDDC & Label & \textbf{VisDrone-DET} & \textbf{Sim} & \textbf{Sim} \\
+\hline
+Aldughayfiq et al. (ForestGuard) & 2025 & FedAvg & --- & Drones DJI (incêndio) & \textbf{Sim} & \textbf{Sim} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Surveys e Revisões}} \\
+\hline
+Zhang et al. & 2024 & Survey & Múltiplos & --- & --- & --- \\
+\hline
+Al-Bataineh et al. & 2025 & Survey & Múltiplos & --- & --- & --- \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{azul}\textit{Proposta desta Dissertação}} \\
+\hline
+\textbf{Este trabalho} & \textbf{2026} & \textbf{FedAvg, FedProx, SCAFFOLD, FedNova, FedAvgM, MOON, Ditto} & \textbf{Label, Feat., Qual., Quant.} & \textbf{VisDrone, AU-AIR} & \textbf{Sim} & \textbf{Sim} \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+A Figura~\ref{fig:venn_gaps} sintetiza visualmente o posicionamento dos trabalhos revisados em relação às três dimensões-chave desta pesquisa, evidenciando que a interseção central permanece inexplorada.
+
+\FloatBarrier
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    every node/.style={align=center},
+    scale=0.85, transform shape
+]
+
+% Three circles
+\fill[Brown1!12] (-1.8, 0) circle (3cm);
+\fill[azul!15] (1.8, 0) circle (3cm);
+\fill[Green2!12] (0, 2.8) circle (3cm);
+
+\draw[Brown1, thick] (-1.8, 0) circle (3cm);
+\draw[azul!80, thick] (1.8, 0) circle (3cm);
+\draw[Green2!80, thick] (0, 2.8) circle (3cm);
+
+% Circle labels (outside)
+\node[font=\small\bfseries, Brown1] at (-4.2, 1.8) {Dados Reais\\de UAV};
+\node[font=\small\bfseries, azul!80] at (4.2, 1.8) {Múltiplos\\Skew Patterns};
+\node[font=\small\bfseries, Green2!80] at (0, 5.4) {Detecção de\\Objetos};
+
+% Works in "Dados Reais UAV" only (left)
+\node[font=\tiny, text=black!70] at (-3.5, -0.3) {VisDrone\\benchmark\\(classificação)};
+
+% Works in "Múltiplos Skews" only (right)
+\node[font=\tiny, text=black!70] at (3.5, -0.3) {Li et al. 2022\\(CIFAR-10)\\Zhao et al. 2018};
+
+% Works in "Detecção" only (top)
+\node[font=\tiny, text=black!70] at (0, 4.6) {YOLO/DETR\\(centralizado)};
+
+% Intersection: Detecção + Skews (top-right)
+\node[font=\tiny, text=black!70] at (1.6, 2.5) {\textit{Nenhum}\\trabalho};
+
+% Intersection: Detecção + UAV (top-left)
+\node[font=\tiny, text=black!70] at (-1.6, 2.5) {\textit{Nenhum}\\trabalho};
+
+% Intersection: UAV + Skews (bottom)
+\node[font=\tiny, text=black!70] at (0, -0.8) {Zeng 2020, Qu 2021\\Tang 2024, Yang 2025\\(CIFAR-10, label skew)};
+
+% CENTER — This work
+\node[fill=azul!50, rounded corners=3pt, inner sep=4pt, font=\small\bfseries, text=black] at (0, 1.2) {Este trabalho};
+
+\end{tikzpicture}
+\caption[Posicionamento desta pesquisa em relação à literatura existente]{Posicionamento desta pesquisa em relação à literatura existente. Os trabalhos atuais em FL + UAV concentram-se na interseção inferior (dados genéricos, label skew, classificação). A interseção central --- dados reais de UAV, múltiplos skew patterns e detecção de objetos --- permanece inexplorada, constituindo a contribuição deste trabalho.}
+\label{fig:venn_gaps}
+\end{figure}
+\FloatBarrier
+
+A análise comparativa da Tabela~\ref{tab:related_work} evidencia três lacunas fundamentais na literatura que este trabalho se propõe a endereçar:
+
+\begin{enumerate}
+    \item \textbf{Ausência de datasets reais de UAV:} A grande maioria dos trabalhos em FL + UAV utiliza datasets genéricos de classificação (CIFAR-10, MNIST) para validação experimental. Conforme identificado por \cite{Al-Bataineh2025-ec}, essa prática falha em capturar as nuances e artefatos visuais reais presentes na operação de drones --- como objetos minúsculos, oclusão severa, \textit{motion blur} e variação de altitude --- limitando a aplicabilidade prática dos resultados. Este trabalho utiliza os datasets VisDrone \citep{zhu2021detection} e AU-AIR \citep{bozcan2020auair}, ambos compostos por imagens reais capturadas por drones.
+
+    \item \textbf{Foco predominante em Label Skew:} A heterogeneidade de dados é majoritariamente avaliada apenas sob o aspecto de \textit{label distribution skew}, tipicamente simulado via partição Dirichlet. Padrões de \textit{Quality Skew} (degradação de imagem) e \textit{Feature Skew} (variação no domínio visual), que são intrínsecos à operação de UAVs heterogêneos, permanecem sub-explorados. Este trabalho investiga sistematicamente a coexistência de múltiplos padrões de \textit{skew} simultaneamente.
+
+    \item \textbf{Ausência de tarefas de detecção de objetos:} Praticamente todos os trabalhos em FL + UAV avaliam tarefas de classificação de imagens. A detecção de objetos, que é a tarefa de visão computacional mais relevante para monitoramento aéreo, introduz complexidade adicional devido à combinação de múltiplas funções de perda (classificação + regressão + \textit{objectness}), conforme discutido na Seção~\ref{subsec:federated_detection}. Este trabalho avalia o desempenho de algoritmos federados diretamente em tarefas de detecção.
+\end{enumerate}
+
+Em síntese, este trabalho posiciona-se na interseção pouco explorada entre algoritmos de otimização federada, múltiplos padrões de heterogeneidade de dados e detecção de objetos em imagens reais de UAV, contribuindo com uma avaliação experimental sistemática que endereça simultaneamente as três lacunas identificadas.
+
+\section{Aplicações}\label{sec:applications}
+
+O problema da convergência federada sob assimetria composta não é meramente teórico: emerge naturalmente em cenários operacionais nos quais drones com sensores, missões e regiões de operação distintas precisam colaborar na construção de um modelo único de detecção. A escolha dos cenários descritos a seguir não é arbitrária: os três domínios --- vigilância urbana, monitoramento ambiental e resposta a desastres --- aparecem recorrentemente como aplicações-alvo nas revisões sistemáticas recentes sobre FL em sistemas Multi-UAV \citep{zhang2024fluavswarms, Al-Bataineh2025-ec} e sobre enxames de veículos não tripulados em geral \citep{mdpi2025uxvswarms}. Cada um deles mapeia, de forma não redundante, para uma combinação distinta dos cinco padrões de assimetria formalizados na Seção~\ref{subsec:heterogeneity_char}, permitindo que a união dos três cubra, empiricamente, todo o espaço de heterogeneidade considerado neste trabalho.
+
+\paragraph{Vigilância urbana com enxames heterogêneos.}
+Aplicações de vigilância inteligente em Smart Cities --- controle de tráfego em tempo real, segurança pública, monitoramento de multidões e fiscalização viária --- constituem o domínio mais extensamente investigado na literatura recente de UAV com inteligência de borda. A revisão abrangente de \cite{ahmad2025surveillance} enumera mais de uma centena de trabalhos desse tipo publicados entre 2020 e 2024, destacando tendências de deslocamento da inferência para o nó de borda e uso de frotas heterogêneas. Revisões específicas em análise de tráfego e segurança viária \citep{outay2025uavsafety} reforçam que a integração de redes de UAVs com modelos de visão computacional já ultrapassou o estágio de prova de conceito, com deployments operacionais em várias jurisdições. Em particular, \cite{liu2024uavdetfl} apresentam um dos primeiros pipelines fim-a-fim que combinam detecção de objetos embarcada (MobileNet-SSD) com Aprendizado Federado para preservar privacidade entre múltiplos drones municipais --- um exemplo direto do paradigma que este trabalho investiga em maior profundidade algorítmica.
+
+Do ponto de vista da heterogeneidade de dados, a vigilância urbana é caracterizada pela combinação simultânea de \textit{label skew} e \textit{feature skew}. Esquadrões de drones em operação tipicamente incluem aeronaves de diferentes gerações e fabricantes, equipadas com câmeras de resoluções variadas e operando em altitudes distintas --- de 30~m para inspeção próxima a 200~m para cobertura ampla. Cada UAV monitora uma região específica da cidade e observa classes de objetos com prevalências muito distintas: um drone sobrevoando uma avenida principal observa predominantemente veículos e pedestres, enquanto outro alocado a uma praça pública observa multidões e mobiliário urbano. O dataset VisDrone \citep{zhu2021detection}, utilizado nos experimentos deste trabalho, reproduz fielmente essa realidade operacional, disponibilizando imagens em 14 cidades chinesas sob altitudes, ângulos e condições de iluminação heterogêneos. Trata-se, portanto, do cenário canônico para isolar o efeito conjugado de label + feature skew em detecção federada.
+
+\paragraph{Monitoramento ambiental.}
+Aplicações de monitoramento ambiental --- acompanhamento de desmatamento, fiscalização de unidades de conservação, detecção precoce de focos de queimada, monitoramento de fauna e mapeamento de culturas agrícolas --- tipicamente operam em redes de drones com infraestrutura de comunicação limitada e plataformas muito heterogêneas. A literatura recente documenta intenso investimento nesse domínio: a survey de \cite{bouguettaya2024wildfire}, publicada em \textit{Information Fusion}, analisa mais de duzentos trabalhos na interseção entre UAS, inteligência artificial e gestão integral de incêndios florestais (fases pré-, ativa- e pós-evento), evidenciando o crescimento acelerado da área. Em paralelo, \cite{arif2025visionfire} oferecem uma revisão complementar focada em visão computacional autônoma para gestão do fogo, destacando arquiteturas de aprendizado profundo embarcadas em UAVs. A existência de datasets específicos, como o UAVs-FFDB \citep{mowla2024uavsffdb}, ilustra que benchmarks genéricos (CIFAR, MNIST) são inadequados para capturar os desafios visuais reais do domínio: objetos minúsculos, variações térmicas, padrões de fumaça e transições abruptas de iluminação.
+
+Do ponto de vista da heterogeneidade de dados, este cenário é dominado pela combinação de \textit{quality skew} e \textit{feature skew}. Drones de baixo custo, com sensores ópticos modestos e estabilização básica, operam ao lado de plataformas sofisticadas com estabilizadores \textit{gimbal} e sensores multiespectrais. Variações nas condições atmosféricas --- neblina, chuva fina, baixa luminosidade crepuscular --- introduzem degradação visual significativa em um subconjunto dos nós, enquanto outros operam em condições ideais, caracterizando \textit{quality skew} heterogêneo. Adicionalmente, a variação de bioma e cobertura vegetal entre regiões de operação (floresta tropical densa, savana, áreas degradadas, zonas urbano-rurais) gera \textit{feature skew} pronunciado mesmo para a mesma classe de objeto. Esse cenário tem relevância particular para o contexto amazônico, dadas as peculiaridades de fiscalização ambiental em larga escala que motivam pesquisas no PPGI-UFAM.
+
+\paragraph{Resposta a desastres.}
+Em operações de busca e resgate após desastres naturais, avaliação rápida de danos e suporte a equipes em campo, enxames heterogêneos de UAVs são despachados com missões funcionalmente distintas: aeronaves de longa autonomia executam reconhecimento panorâmico, drones táticos realizam buscas focalizadas em alta resolução, e plataformas especializadas conduzem inspeção próxima de estruturas colapsadas. A literatura recente na interseção entre UAV e resposta a desastres consolidou-se rapidamente: \cite{papyan2024airescue} oferecem um panorama abrangente dos desafios e oportunidades de sistemas de resgate assistido por drones em ambientes de desastre, enquanto \cite{chandran2024disastermonitoring} analisam especificamente os desafios de rede e coordenação em redes Multi-UAV desdobradas em cenários de monitoramento emergencial. Em termos de técnicas de visão, \cite{sar2025yolodrone} demonstram que detectores baseados em YOLO, adequadamente adaptados para objetos minúsculos, alcançam desempenho em tempo real em cenários de busca e resgate em tempo crítico --- reforçando a pertinência das arquiteturas YOLOv8/YOLOv5 consideradas neste trabalho.
+
+Do ponto de vista da heterogeneidade de dados, a resposta a desastres é o cenário mais adverso: combina \textit{quantity skew}, \textit{temporal skew} e \textit{feature skew} simultaneamente. A duração das missões varia drasticamente --- de 30~min para drones táticos a várias horas para plataformas de longa autonomia ---, resultando em volumes de dados radicalmente desiguais entre os clientes ($n_k$ pode diferir em uma ou duas ordens de grandeza). A evolução temporal da cena (mudanças de iluminação ao longo do dia, deslocamento de escombros, chegada progressiva de equipes de socorro e veículos de emergência) caracteriza um \textit{concept drift} pronunciado, de modo que a distribuição $P_k^{(t)}(x,y)$ no início e no fim de uma mesma missão pode divergir significativamente. Somam-se a isso diferenças de ponto de vista e altitude entre as classes de drones, reforçando o \textit{feature skew} intrínseco. Este é, portanto, o cenário onde algoritmos federados robustos a drift --- em particular SCAFFOLD \citep{karimireddy2020scaffold} e abordagens personalizadas como Ditto \citep{li2021ditto} --- devem apresentar maior ganho relativo frente a FedAvg, hipótese que orienta parte da análise experimental deste trabalho.
+
+Embora distintos em propósito, os três cenários compartilham a mesma estrutura matemática formalizada nas Seções~\ref{sec:multi_uav_ecosystem} e~\ref{subsec:heterogeneity_char}: clientes com distribuições $P_k(x,y)$ divergentes participando de uma otimização cooperativa sob restrições de comunicação. Coletivamente, eles cobrem os cinco padrões de assimetria definidos: label + feature skew (vigilância urbana), quality + feature skew (monitoramento ambiental) e quantity + temporal + feature skew (resposta a desastres). Essa cobertura justifica a escolha, no projeto experimental deste trabalho, de cenários sintéticos que combinam múltiplos skews simultâneos (Cenários C3–C7, detalhados no Capítulo~\ref{cap:proposal}) em detrimento de estudos isolados por tipo de heterogeneidade, como é prática majoritária na literatura. A seção a seguir revisa os trabalhos relacionados que endereçam --- parcial ou totalmente --- esses desafios.

@@ -1,0 +1,51 @@
+\begin{frame}{NIID-Bench III}
+  \framesubtitle{Métricas estendidas (média $\pm$ desvio de 3 sementes)}
+  \footnotesize
+  Além da acurácia final, métricas complementares avaliam o comportamento sob
+  heterogeneidade (velocidade, estabilidade, custo). Valores são média de 3 sementes.
+
+  \vspace{0.3em}
+  \begin{table}\centering\scriptsize
+    \caption{Métricas por algoritmo --- CIFAR-10, Dirichlet $\alpha{=}0{,}5$, $K{=}10$, $T{=}50$, média $\pm$ desvio de 3 sementes.}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|c|c|c|}
+      \hline
+      \textbf{Alg.} &
+      \textbf{Acc.\ final} &
+      \textbf{Acc.\ pico} &
+      \textbf{Paper} &
+      \textbf{Rod.\ $\to 60\%$} &
+      $\boldsymbol{\sigma}$ \textbf{últ.\ 10} &
+      \textbf{Tempo} \\
+      & (\%) & (\%) & (Tab.\ III) & (rodadas) & (pp) & (h) \\
+      \hline\hline
+      FedAvg   & $65{,}88\!\pm\!1{,}1$ & $66{,}07\!\pm\!1{,}1$ & 68{,}2 $\pm$ 0{,}7 & 16{,}3 & 0{,}50 & 4{,}84 \\
+      \hline
+      FedProx  & $66{,}16\!\pm\!0{,}5$ & $66{,}49\!\pm\!0{,}3$ & 67{,}9 $\pm$ 0{,}7 & 17{,}3 & 0{,}37 & 5{,}23 \\
+      \hline
+      SCAFFOLD & $\mathbf{68{,}63\!\pm\!0{,}6}$ & $\mathbf{69{,}08\!\pm\!0{,}6}$ & 69{,}8 $\pm$ 0{,}7 & \alert{\textbf{9{,}3}} & 0{,}48 & 5{,}06 \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.2em}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \textbf{\scriptsize Velocidade}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item SCAFFOLD atinge 60\% em $\sim$9 rodadas \emph{vs}.\ 16--17 dos
+        demais $\Rightarrow$ \alert{$\sim$1{,}8$\times$} menos comunicação
+        para a mesma qualidade (na média de 3 sementes).
+      \item Reflete o efeito das variáveis de controle ($c_i$, $c$)
+        compensando o \emph{client-drift} induzido pelo Dir$(0{,}5)$.
+    \end{itemize}
+
+    \column{0.48\textwidth}
+    \textbf{\scriptsize Estabilidade e custo}
+    \begin{itemize}\scriptsize\setlength{\itemsep}{0pt}
+      \item $\sigma$ das últimas 10 rodadas $<$ 0{,}5~pp em todos
+        $\Rightarrow$ platôs estáveis. FedAvg tem maior $\sigma$ \emph{entre} sementes (1{,}1).
+      \item Tempo similar ($\sim$5~h em RTX 1000 Ada); custo extra do SCAFFOLD compensado pela menor demanda de rodadas.
+    \end{itemize}
+  \end{columns}
+\end{frame}

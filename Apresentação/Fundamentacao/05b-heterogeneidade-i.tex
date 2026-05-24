@@ -1,0 +1,34 @@
+\begin{frame}{Heterogeneidade de Dados I}
+  \footnotesize
+
+  \begin{block}{Hipótese IID\textsuperscript{*}}\scriptsize
+    Algoritmos clássicos de otimização distribuída (SGD, FedAvg) supõem que
+    os dados locais são \alert{Independentes e Identicamente Distribuídos}:
+    \[
+      P_k(x, y) \;=\; P(x, y) \qquad \forall\, k \in \{1, \ldots, K\}
+    \]
+    Cada cliente $k$ é uma amostragem uniforme da distribuição global $P$.
+    Equivalentemente, $\mathbb{E}[F_k(w)] = F(w)$ --- gradientes locais são
+    estimadores \emph{não-viesados} do gradiente global.
+  \end{block}
+
+  \vspace{0.2em}
+  \begin{alertblock}{Cenário Non-IID\textsuperscript{*}}\scriptsize
+    Quando $P_k(x, y) \neq P_j(x, y)$ para algum par $(k, j)$:
+    \begin{itemize}\setlength{\itemsep}{0pt}
+      \item $\nabla F_k(w)$ deixa de ser estimador não-viesado de $\nabla F(w)$;
+      \item Cada cliente ``puxa'' o modelo para o seu próprio mínimo;
+      \item Surge o \alert{\emph{client-drift}}: divergência entre ótimos locais e ótimo global;
+      \item \cite{zhao2018noniid}: até $55\%$ de degradação na acurácia (\emph{weight divergence}).
+    \end{itemize}
+  \end{alertblock}
+
+  \vspace{0.2em}
+  Em Multi-UAV essa violação é \alert{inerente}, não eventual. A próxima
+  lâmina decompõe $P_k(x,y) = P_k(y)\cdot P_k(x|y)$ em \textbf{cinco
+  padrões mensuráveis}.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{IID}: \emph{Independent and Identically Distributed};\quad
+    \textsuperscript{*}\textbf{Non-IID}: dados não-IID.}
+\end{frame}
