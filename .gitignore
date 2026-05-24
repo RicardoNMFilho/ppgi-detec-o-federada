@@ -63,6 +63,25 @@ Experimentos/data/**/*.zip
 Experimentos/data/**/raw/
 Experimentos/data/**/processed/
 
+# fed_yolo datasets (AU-AIR, VisDrone) — too large; keep only YAML/configs
+Experimentos/fed_yolo/data/auair/images/
+Experimentos/fed_yolo/data/auair/labels/
+Experimentos/fed_yolo/data/auair/annotations.json
+Experimentos/fed_yolo/data/auair/annotations.zip
+Experimentos/fed_yolo/data/auair/**/*.jpg
+Experimentos/fed_yolo/data/auair/**/*.jpeg
+Experimentos/fed_yolo/data/auair/**/*.png
+Experimentos/fed_yolo/data/auair/**/*.txt
+Experimentos/fed_yolo/data/visdrone/images/
+Experimentos/fed_yolo/data/visdrone/labels/
+Experimentos/fed_yolo/data/visdrone/**/*.jpg
+Experimentos/fed_yolo/data/visdrone/**/*.jpeg
+Experimentos/fed_yolo/data/visdrone/**/*.png
+Experimentos/fed_yolo/data/visdrone/**/*.txt
+Experimentos/fed_yolo/data/**/*.zip
+Experimentos/fed_yolo/data/**/*.tar.gz
+Experimentos/fed_yolo/data/**/*.cache
+
 # =========================
 # Model weights (large binary, reproducible from training)
 # =========================
