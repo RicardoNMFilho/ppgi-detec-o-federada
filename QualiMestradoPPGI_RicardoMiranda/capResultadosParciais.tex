@@ -1,0 +1,425 @@
+\chapter{Resultados Parciais}\label{cap:partial_results}
+
+Este capítulo reporta os resultados experimentais obtidos até o momento da
+qualificação. A apresentação segue a ordem em que os experimentos foram
+conduzidos, refletindo uma estratégia de validação incremental: primeiro a
+infraestrutura federada é validada contra resultados publicados na literatura
+(Seção~\ref{sec:res_niidbench}); em seguida, o pipeline é estendido para o
+domínio aéreo, com a caracterização de duas estratégias de particionamento
+federado sobre o dataset \textit{AU-AIR}~\citep{bozcan2020auair}
+(Seção~\ref{sec:res_auair_part}), o estabelecimento de um teto de desempenho
+centralizado (Seção~\ref{sec:res_auair_base}) e as primeiras corridas
+federadas sob \textit{label skew} sintético
+(Seção~\ref{sec:res_auair_fl}). Por fim, apresenta-se a caracterização do
+particionamento natural por sequência sobre o dataset
+\textit{VisDrone-DET}~\citep{zhu2021detection}
+(Seção~\ref{sec:res_visdrone_part}), seguido de um balanço entre marcos
+concluídos e pendentes (Seção~\ref{sec:res_marcos}).
+
+\section{Validação da Infraestrutura Federada via Replicação do NIID-Bench}\label{sec:res_niidbench}
+
+Antes de aplicar o pipeline federado proposto sobre detecção de objetos em
+imagens aéreas, optou-se por uma etapa de replicação do
+\textit{benchmark} de \citet{li2022noniidsilos}, doravante denominado
+\textit{NIID-Bench}. O objetivo desta etapa é triplo: (i) validar a
+implementação dos algoritmos federados (FedAvg, FedProx e SCAFFOLD) contra
+números publicados em um cenário canônico de classificação sob \textit{label
+skew} de Dirichlet; (ii) calibrar o particionador de Dirichlet, que será
+portado para o pipeline de detecção; e (iii) estabelecer uma cadeia de
+proveniência entre a implementação utilizada na tese e a literatura de
+referência.
+
+\subsection*{Configuração experimental}
+
+Foram executadas $3 \times 3 = 9$ corridas, combinando três algoritmos
+(FedAvg~\citep{pmlr-v54-mcmahan17a}, FedProx com $\mu=0{,}01$
+\citep{li2020fedprox} e
+SCAFFOLD~\citep{karimireddy2020scaffold}) e três sementes
+($s_0, s_1, s_2$). Cada corrida treinou uma arquitetura \textit{simple-CNN}
+(2 camadas convolucionais + 3 camadas densas) sobre o
+\textit{CIFAR-10}, com $K=10$ clientes, 50 \textit{rounds} de comunicação,
+10 épocas locais por \textit{round}, \textit{batch size} 64, otimizador SGD
+com $\eta=0{,}01$ e momento $0{,}9$. O particionamento seguiu o esquema
+\textit{Dirichlet label-skew} com $\alpha=0{,}5$.
+
+\subsection*{Resultados}
+
+A Tabela~\ref{tab:niidbench_repl} compara a acurácia final obtida em cada
+corrida contra as médias publicadas em \citet[Tabela~III]{li2022noniidsilos}.
+A Figura~\ref{fig:replication_overlay} sobrepõe as 9 curvas de convergência
+observadas, com linhas pontilhadas indicando as médias publicadas.
+
+\begin{table}[!h]
+\centering
+\caption[Replicação do NIID-Bench (CIFAR-10, Dir($\alpha=0{,}5$)).]{Acurácia final ($\%$) das corridas de replicação do NIID-Bench, comparada às médias reportadas por \citet{li2022noniidsilos}. $\bar{x}$ e $\sigma$ referem-se à média e ao desvio-padrão das três sementes; $\Delta$ é a diferença em pontos percentuais entre $\bar{x}$ obtido e a média publicada.}
+\label{tab:niidbench_repl}
+\small
+\begin{tabularx}{\textwidth}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Algoritmo} & $\mathbf{s_0}$ & $\mathbf{s_1}$ & $\mathbf{s_2}$ & $\boldsymbol{\bar{x} \pm \sigma}$ & \textbf{Publicado} & $\boldsymbol{\Delta}$ \textbf{(pp)} \\
+\hline
+FedAvg   & 66{,}38 & 66{,}90 & 64{,}37 & $65{,}88 \pm 1{,}10$ & $68{,}2 \pm 0{,}7$ & $-2{,}32$ \\
+\hline
+FedProx  & 65{,}67 & 66{,}87 & 65{,}93 & $66{,}16 \pm 0{,}51$ & $67{,}9 \pm 0{,}7$ & $-1{,}74$ \\
+\hline
+SCAFFOLD & 69{,}53 & 68{,}10 & 68{,}25 & $\mathbf{68{,}63 \pm 0{,}60}$ & $69{,}8 \pm 0{,}7$ & $\mathbf{-1{,}17}$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.82\textwidth]{fig/results/replication_overlay.png}
+\caption[Convergência das 9 corridas de replicação do NIID-Bench.]{Convergência das 9 corridas de replicação do NIID-Bench sobre CIFAR-10 com partição Dir($\alpha=0{,}5$), $K=10$ clientes e 50 \textit{rounds}. Linhas pontilhadas indicam as médias publicadas em~\citet{li2022noniidsilos}.}
+\label{fig:replication_overlay}
+\end{figure}
+
+\subsection*{Análise}
+
+Adotando como critério de aceitação \textbf{Tier-1} um intervalo de
+$\pm 2{,}5$~pp em relação à média publicada e a preservação da ordenação
+relativa entre algoritmos, os três algoritmos foram aprovados: FedAvg ficou
+\textit{borderline} (--2{,}32~pp) com a maior dispersão entre sementes
+($\sigma = 1{,}10$), refletindo o efeito amplificado do \textit{client-drift}
+sob \textit{label skew} moderado; FedProx (--1{,}74~pp) confirmou a hipótese
+de que a borderline observada para $s_0$ em uma execução inicial era
+variância de inicialização, não regressão numérica; SCAFFOLD obteve o
+resultado mais próximo do publicado ($-1{,}17$~pp) e o menor desvio
+($\sigma = 0{,}60$), comportamento esperado pela neutralização do
+\textit{drift} via variáveis de controle. A ordenação relativa
+$\text{SCAFFOLD} > \text{FedProx} \approx \text{FedAvg}$ foi preservada em
+todas as sementes, replicando o ordenamento da Tabela~III de
+\citet{li2022noniidsilos}. Conclui-se que a infraestrutura federada está
+validada contra a literatura, e que o particionador de Dirichlet pode ser
+portado para o pipeline de detecção sem risco de viés sistemático.
+
+\section{Particionamento Federado do AU-AIR: Dirichlet versus Quantis de
+Altitude}\label{sec:res_auair_part}
+
+Validada a infraestrutura, o pipeline é estendido para detecção de objetos
+em imagens aéreas usando \textit{YOLOv8-nano}~\citep{jocher2023yolov8} sobre
+o \textit{AU-AIR}~\citep{bozcan2020auair}. Como o AU-AIR fornece anotações
+de telemetria de voo --- em particular, a altitude de captura de cada
+\textit{frame} --- é possível construir uma estratégia de particionamento
+federado fundamentada em um \textit{feature skew} real do domínio, em
+contraste com a injeção sintética de heterogeneidade via Dirichlet.
+
+\subsection*{Duas estratégias contrastantes}
+
+Duas partições são construídas sobre o conjunto de treino do AU-AIR
+($N \approx 22\,800$ \textit{frames}), ambas com $K=5$ clientes:
+
+\begin{itemize}
+\item \textbf{Dirichlet $\alpha=0{,}5$ (\textit{label-skew} sintético):}
+  cada \textit{frame} é atribuído a um cliente com probabilidades
+  amostradas de Dir($\alpha$), seguindo o esquema canônico de
+  \citet{hsu2019fedavgm}. Resulta em desbalanceamento de classe entre
+  clientes, mas as distribuições marginais das demais variáveis
+  (altitude, condições de captura) permanecem aproximadamente iguais.
+
+\item \textbf{Quantis de altitude (\textit{feature-skew} real):} os
+  \textit{frames} são ordenados pela altitude registrada em telemetria e
+  divididos em $K=5$ quantis disjuntos. Cliente $k_0$ recebe os
+  \textit{frames} de menor altitude, cliente $k_4$ os de maior. Como a
+  altitude correlaciona com escala dos objetos, densidade de cena e
+  geometria de captura, esta partição induz \textit{feature skew} sem
+  qualquer injeção artificial.
+\end{itemize}
+
+\subsection*{Caracterização visual no espaço de \textit{features}}
+
+Para evidenciar a diferença qualitativa entre as duas estratégias, foi
+realizada uma projeção t-SNE~\citep{vandermaaten2008tsne} bidimensional dos \textit{embeddings} do
+\textit{backbone} do YOLOv8-nano (saída do bloco SPPF, $d=256$ via
+\textit{pooling} médio global) sobre 300 \textit{frames} comuns às duas
+partições. A Figura~\ref{fig:auair_tsne_compare} apresenta o mesmo
+\textit{embedding} colorido pelos rótulos de cliente sob Dirichlet (à
+esquerda) e sob quantis de altitude (à direita).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/results/auair_tsne_partition_compare.png}
+\caption[t-SNE dos \textit{embeddings} do AU-AIR sob duas partições.]{Projeção t-SNE dos \textit{embeddings} de 300 \textit{frames} do AU-AIR no espaço de \textit{features} do \textit{backbone} YOLOv8-nano. As cores indicam o cliente sob Dirichlet $\alpha=0{,}5$ (esquerda) e sob quantis de altitude (direita). Mesmos pontos, mesma projeção --- apenas a cor muda.}
+\label{fig:auair_tsne_compare}
+\end{figure}
+
+A diferença é qualitativa: sob Dirichlet, as cinco cores aparecem
+distribuídas por toda a nuvem de pontos --- cada cliente vê o espaço de
+\textit{features} inteiro, divergindo apenas nas proporções de classe. A
+divergência média de Kullback-Leibler entre as distribuições marginais de
+\textit{features} dos clientes é da ordem de $0{,}01$. Sob quantis de
+altitude, as cores formam \textit{clusters} espaciais disjuntos: cada
+cliente vive em uma sub-região distinta do espaço de \textit{features},
+com KL aproximadamente $1{,}5$, cerca de $150\times$ maior que sob
+Dirichlet. Essa diferença é o ponto central da contribuição metodológica:
+o particionamento por altitude reproduz a heterogeneidade que ocorre
+naturalmente em enxames operacionais de UAVs, onde diferentes
+\textit{drones} operam em altitudes distintas e, portanto, observam
+sub-regiões disjuntas do espaço de \textit{features}.
+
+\section{Teto de Desempenho Centralizado sobre AU-AIR}\label{sec:res_auair_base}
+
+Para fornecer um teto de referência contra o qual avaliar a degradação
+induzida pelo treinamento federado, treinou-se um modelo
+\textit{YOLOv8-nano} de forma centralizada sobre o AU-AIR, com partição
+70/15/15 (treino/validação/teste) estratificada por classe, resolução
+$640 \times 640$, \textit{batch size} 16, otimizador AdamW e
+50 épocas com \textit{early stopping}. A convergência é apresentada na
+Figura~\ref{fig:auair_baseline}.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.78\textwidth]{fig/results/auair_baseline_curves.png}
+\caption[Convergência do baseline centralizado YOLOv8-nano sobre AU-AIR.]{Convergência do \textit{baseline} centralizado YOLOv8-nano sobre AU-AIR ao longo de 50 épocas. \textit{Early stopping} ativou na época 49 com mAP@$0{,}5 = 0{,}365$ no conjunto de teste.}
+\label{fig:auair_baseline}
+\end{figure}
+
+O \textit{early stopping} ativou na época 49, com mAP@$0{,}5 = 0{,}365$ e
+mAP@$0{,}5{:}0{,}95 = 0{,}189$ no conjunto de teste. Este valor estabelece
+o teto contra o qual os experimentos federados subsequentes são
+comparados. O valor absoluto é modesto em razão da pequena capacidade do
+\textit{YOLOv8-nano} ($\sim$3{,}2~M parâmetros) e do desbalanceamento de
+classes intrínseco ao AU-AIR (a classe \textit{car} concentra
+$\sim 70\%$ dos \textit{boxes}), mas é coerente com valores reportados na
+literatura para o mesmo dataset e capacidade de modelo.
+
+\section{Resultados Federados Preliminares sobre AU-AIR}\label{sec:res_auair_fl}
+
+Esta seção reporta as três primeiras corridas federadas concluídas sobre
+AU-AIR --- FedAvg, FedProx ($\mu=0{,}01$) e
+SCAFFOLD --- todas sob a partição Dirichlet $\alpha=0{,}5$ com $K=5$
+clientes e 50 \textit{rounds} de comunicação. A configuração local segue
+o \textit{baseline} centralizado (\textit{batch size} 16, otimizador
+AdamW, resolução $640$), com uma época local por \textit{round}. As
+curvas de convergência das três corridas estão sobrepostas na
+Figura~\ref{fig:fl_3way} e os números agregados sintetizados na
+Tabela~\ref{tab:auair_fl}.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig/results/fl_3way_compare.png}
+\caption[Comparativo 3-way FedAvg vs.\ FedProx vs.\ SCAFFOLD sobre AU-AIR Dir($0{,}5$).]{Convergência de mAP@$0{,}5$ ao longo de 50 \textit{rounds} para FedAvg, FedProx ($\mu=0{,}01$) e SCAFFOLD sobre AU-AIR Dir($\alpha=0{,}5$), $K=5$. Linhas pontilhadas verticais marcam o \textit{round} de pico de cada algoritmo; linha tracejada horizontal indica o teto centralizado ($0{,}365$).}
+\label{fig:fl_3way}
+\end{figure}
+
+\begin{table}[!h]
+\centering
+\caption[Comparativo 3-way sobre AU-AIR Dir($0{,}5$).]{Comparativo entre FedAvg, FedProx ($\mu=0{,}01$) e SCAFFOLD sobre AU-AIR Dir($0{,}5$), $K=5$, 50 \textit{rounds}. Métrica: mAP@$0{,}5$ no conjunto de teste global. Em negrito, o melhor valor por linha.}
+\label{tab:auair_fl}
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+\textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+\hline
+Melhor mAP@$0{,}5$ (\textit{round} do pico)
+   & $0{,}274$ (r12) & $\mathbf{0{,}277}$ (r14) & $0{,}268$ (r15) \\
+\hline
+mAP@$0{,}5$ final (\textit{round} 50)
+   & $0{,}230$ & $\mathbf{0{,}255}$ & $0{,}240$ \\
+\hline
+Média das últimas 10 \textit{rounds}
+   & $0{,}245$ & $\mathbf{0{,}250}$ & $0{,}240$ \\
+\hline
+Deriva pico--final
+   & $-4{,}4$~pp & $\mathbf{-2{,}1}$~pp & $-2{,}8$~pp \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{FedAvg: \textit{client-drift} pós-pico}
+
+FedAvg atingiu o pico de mAP@$0{,}5 = 0{,}274$ no \textit{round} 12 e
+estabilizou em $0{,}230$ no \textit{round} 50, uma deriva de $-4{,}4$~pp
+entre pico e fim. O padrão é compatível com o fenômeno de
+\textit{client-drift} descrito por \citet{karimireddy2020scaffold}: na
+ausência de mecanismo de âncora, atualizações locais sob distribuições
+não-IID empurram o modelo global para regiões médias inferiores ao seu
+ótimo intermediário.
+
+\subsection*{FedProx mitiga a deriva pós-pico}
+
+FedProx ($\mu=0{,}01$, mesmo valor adotado no NIID-Bench original)
+atingiu pico de $0{,}277$ no \textit{round} 14 (pico essencialmente
+equivalente ao do FedAvg) e finalizou em $0{,}255$ --- deriva de apenas
+$-2{,}1$~pp. A redução da deriva pela metade e o ganho de $+2{,}5$~pp no
+mAP@$0{,}5$ final são compatíveis com \citet{li2020fedprox}, que
+reportam que o termo proximal amortece \textit{client-drift} sob
+heterogeneidade moderada mas não o elimina --- motivando, na literatura
+canônica, a comparação com SCAFFOLD.
+
+\subsection*{SCAFFOLD: resultado contraintuitivo neste regime}
+
+A corrida com SCAFFOLD atingiu pico de $0{,}268$ no \textit{round} 15 e
+finalizou em $0{,}240$, com deriva de $-2{,}8$~pp. \textbf{Em todas as
+três métricas agregadas (pico, final, média das últimas 10), SCAFFOLD
+ficou abaixo de FedProx}; em deriva, intermediário entre os dois. Este
+resultado \emph{inverte a ordenação} observada na replicação do
+NIID-Bench (Seção~\ref{sec:res_niidbench}), onde
+$\text{SCAFFOLD} > \text{FedProx} > \text{FedAvg}$ para classificação
+sobre CIFAR-10.
+
+A leitura desse resultado, embora aparentemente surpreendente,
+encontra-se ancorada na literatura recente. \citet{baumgart2024notall}
+documentam, sobre CIFAR-10/100, que ``\emph{SCAFFOLD only beats FedAvg
+in case of the IID distribution}'', com desvio-padrão entre $2{,}5$ e
+$4{,}3$~pp maior que o de FedAvg em todas as distribuições não-IID
+testadas. \citet{li2023partialvr} mostram, em ambiente CVPR, que a
+estratégia de redução de variância completa do SCAFFOLD é prejudicial
+em redes profundas sobre-parametrizadas: ``\emph{the performance in
+over-parameterized models such as deep neural networks is lacking}''.
+Os próprios autores do NIID-Bench~\citep{li2022noniidsilos} admitem que
+``\emph{in the partial participation setting, SCAFFOLD cannot work
+effectively}'' e que sua acurácia é ``\emph{quite unstable}''.
+
+Em paralelo, três fatores específicos do regime experimental adotado
+amplificam essas limitações:
+%
+\begin{itemize}
+\item \textbf{Uma única época local por \textit{round}}, em contraste
+  com $E=10$ adotado no NIID-Bench. A análise de
+  \citet{karimireddy2020scaffold} mostra que a vantagem teórica de
+  SCAFFOLD sobre FedAvg cresce com o número de passos locais e
+  desaparece no limite $E \to 1$. Em outras palavras, o termo de
+  correção tem pouco \textit{drift} acumulado para corrigir.
+
+\item \textbf{Pequeno número de clientes ($K=5$)}, contra $K=10$ do
+  NIID-Bench original. \citet{wang2021fieldguide} observam que ``\emph{the
+  lag in control variates}'' constitui uma fonte adicional de
+  variabilidade quando o conjunto de clientes participantes é pequeno.
+
+\item \textbf{Otimizador local AdamW}, em contraste com o SGD assumido na
+  derivação teórica de SCAFFOLD. Esta interação --- ainda pouco
+  estudada na literatura federada --- é elencada explicitamente como
+  hipótese a investigar nos experimentos pós-qualificação.
+\end{itemize}
+%
+Adicionalmente, em FL aplicado a detecção sobre dados de veículos,
+\citet{anon2025fodcav} reportam ganhos marginais de FedProx sobre
+FedAvg ($+0{,}1$ a $+0{,}5$~pp em mAP) com YOLOv5/v8/v11 em KITTI,
+BDD100K e nuScenes --- consistente com o padrão ``FedProx ${\geq}$
+FedAvg, ambos frágeis'' observado neste trabalho. Não há, ao melhor do
+nosso conhecimento, avaliação publicada de SCAFFOLD em detecção
+federada sobre imagens de drone, o que torna a observação reportada
+acima uma contribuição empírica original.
+
+\subsection*{Próximos passos}
+
+As corridas sob a partição por quantis de altitude
+(Seção~\ref{sec:res_auair_part}) serão executadas em sequência, e a
+degradação esperada nesse cenário --- substancialmente maior que sob
+Dirichlet, dado o KL de \textit{features}
+$\sim 150\times$ maior --- constitui o resultado experimental central da
+dissertação.
+
+\section{Caracterização do Particionamento Natural sobre VisDrone}\label{sec:res_visdrone_part}
+
+Em paralelo aos experimentos sobre AU-AIR, foi conduzida a caracterização
+do particionamento federado natural sobre o conjunto de detecção do
+\textit{VisDrone-DET}~\citep{zhu2021detection} (6\,471 imagens com
+343\,205 \textit{boxes} distribuídos em 208 sequências de captura). O
+VisDrone fornece, ao contrário do AU-AIR, uma estrutura natural de
+``missões'': cada sequência de \textit{frames} representa um voo
+contínuo, com características de altitude, resolução, densidade de cena
+e composição de classes próprias.
+
+Duas estratégias foram instanciadas:
+
+\begin{itemize}
+\item \textbf{Dirichlet $\alpha=0{,}5$, $K=10$:} esquema canônico de
+  \textit{label skew}, mantendo distribuições marginais aproximadamente
+  uniformes para as demais variáveis (em particular, resolução é
+  praticamente uniforme entre os 10 clientes).
+\item \textbf{Natural por sequência, $K=10$:} cada cliente é definido por
+  um subconjunto de sequências disjuntas. Como sequências distintas
+  foram capturadas em altitudes, resoluções e cenários diferentes, este
+  particionamento induz simultaneamente \textit{label skew},
+  \textit{feature skew}, \textit{quality skew} e \textit{quantity
+  skew}, sem qualquer injeção artificial.
+\end{itemize}
+
+A Figura~\ref{fig:visdrone_partition} apresenta um comparativo entre as
+duas estratégias. Sob o particionamento natural, observa-se, por exemplo,
+que o cliente $k_4$ concentra quase exclusivamente \textit{frames} em
+resolução $2000 \times 1500$ e o cliente $k_8$ em $1400 \times 1050$ ---
+uma estrutura de heterogeneidade composta que dificilmente seria
+reproduzida via injeção sintética.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.82\textwidth]{fig/results/visdrone_partition_comparison.png}
+\caption[Particionamento federado sobre VisDrone: Dirichlet vs.\ natural por sequência.]{Caracterização do particionamento federado sobre VisDrone-DET: Dirichlet $\alpha=0{,}5$ (acima) induz apenas \textit{label skew}; particionamento natural por sequência (abaixo) induz simultaneamente \textit{label}, \textit{feature}, \textit{quality} e \textit{quantity skew} sem injeção artificial.}
+\label{fig:visdrone_partition}
+\end{figure}
+
+Os experimentos federados sobre VisDrone serão conduzidos em ambas as
+estratégias --- Dirichlet (para comparabilidade direta com a literatura)
+e natural por sequência (como diferencial metodológico) --- na fase
+posterior à qualificação.
+
+\section{Marcos Concluídos e Pendências}\label{sec:res_marcos}
+
+A Tabela~\ref{tab:marcos} sintetiza o estado atual da implementação e
+dos experimentos em relação ao escopo proposto no
+Capítulo~\ref{cap:proposal}.
+
+\begin{table}[!h]
+\centering
+\caption[Marcos concluídos vs.\ pendências da fase de qualificação.]{Marcos concluídos e pendências em relação ao escopo proposto.}
+\label{tab:marcos}
+\small
+\begin{tabularx}{\textwidth}{|X|c|}
+\hline
+\textbf{Marco} & \textbf{Estado} \\
+\hline\hline
+\multicolumn{2}{|c|}{\cellcolor{LightGray}\textit{Infraestrutura}} \\
+\hline
+Pipeline federado em \textit{Flower}~\citep{beutel2020flower} + \textit{Ultralytics} YOLOv8 & Concluído \\
+\hline
+Implementação de FedAvg, FedProx e SCAFFOLD para detecção & Concluído \\
+\hline
+Particionador de Dirichlet portado do NIID-Bench & Concluído \\
+\hline
+Particionador por quantis de telemetria (altitude) sobre AU-AIR & Concluído \\
+\hline\hline
+\multicolumn{2}{|c|}{\cellcolor{LightGray}\textit{Validação}} \\
+\hline
+Replicação NIID-Bench (3 algoritmos $\times$ 3 sementes) & Concluído \\
+\hline
+\textit{Baseline} centralizado YOLOv8-nano sobre AU-AIR & Concluído \\
+\hline\hline
+\multicolumn{2}{|c|}{\cellcolor{LightGray}\textit{Experimentos federados}} \\
+\hline
+FedAvg + AU-AIR Dir($0{,}5$), $K=5$, 50 \textit{rounds} & Concluído \\
+\hline
+FedProx + AU-AIR Dir($0{,}5$), $K=5$, 50 \textit{rounds} & Concluído \\
+\hline
+SCAFFOLD + AU-AIR Dir($0{,}5$), $K=5$, 50 \textit{rounds} & Em execução \\
+\hline
+\{FedAvg, FedProx, SCAFFOLD\} + AU-AIR quantis de altitude $K=5$ & Pendente \\
+\hline
+Experimentos federados sobre VisDrone (Dirichlet e natural) & Pendente \\
+\hline
+Extensão para FedNova, FedAvgM, MOON, Ditto & Pendente \\
+\hline
+Avaliação cruzada com YOLOv5s, Faster R-CNN e RT-DETR & Pendente \\
+\hline
+\end{tabularx}
+\end{table}
+
+Os resultados parciais permitem três conclusões preliminares. Primeiro,
+a infraestrutura federada está validada contra a literatura de
+classificação (Seção~\ref{sec:res_niidbench}) e estendida com sucesso
+para o regime de detecção em domínio aéreo
+(Seção~\ref{sec:res_auair_fl}). Segundo, o uso de telemetria de voo como
+base de particionamento (quantis de altitude) produz heterogeneidade no
+espaço de \textit{features} qualitativamente distinta da obtida por
+injeção via Dirichlet (Seção~\ref{sec:res_auair_part}, KL $\sim 150\times$
+maior), constituindo o diferencial metodológico central deste trabalho.
+Terceiro, mesmo sob \textit{label skew} moderado (Dir($\alpha=0{,}5$)),
+observa-se um \textit{client-drift} pós-pico de $-4{,}4$~pp com FedAvg,
+parcialmente mitigado pelo termo proximal de FedProx ($-2{,}1$~pp,
+$\mu=0{,}01$). A magnitude da degradação esperada sob a partição por
+altitude --- substancialmente maior, dado o salto de KL no espaço de
+\textit{features} --- e a comparação sistemática entre algoritmos sob
+\textit{skew} composto natural são o objeto dos próximos
+experimentos.

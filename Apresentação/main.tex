@@ -1,0 +1,191 @@
+% =========================================================================
+% Apresentação de Qualificação — PPGI/UFAM
+% Detecção Federada de Objetos em Imagens de Drones sob Heterogeneidade
+% Estatística Composta
+%
+% Autor: Ricardo Nogueira Miranda Filho
+% Orientadora: Prof.ª Rosiane de Freitas Rodrigues, D.Sc.
+%
+% Compilação:
+%   pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+%
+% Cada lâmina está em sua própria pasta, organizada por seção:
+%   Inicio/                Capa, sumário
+%   Introducao/            Contexto, motivação, QP, objetivos
+%   Fundamentacao/         Multi-UAV, detecção, FL, taxonomia de skews
+%   Convergencia/          Ecossistema, efeito heterogeneidade, related work
+%   Proposta/              Datasets, cenários, algoritmos, métricas
+%   ResultadosParciais/    Estado atual, marcos
+%   Cronograma/            Cronograma 2026
+%   ConsideracoesFinais/   Contribuições, limitações, próximos passos
+%   Encerramento/          Referências, slide final
+% =========================================================================
+\documentclass[10pt,aspectratio=43]{beamer}
+
+% ----- Codificação e idioma -----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+
+% ----- Tema padrão Overleaf -----
+\usetheme{Madrid}
+\usecolortheme{default}
+\useinnertheme{circles}
+\useoutertheme{infolines}
+
+% Cores institucionais (azul acadêmico)
+\definecolor{ufamblue}{RGB}{0,40,100}
+\definecolor{ufamgray}{RGB}{90,90,90}
+% Paleta auxiliar (compartilhada com a tese)
+\definecolor{azul}{rgb}{0.45,0.55,0.85}
+\definecolor{Green2}{RGB}{60,179,113}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{tomato}{RGB}{255,99,71}
+\setbeamercolor{structure}{fg=ufamblue}
+\setbeamercolor{title}{fg=white,bg=ufamblue}
+\setbeamercolor{frametitle}{fg=white,bg=ufamblue}
+\setbeamercolor{block title}{fg=white,bg=ufamblue}
+\setbeamercolor{block body}{bg=ufamblue!8}
+\setbeamercolor{alerted text}{fg=ufamblue!90!black}
+
+% ----- Pacotes -----
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{natbib}
+
+% ----- Numeração de slides -----
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+% Ícone (triângulo azul) antes de cada item da bibliografia
+\setbeamertemplate{bibliography item}{\color{ufamblue}$\blacktriangleright$}
+% Continuação de slides com numeração romana (I, II, III...)
+\setbeamertemplate{frametitle continuation}[roman]
+
+% ----- Glossário de acrônimos no rodapé do slide -----
+% Uso: \acrofoot{*UAV: ...; *FL: ...}
+\newcommand{\acrofoot}[1]{%
+  \par\vfill\noindent\rule{\linewidth}{0.3pt}\par
+  \smallskip{\tiny #1}%
+}
+
+% ----- Slide divisor antes de cada seção -----
+% [plain] já desabilita o footer/headline do divisor; não usar
+% \setbeamertemplate{footline}{} aqui porque seria GLOBAL e
+% removeria a numeração de todos os slides subsequentes.
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[fill=ufamblue, text=white,
+            font=\Large\bfseries,
+            minimum width=0.85\paperwidth,
+            text width=0.78\paperwidth,
+            minimum height=2.6cm,
+            align=center,
+            inner sep=1.5em,
+            anchor=center]
+        at (current page.center) {\insertsectionhead};
+    \end{tikzpicture}
+  \end{frame}
+}
+
+% ----- Metadados -----
+\title[Detecção Federada em Drones]{Detecção Federada de Objetos em Imagens de Drones\\sob Heterogeneidade Estatística Composta}
+\author[R.~N.~Miranda Filho]{Ricardo Nogueira Miranda Filho \\ \footnotesize Orientadora: Prof.\textsuperscript{a}.~Rosiane de Freitas Rodrigues, D.Sc.}
+\institute[PPGI/UFAM]{}
+\date{Maio de 2026}
+% Logos institucionais e o texto da instituição são posicionados manualmente
+% no slide de capa (Inicio/01-capa.tex), seguindo o padrão do Exemplo.
+
+% =========================================================================
+\begin{document}
+
+% ---------- Início (capa + sumário) ----------
+\input{Inicio/01-capa}
+\input{Inicio/02-sumario}
+
+% =========================================================================
+\section{Introdução}
+% =========================================================================
+\input{Introducao/01-contexto-multi-uav}
+\input{Introducao/02-aprendizado-federado}
+\input{Introducao/02b-por-que-fl}
+\input{Introducao/03-desafio-non-iid}
+\input{Introducao/03b-deteccao-federada-estado}
+\input{Introducao/04-lacunas}
+\input{Introducao/05-questao-pesquisa}
+\input{Introducao/06-objetivos}
+
+% =========================================================================
+\section{Fundamentação Teórica}
+% =========================================================================
+\input{Fundamentacao/01-multi-uav-definicao}
+\input{Fundamentacao/02-multi-uav-arquiteturas}
+\input{Fundamentacao/03-multi-uav-swap-fanet}
+\input{Fundamentacao/03-deteccao-exemplo}
+\input{Fundamentacao/04-deteccao-paradigmas}
+\input{Fundamentacao/04b-fl-formula}
+\input{Fundamentacao/05-fl-formulacao}
+\input{Fundamentacao/05b-heterogeneidade-i}
+\input{Fundamentacao/06-taxonomia-skews}
+\input{Fundamentacao/07-metricas-heterogeneidade}
+
+% =========================================================================
+\section{Detecção Federada de Objetos em Imagens de Drones sob Heterogeneidade Estatística Composta}
+% =========================================================================
+\input{Convergencia/01-ecossistema}
+\input{Convergencia/02-efeito-heterogeneidade}
+\input{Convergencia/03-trabalhos-relacionados}
+
+% =========================================================================
+\section{Proposta Metodológica}
+% =========================================================================
+\input{Proposta/00-caracterizacao}
+\input{Proposta/02-datasets}
+\input{Proposta/03-cenarios}
+\input{Proposta/04-algoritmos}
+\input{Proposta/05-arquiteturas}
+\input{Proposta/06-hiperparametros}
+\input{Proposta/07-metricas-avaliacao}
+\input{Proposta/08-cronograma-2026}
+
+% =========================================================================
+\section{Resultados Parciais}
+% =========================================================================
+\input{ResultadosParciais/01-replicacao-setup}
+\input{ResultadosParciais/02-replicacao-resultados}
+\input{ResultadosParciais/03-replicacao-metricas}
+\input{ResultadosParciais/04-particionamento-auair}
+\input{ResultadosParciais/05-baseline-auair}
+\input{ResultadosParciais/06-baseline-auair-classes}
+\input{ResultadosParciais/06b-tsne-altitude-backbone}
+\input{ResultadosParciais/07-fedavg-dirichlet}
+\input{ResultadosParciais/08-fedprox-dirichlet}
+\input{ResultadosParciais/08b-scaffold-dirichlet}
+\input{ResultadosParciais/09-particionamento-visdrone}
+
+% =========================================================================
+\section{Considerações Finais}
+% =========================================================================
+\input{ConsideracoesFinais/01-contribuicoes}
+\input{ConsideracoesFinais/02-limitacoes}
+\input{ConsideracoesFinais/03-proximos-passos}
+
+% =========================================================================
+\section*{Encerramento}
+% =========================================================================
+\input{Encerramento/01-referencias}
+\input{Encerramento/02-obrigado}
+
+\end{document}

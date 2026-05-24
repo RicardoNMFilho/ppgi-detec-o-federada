@@ -1,0 +1,69 @@
+\begin{frame}{Aprendizado Federado II}
+  \footnotesize
+  Sistema $\mathcal{S} = (\mathcal{C}, \mathcal{K}, \mathcal{T})$:
+  servidor $\mathcal{C}$, clientes $\mathcal{K} = \{1,\dots,K\}$,
+  horizonte $t \in \{0,\dots,T\}$.
+
+  \vspace{0.2em}
+  \[
+    \min_{w \in \mathbb{R}^m}\; F(w) \;=\; \sum_{k=1}^{K} \frac{n_k}{n}\, F_k(w),
+    \qquad
+    w_{t+1} = \sum_{k \in S_t} \tfrac{n_k}{n_{S_t}} w_t^k
+  \]
+
+  \vspace{-0.4em}
+  % ---- Pipeline FedAvg em 5 passos ----
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny},
+      stepbox/.style={rectangle, rounded corners=2pt, draw=ufamblue,
+                   fill=ufamblue!12, text=black, minimum width=1.85cm,
+                   minimum height=1.3cm, align=center, inner sep=2pt},
+      stepnum/.style={circle, draw=white, fill=ufamblue, text=white,
+                      minimum size=0.4cm, inner sep=0pt, font=\tiny\bfseries},
+      flow/.style={->, >=Latex, ufamblue!70, line width=0.6pt},
+      x=2.05cm
+    ]
+    % --- as 5 etapas ---
+    \node[stepbox] (s1) at (0,0)
+      {\textbf{Dados}\\nos clientes\\$\mathcal{D}_k$ privados};
+    \node[stepbox] (s2) at (1,0)
+      {\textbf{Treino local}\\$E$ épocas SGD\\$\to w_t^k$};
+    \node[stepbox] (s3) at (2,0)
+      {\textbf{Upload}\\envia $w_t^k$\\(não dados)};
+    \node[stepbox] (s4) at (3,0)
+      {\textbf{Agregação}\\$w_{t+1}{=}\sum \tfrac{n_k}{n} w_t^k$};
+    \node[stepbox] (s5) at (4,0)
+      {\textbf{Broadcast}\\$w_{t+1}\to$ clientes};
+
+    % --- bolinhas numeradas ---
+    \foreach \i/\n in {1/s1,2/s2,3/s3,4/s4,5/s5} {
+      \node[stepnum] at (\n.north west) {\i};
+    }
+
+    % --- setas de fluxo ---
+    \draw[flow] (s1) -- (s2);
+    \draw[flow] (s2) -- (s3);
+    \draw[flow] (s3) -- (s4);
+    \draw[flow] (s4) -- (s5);
+    % volta da rodada (s5 -> s2, por baixo)
+    \coordinate (r1) at ([yshift=-0.4cm]s5.south);
+    \coordinate (r2) at ([yshift=-0.4cm]s2.south);
+    \draw[flow, dashed] (s5.south) -- (r1) -- (r2)
+      node[midway,below,font=\tiny\itshape] {próxima rodada $t{+}1$};
+    \draw[flow, dashed] (r2) -- (s2.south);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{-0.4em}
+  \begin{alertblock}{Premissa frágil}\footnotesize
+    A garantia teórica de convergência do FedAvg (McMahan et al., 2017)
+    pressupõe $\mathcal{D}_k$ \emph{IID\textsuperscript{*}} entre clientes --- premissa
+    \alert{violada} em Multi-UAV.
+  \end{alertblock}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning};\quad
+    \textsuperscript{*}\textbf{IID}: \emph{Independent and Identically Distributed};\quad
+    \textsuperscript{*}\textbf{SGD}: \emph{Stochastic Gradient Descent}.}
+\end{frame}

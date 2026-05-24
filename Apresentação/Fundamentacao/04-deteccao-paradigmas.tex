@@ -1,0 +1,33 @@
+\begin{frame}{Detecção de objetos II}
+  Tarefa que combina \alert{classificação} e \alert{regressão espacial}
+  (\emph{bounding boxes}). Vídeo $=$ sequência de \emph{frames}; cada
+  detector opera sobre imagens individuais.
+
+  \vspace{0.4em}
+  \begin{table}\centering\footnotesize
+    \caption{Paradigmas de detecção de objetos baseados em redes neurais profundas.}
+    \begin{tabular}{|l|l|l|}
+      \hline
+      \textbf{Paradigma} & \textbf{Exemplo} & \textbf{Característica} \\
+      \hline\hline
+      \emph{Two-stage}    & Faster R-CNN  & Propostas $+$ classificação; preciso, lento \\
+      \hline
+      \emph{One-stage}    & YOLOv5/v8     & Predição única; rápido, ideal para borda \\
+      \hline
+      \emph{Anchor-free}  & YOLOv8-nano   & Sem \emph{anchors}; treinamento simples \\
+      \hline
+      \emph{Transformer}  & RT-DETR\textsuperscript{*}       & Atenção global; sem NMS\textsuperscript{*} \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.3em}
+  \textbf{Desafios em domínio aéreo:} objetos minúsculos ($<32^2$ px), oclusão,
+  \emph{motion blur}, variação extrema de escala.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{R-CNN}: \emph{Region-based CNN};\quad
+    \textsuperscript{*}\textbf{YOLO}: \emph{You Only Look Once};\quad
+    \textsuperscript{*}\textbf{RT-DETR}: \emph{Real-Time Detection Transformer};\quad
+    \textsuperscript{*}\textbf{NMS}: \emph{Non-Maximum Suppression}.}
+\end{frame}

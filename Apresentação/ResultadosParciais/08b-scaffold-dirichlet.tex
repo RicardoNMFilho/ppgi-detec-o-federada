@@ -1,0 +1,62 @@
+\begin{frame}{AU-AIR VII}
+  \framesubtitle{SCAFFOLD não supera FedProx neste regime --- e a literatura explica por quê}
+  \scriptsize
+  \textbf{Setup}: idêntico aos anteriores; SCAFFOLD com variáveis de controle
+  $c_k, c$ (Karimireddy et al.\ 2020) e $\eta=0{,}000833$ (alinhado ao AdamW
+  auto do Ultralytics).
+
+  \vspace{-0.3em}
+  \begin{center}
+    \includegraphics[width=0.74\linewidth]{img/results/fl_3way_compare.png}
+  \end{center}
+
+  \vspace{-0.7em}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \begin{table}\centering\tiny
+      \renewcommand{\arraystretch}{1.1}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+        \hline
+        Pico mAP@$0{,}5$       & 0{,}274 & \alert{\textbf{0{,}277}} & 0{,}268 \\
+        \hline
+        Final (r50)            & 0{,}230 & \alert{\textbf{0{,}255}} & 0{,}240 \\
+        \hline
+        Méd.\ últimas 10       & 0{,}245 & \alert{\textbf{0{,}250}} & 0{,}240 \\
+        \hline
+        Drift (pico--final)    & $-4{,}4$ pp & \alert{\textbf{$-2{,}1$}} & $-2{,}8$ \\
+        \hline
+      \end{tabular}
+    \end{table}
+
+    \vspace{0.2em}
+    {\tiny\itshape\color{red!50!black}Inverte a ordenação do CIFAR-10
+    (NIID-Bench): SCAFFOLD $<$ FedProx $\approx$ FedAvg em pico, $<$ FedProx
+    em final.}
+
+    \column{0.50\textwidth}
+    \textbf{\scriptsize Por que SCAFFOLD perdeu? (literatura)}
+    \begin{itemize}\tiny\setlength{\itemsep}{1pt}\setlength{\topsep}{0pt}
+      \item \alert{Baumgart et al.\ (2024)}: ``\emph{SCAFFOLD only beats
+        FedAvg in case of the IID distribution}''; $\sigma$ 2,5--4,3 pp maior
+        em todos não-IID.
+      \item \alert{Li et al.\ (CVPR 2023, FedPVR)}: redução de variância
+        cheia ``\emph{lacks performance in over-parameterized deep networks}''
+        --- propõem aplicar só nas últimas camadas.
+      \item \alert{NIID-Bench original}: SCAFFOLD ``\emph{cannot work
+        effectively in partial participation}'' e ``\emph{quite unstable}''.
+      \item \textbf{Regime aqui}: $E{=}1$ época local (NIID-Bench: $E{=}10$)
+        $\Rightarrow$ pouco \emph{drift} a corrigir; $K{=}5$ (Field Guide:
+        \emph{control-variate lag}); AdamW $\neq$ SGD da derivação teórica.
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.1em}
+  {\tiny\itshape\color{green!40!black}\textbf{Implicação:} achado consistente
+  com literatura recente; em FL para detecção em UAV (Cherukuri et al.\ 2025
+  com YOLOv5/v8 em KITTI/BDD/nuScenes), FedProx também só ganha
+  $+0{,}1$--$+0{,}5$ pp do FedAvg --- padrão ``FedProx $\geq$ FedAvg, ambos
+  frágeis''.}
+\end{frame}

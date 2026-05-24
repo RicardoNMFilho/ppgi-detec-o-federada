@@ -1,0 +1,69 @@
+\begin{frame}{Detecção de objetos I}
+  \footnotesize
+  Tarefa que para cada instância na imagem produz \alert{($x,y,w,h$)}
+  $+$ \alert{rótulo de classe} (e probabilidade).
+
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tikzpicture}[
+      scale=0.95, every node/.style={transform shape},
+      bb/.style={rectangle,thick,rounded corners=1pt,inner sep=0pt},
+      label/.style={fill=white,inner sep=1pt,font=\tiny\bfseries,
+                    above right=-1.5pt}
+    ]
+    % --- "imagem aérea" (fundo) ---
+    \fill[gray!12] (0,0) rectangle (10,5.2);
+    % rua horizontal
+    \fill[gray!35] (0,1.6) rectangle (10,2.7);
+    \draw[white,thick,dashed] (0,2.15) -- (10,2.15);
+    % calçadas
+    \fill[gray!22] (0,2.7) rectangle (10,3.0);
+    \fill[gray!22] (0,1.3) rectangle (10,1.6);
+    % "prédios"
+    \fill[gray!28] (0.5,3.4) rectangle (2.2,4.9);
+    \fill[gray!28] (3.0,3.4) rectangle (4.4,4.9);
+    \fill[gray!28] (5.2,3.4) rectangle (6.7,4.9);
+    \fill[gray!28] (7.4,3.4) rectangle (9.4,4.9);
+    % vegetação
+    \fill[Green2!50] (0.2,0.2) rectangle (1.1,1.1);
+    \fill[Green2!50] (8.8,0.2) rectangle (9.7,1.1);
+
+    % --- "objetos" reais (silhuetas) ---
+    \fill[blue!55!black]   (1.2,1.85) rectangle (2.3,2.45);  % car 1
+    \fill[red!70!black]    (3.5,1.85) rectangle (4.5,2.45);  % car 2
+    \fill[orange!80!black] (6.2,1.75) rectangle (7.6,2.55);  % bus
+    \fill[black]           (5.0,2.78) circle (0.10);          % pedestre 1
+    \fill[black]           (5.3,2.78) circle (0.10);          % pedestre 2
+    \fill[black]           (2.7,1.45) circle (0.10);          % pedestre 3
+
+    % --- bounding boxes ---
+    \node[bb,draw=blue,minimum width=1.25cm,minimum height=0.75cm]
+      (b1) at (1.75,2.15) {};
+    \node[label,blue,anchor=south west] at (b1.north west) {car 0.94};
+
+    \node[bb,draw=red,minimum width=1.15cm,minimum height=0.75cm]
+      (b2) at (4.0,2.15) {};
+    \node[label,red,anchor=south west] at (b2.north west) {car 0.91};
+
+    \node[bb,draw=orange!85!black,minimum width=1.55cm,minimum height=0.95cm]
+      (b3) at (6.9,2.15) {};
+    \node[label,orange!85!black,anchor=south west] at (b3.north west) {bus 0.88};
+
+    \node[bb,draw=ufamblue,minimum width=0.55cm,minimum height=0.55cm]
+      (b4) at (5.15,2.78) {};
+    \node[label,ufamblue,anchor=south west] at (b4.north west) {pers. 0.82};
+
+    \node[bb,draw=ufamblue,minimum width=0.4cm,minimum height=0.4cm]
+      (b5) at (2.7,1.45) {};
+    \node[label,ufamblue,anchor=south west] at (b5.north west) {pers. 0.76};
+
+    % moldura
+    \draw[gray!50,thick] (0,0) rectangle (10,5.2);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{-0.3em}
+  \tiny Cada \emph{bounding box} acompanha a classe e a confiança $\in [0,1]$.
+  Em datasets aéreos como VisDrone, cada imagem tem dezenas a centenas de
+  caixas, com objetos $<32^2$ px sendo a norma.
+\end{frame}

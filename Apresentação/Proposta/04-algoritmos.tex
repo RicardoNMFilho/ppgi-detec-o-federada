@@ -1,0 +1,31 @@
+\begin{frame}{Algoritmos federados avaliados}
+  \footnotesize
+  \begin{table}\centering
+    \caption{Algoritmos de otimização federada avaliados, agrupados por família.}
+    \begin{tabular}{|l|l|l|}
+      \hline
+      \textbf{Algoritmo} & \textbf{Família} & \textbf{Mecanismo} \\
+      \hline\hline
+      FedAvg     & Baseline                & Média ponderada dos pesos \\
+      \hline
+      FedProx    & Regularização           & Termo proximal $\mu \in \{0.001..1.0\}$ \\
+      \hline
+      SCAFFOLD   & Correção de gradiente   & Variáveis de controle (\emph{control variates}) \\
+      \hline
+      FedNova    & Normalização            & Atualização normalizada por passos efetivos \\
+      \hline
+      FedAvgM    & Momentum no servidor    & EMA\textsuperscript{*} com $\beta \in \{0.1, 0.5, 0.9\}$ \\
+      \hline
+      MOON       & Aprendizado contrastivo & Penaliza divergência de representação \\
+      \hline
+      Ditto      & Personalização          & Bi-nível, $\lambda \in \{0.1, 0.5, 1.0\}$ \\
+      \hline
+    \end{tabular}
+  \end{table}
+  \vspace{0.3em}
+  \footnotesize Sete famílias complementares: \alert{baseline, regularização,
+  correção, normalização, momentum, contrastivo e personalização}.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{EMA}: \emph{Exponential Moving Average}.}
+\end{frame}

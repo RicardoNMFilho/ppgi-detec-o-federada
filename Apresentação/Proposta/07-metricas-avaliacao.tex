@@ -1,0 +1,51 @@
+\begin{frame}{Métricas de avaliação}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Desempenho de detecção}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item mAP\textsuperscript{*}@0.5 e mAP@0.5:0.95 (global e por cliente)
+      \item Precision e Recall
+      \item \emph{Variância inter-clientes} do mAP --- equidade
+    \end{itemize}
+
+    \vspace{0.4em}
+    \textbf{Eficiência de convergência}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Rodadas até convergência $T^*$ (variação $<0.5\%$ em 5 rodadas)
+      \item Curvas mAP $\times$ $T$ por algoritmo
+      \item Correlação $H_k$ $\times$ degradação local
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Tempo (\emph{edge} \& comunicação)}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Inferência:} latência por imagem (ms) e \emph{FPS\textsuperscript{*}} no
+            hardware-alvo (Jetson)
+      \item \textbf{Treino local:} tempo médio por época $\bar{t}_{\text{loc}}^k$
+      \item \textbf{Rodada:} \emph{wall-clock} por rodada $\bar{t}_{\text{round}}$
+            $=$ $\max_k t_{\text{loc}}^k$ + agregação
+      \item \textbf{Tempo até convergência:} $T_{\text{conv}}^{\text{wall}}
+            = \sum_{t \le T^*} \bar{t}_{\text{round}}^t$
+    \end{itemize}
+
+    \vspace{0.4em}
+    \textbf{Custo de comunicação}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Bytes transferidos por rodada (\emph{up} $+$ \emph{down})
+      \item Total acumulado até $T^*$ (MB)
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.4em}
+  \begin{block}{Análise principal}\footnotesize
+    Para cada cenário $\mathrm{C}_i$ e algoritmo $A$:
+    $\Delta\mathrm{mAP}(A, \mathrm{C}_i) = \mathrm{mAP}(A, \mathrm{C}_i) -
+                                            \mathrm{mAP}(\mathrm{FedAvg}, \mathrm{C}_i)$
+    --- ganho relativo frente ao baseline.
+  \end{block}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{mAP}: \emph{mean Average Precision};\quad
+    \textsuperscript{*}\textbf{FPS}: \emph{Frames Per Second}.}
+\end{frame}

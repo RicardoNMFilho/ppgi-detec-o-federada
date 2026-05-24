@@ -1,0 +1,110 @@
+# =========================
+# LaTeX build artifacts
+# =========================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.run.xml
+*-blx.bib
+*.bcf
+*.idx
+*.ind
+*.ilg
+*.glo
+*.gls
+*.acn
+*.acr
+*.alg
+*.dvi
+*.ps
+*.thm
+*.xdy
+
+# LaTeX intermediate "converted-to" files
+*-eps-converted-to.pdf
+
+# Build logs from QualiMestradoPPGI
+QualiMestradoPPGI_RicardoMiranda/build*.txt
+QualiMestradoPPGI_RicardoMiranda/bibtex_*.txt
+QualiMestradoPPGI_RicardoMiranda/main_test.*
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# =========================
+# Datasets (too large / reproducible)
+# =========================
+Experimentos/data/cifar-10-batches-py/
+Experimentos/data/cifar-10-python.tar.gz
+Experimentos/data/MNIST/
+Experimentos/data/**/*.tar.gz
+Experimentos/data/**/*.zip
+Experimentos/data/**/raw/
+Experimentos/data/**/processed/
+
+# =========================
+# Model weights (large binary, reproducible from training)
+# =========================
+*.pt
+*.pth
+*.onnx
+*.h5
+*.ckpt
+*.safetensors
+
+# =========================
+# External cloned repos
+# =========================
+Experimentos/repos/
+
+# =========================
+# Experimental run outputs (large logs, videos, weights)
+# =========================
+Experimentos/fed_yolo/runs/
+Experimentos/runs/**/stdout.log
+Experimentos/runs/**/*.log
+Experimentos/runs/_aggregated/
+Experimentos/fed_yolo/setup.log
+
+# Videos / images output from inference demos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# =========================
+# Large draft / presentation source
+# =========================
+Rascunho/*.pptx
+
+# =========================
+# OS / editor
+# =========================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

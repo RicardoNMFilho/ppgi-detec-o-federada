@@ -1,0 +1,77 @@
+\begin{frame}{Sistemas Multi-UAV II}
+  \footnotesize
+  \cite{Gupta2016} classificam sistemas Multi-UAV em três níveis de autonomia
+  conforme \alert{onde a decisão é tomada}:
+
+  \vspace{0.4em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny, align=center, inner sep=1pt},
+      uav/.style={circle, draw=ufamblue!70!black, fill=ufamblue!18,
+                  minimum size=0.45cm, inner sep=0pt},
+      gcs/.style={rectangle, draw=tomato!70!black, fill=tomato!25,
+                  minimum width=0.6cm, minimum height=0.45cm, inner sep=1pt,
+                  font=\tiny\bfseries},
+      leader/.style={circle, draw=Green2!70!black, fill=Green2!30,
+                     minimum size=0.55cm, inner sep=0pt, line width=0.6pt,
+                     font=\tiny\bfseries},
+      lk/.style={->, >=stealth, gray!70},
+      title/.style={font=\scriptsize\bfseries}
+    ]
+
+    %% --- 1. Centralizada ---
+    \def\cx{-4.5}\def\cy{0}
+    \node[gcs] (gcs1) at (\cx,\cy+0.9) {GCS};
+    \foreach \i/\ang in {1/180, 2/220, 3/260, 4/300, 5/340}{
+      \node[uav] (u\i) at ([shift={(\ang:1.0cm)}]gcs1) {};
+      \draw[lk] (gcs1) -- (u\i);
+    }
+    \node[title] at (\cx, \cy-1.5) {Centralizada};
+    \node[font=\tiny, text=black!60, align=center] at (\cx, \cy-1.85)
+      {GCS\textsuperscript{*} decide tudo\\\alert{ponto único de falha}};
+
+    %% --- 2. Descentralizada (mesh / swarm) ---
+    \def\dx{0}\def\dy{0}
+    \foreach \i/\px/\py in {1/0/0.8, 2/0.9/0.4, 3/0.7/-0.5, 4/-0.4/-0.7, 5/-0.9/0.3}{
+      \node[uav] (d\i) at (\dx+\px, \dy+\py) {};
+    }
+    \foreach \a/\b in {1/2, 2/3, 3/4, 4/5, 5/1, 1/3, 2/4}{
+      \draw[lk, <->] (d\a) -- (d\b);
+    }
+    \node[title] at (\dx, \dy-1.5) {Descentralizada};
+    \node[font=\tiny, text=black!60, align=center] at (\dx, \dy-1.85)
+      {\emph{Swarm intelligence}\\decisões via vizinhos};
+
+    %% --- 3. Hierárquica (clusters c/ líderes) ---
+    \def\hx{4.5}\def\hy{0}
+    \node[gcs] (gcs2) at (\hx,\hy+1.0) {GCS};
+    % cluster A
+    \node[leader] (lA) at (\hx-0.9,\hy) {L};
+    \node[uav] (a1) at (\hx-1.55, \hy-0.55) {};
+    \node[uav] (a2) at (\hx-1.05, \hy-0.85) {};
+    \node[uav] (a3) at (\hx-0.45, \hy-0.65) {};
+    \draw[lk] (lA) -- (a1); \draw[lk] (lA) -- (a2); \draw[lk] (lA) -- (a3);
+    % cluster B
+    \node[leader] (lB) at (\hx+0.9,\hy) {L};
+    \node[uav] (b1) at (\hx+0.4, \hy-0.65) {};
+    \node[uav] (b2) at (\hx+1.0, \hy-0.85) {};
+    \node[uav] (b3) at (\hx+1.55, \hy-0.55) {};
+    \draw[lk] (lB) -- (b1); \draw[lk] (lB) -- (b2); \draw[lk] (lB) -- (b3);
+    % GCS <-> líderes
+    \draw[lk, <->] (gcs2) -- (lA);
+    \draw[lk, <->] (gcs2) -- (lB);
+    \node[title] at (\hx, \hy-1.5) {Hierárquica};
+    \node[font=\tiny, text=black!60, align=center] at (\hx, \hy-1.85)
+      {\emph{Clusters} com líderes\\\alert{topologia natural de FL\textsuperscript{*}}};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.6em}
+  \footnotesize A arquitetura \alert{hierárquica} alinha-se naturalmente com o
+  modelo de FL (servidor central $+$ clientes locais); a descentralizada
+  corresponde a variantes \emph{gossip}/peer-to-peer.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{GCS}: \emph{Ground Control Station};\quad
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning}.}
+\end{frame}

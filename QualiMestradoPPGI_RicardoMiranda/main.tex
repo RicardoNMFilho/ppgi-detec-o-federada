@@ -1,0 +1,192 @@
+\documentclass[mscexam,pdftex]{ppgi-ufam-labotim2}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+
+%\usepackage[latin1]{inputenc} %acentos
+\PassOptionsToPackage{hyphens}{url}
+
+\usepackage{multirow}
+
+\usepackage{hyperref}
+% \hypersetup{hidelinks}
+
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usetikzlibrary{arrows,positioning,shapes.geometric,shapes.multipart,fit,calc,decorations.pathreplacing,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage{float} %para uso da opção H em figuras e tabelas
+\usepackage{placeins} % para \FloatBarrier
+\usepackage{tabularx} % para tabelas com largura da página
+\usepackage{makecell} % para quebra de linha em células de tabela
+\usepackage{comment}
+\usepackage{booktabs}
+\usepackage{lscape}
+\usepackage{multirow}
+\usepackage{color}
+
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{rotating}
+
+\usepackage{comment}
+\usepackage{colortbl}
+\usepackage{diagbox}
+
+
+\usepackage{sbc-template}
+%\usepackage{cite}
+\usepackage{natbib}
+
+%\usepackage[algoruled,linesnumbered]{algorithm2e}
+\usepackage[algoruled,linesnumbered]{algorithm2e/algorithm2e}
+\usepackage{tikz-network}
+
+
+\usepackage[colorinlistoftodos]{todonotes}
+
+\definecolor{azul}{rgb}{0.75,0.75,0.95}
+\definecolor{Green2}{RGB}{60,179,113}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{red}{RGB}{210,0,0}
+\definecolor{tomato}{RGB}{255,99,71}
+
+\usepackage[normalem]{ulem}
+\newcommand{\novo}[1]{\textcolor{blue}{#1}}
+\newcommand{\tirar}[1]{\textit{\textcolor{red}{\sout{#1}}}}
+\newcommand{\observar}[1]{{\textcolor{violet}{\uppercase{#1}}}}
+
+%\usepackage{pslatex}	        %ESSA PACKAGE DÁ ERRO NA FONTE, MUDA.
+%\usepackage{natbib, hyperref}  %ESSA PACKAGE DÁ ERRO NA BIBLIO
+%\usepackage{subfigure}		    %ESSA PACKAGE DÁ ERRO.
+\usepackage{subcaption}
+
+
+%\usepackage[longnamesfirst]{natbib} %1a citação coloca o nome  de todos os autores
+%\usepackage[sort]{natbib}
+% \usepackage[table,xcdraw]{xcolor}
+% \usepackage[boxruled, linesnumbered, portuguese]{algorithm2e}
+%\usepackage{algpseudocode}
+%\usepackage{algorithm}
+% \usepackage{rotating}
+% \usepackage{enumitem}
+
+% \usepackage{tkz-graph}
+% \usetikzlibrary{trees}
+% \usetikzlibrary{graphs}
+% \thispagestyle{empty}
+% \usepackage{pgf, tikz}
+% \usetikzlibrary{shapes,arrows}
+% \usepackage[algoruled,longend,plain,linesnumbered]{algorithm2e/algorithm2e}
+%\usepackage[english,algoruled,longend,plain, linesnumbered]{algorithm2e}
+
+
+\newcolumntype {+}{>{\global \let \currentrowstyle \relax}}
+\newcolumntype {^}{>{\currentrowstyle}}
+\newcommand {\rowstyle }[1]{\gdef \currentrowstyle {#1} %
+	#1\ignorespaces
+}
+%Preâmbulos de Definições
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}[section]
+% \newtheorem{exem}{Exemplo}
+% \newtheorem{prova}{Prova}
+\newtheorem{lemma}{Lemma}
+% \newtheorem{coro}{Corolário}
+
+\begin{document}
+
+% \definecolor{amethyst}{rgb}{0.6, 0.4, 0.8}
+% \definecolor{aqua}{rgb}{0.0, 1.0, 1.0}
+% \definecolor{awesome}{rgb}{1.0, 0.13, 0.32}
+% \definecolor{cardinal}{rgb}{0.77, 0.12, 0.23}
+% \definecolor{darkcoral}{rgb}{0.8, 0.36, 0.27}
+ \definecolor{electricpurple}{rgb}{0.75, 0.0, 1.0}
+% \definecolor{falured}{rgb}{0.5, 0.09, 0.09}
+% \definecolor{iris}{rgb}{0.35, 0.31, 0.81}
+% \definecolor{junebud}{rgb}{0.74, 0.85, 0.34}
+% \definecolor{liver}{rgb}{0.33, 0.29, 0.31}
+ \definecolor{mediumcandyapplered}{rgb}{0.89, 0.02, 0.17}
+ \definecolor{green}{RGB}{60,179,113}
+
+
+
+	%%%%%%%%%%%%--------------------------------------------------------------------------------
+	\title{Detecção Federada de Objetos em Imagens de Drones sob Heterogeneidade Estatística Composta}
+	\author{Ricardo Nogueira Miranda Filho}{Miranda}
+	\advisor{Prof$^\text{a}$.}{Rosiane de Freitas}{Rodrigues}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	
+	\examiner{Prof.}{XXXXXXXXXXXXXXX}{Dr.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\examiner{Prof$^\text{a}$.}{XXXXXXXXXXXXXX}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\examiner{Prof.}{XXXXXXXXXXXXXXXXXXXXX}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\department{IComp}
+	\date{04}{2026}
+	
+\maketitle %página frontal
+%
+\frontmatter %folha da banca examinadora
+	 %\pagenumbering{roman}
+	 \begin{abstract}
+	 	O Aprendizado Federado (FL) consolidou-se como paradigma promissor para o treinamento colaborativo de modelos de inteligência artificial em ambientes descentralizados, onde dados brutos não podem ser compartilhados. Em sistemas compostos por múltiplos Veículos Aéreos Não Tripulados (Multi-UAV), a heterogeneidade intrínseca dos dados visuais capturados por drones --- decorrente de diferenças em sensores, altitudes de voo, condições ambientais e regiões geográficas de operação --- viola a hipótese de dados independentes e identicamente distribuídos (IID), degradando a convergência dos algoritmos de otimização federada. Embora a literatura tenha avançado significativamente na proposição de algoritmos robustos a dados Non-IID, a maioria dos estudos avalia apenas o \textit{label skew} de forma isolada, utiliza datasets genéricos (CIFAR-10, MNIST) e foca em tarefas de classificação. Este trabalho propõe uma investigação sistemática do Aprendizado Federado sob múltiplos padrões de heterogeneidade (\textit{label skew}, \textit{feature skew}, \textit{quality skew} e \textit{quantity skew}) aplicados simultaneamente em cenários de detecção de objetos com dados reais de drones (VisDrone, AU-AIR). São avaliados comparativamente sete algoritmos de otimização federada --- FedAvg, FedProx, SCAFFOLD, FedNova, FedAvgM, MOON e Ditto --- combinados com quatro arquiteturas de detecção de paradigmas distintos (YOLOv8-nano, YOLOv5s, Faster R-CNN e RT-DETR), com o objetivo de quantificar o impacto de cada padrão de \textit{skew} e suas combinações na convergência e no desempenho do modelo global.
+
+	 	\vspace{1em}
+
+	 	\textbf{Palavras-chave:} aprendizado federado; dados não-IID; detecção de objetos em imagens aéreas; heterogeneidade estatística; padrões de assimetria de dados; sistemas Multi-UAV.
+	 \end{abstract}
+	 
+	%  \begin{foreignabstract}
+	%  	This research seeks combinatorial games based on towers, in order to disclose variations and determine their computational complexities.  Some combinatorial games are in the form of one or more towers (or stacks), as in the case of the classic game of the Tower of Hanoi, the best known and most popular, for which there are several applications.  Is it possible to theoretically describe a variation of the classic Tower of Hanoi, which presents different and interesting gameplay?  This is the hypothesis of this work, which we intend to achieve by investigating known variations of the Tower of Hanoi that differ by the structure of the game and/or by inserting/relaxing rules, such as: the Tower of Bucharest, Tower of Oxford and Tower of London.  Thus, as partial results of this dissertation, we have the characterization of these games, proposing those that were not found in the literature, such as algorithms, computational complexity and even graph modeling.  As well as the contribution in the game InCircle and finally, the proposal of a new variation of the Tower of Hanoi, the game Tower of Hanoi-London, exploring its structure, rules, final objective, gameplay, algorithm and graph modeling.
+	 	
+	% 	 \vspace{2em}
+
+	%  	\textbf{Keywords:}   
+	%  \end{foreignabstract}
+	 
+	 
+
+ 
+	\tableofcontents
+ 
+	 \mainmatter
+ 
+\listoffigures
+\listoftables
+%\listofalgorithms
+
+\include{capIntroducao}
+\include{capFundamentacao}
+\include{capProblemDefinition}
+\include{capResults}
+\include{capResultadosParciais}
+\include{capConclusao}
+
+
+\phantomsection
+\renewcommand{\bibname}{Referências}
+\addcontentsline{toc}{chapter}{Referências} 
+
+\bibliographystyle{apalike} %anterior
+\bibliography{ref}
+
+%\bibliographystyle{unsrt}  %
+%\bibliographystyle{apalike}
+%\bibliographystyle{plainnat}  %atual-doi-url
+%  \bibliographystyle{sbc}
+% \include{apendice}
+%
+% %----------------- anexos, se houver ---------------------------
+% 
+% \include{anexo}
+ 
+\end{document}

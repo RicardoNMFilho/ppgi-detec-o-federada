@@ -1,0 +1,22 @@
+\begin{frame}{VisDrone I}
+  \framesubtitle{Particionamento: Dirichlet $\times$ natural por sequência}
+  \scriptsize
+  \textbf{Dataset:} 6\,471 imgs / 343\,205 \emph{boxes} em 208 sequências; 7 resoluções
+  ($480{\times}360$ a $2000{\times}1500$).
+  \vspace{-0.3em}
+  \begin{center}
+    \includegraphics[width=0.82\linewidth]{img/results/visdrone_partition_comparison.png}
+  \end{center}
+  \vspace{-0.6em}
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \textbf{Dirichlet ($\alpha{=}0{,}5$)}: induz \alert{só \emph{label skew}};
+    resoluções uniformes entre clientes.
+    \column{0.50\textwidth}
+    \textbf{Natural por sequência}: cada cliente $=$ ``missão''.
+    \alert{Label + feature + quality + quantity} skew simultâneos sem injeção
+    artificial (k4 quase todo em $2000{\times}1500$; k8 em $1400{\times}1050$).
+  \end{columns}
+  \vspace{0.2em}
+  {\tiny Experimentos usarão \textbf{ambos}: Dirichlet (comparabilidade com a literatura) e natural (diferencial metodológico).}
+\end{frame}
