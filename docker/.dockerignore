@@ -1,0 +1,4 @@
+# Build context is docker/ only; keep it minimal.
+auair-data/
+.env
+*.log

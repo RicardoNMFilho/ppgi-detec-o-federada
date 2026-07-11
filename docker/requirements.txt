@@ -1,0 +1,16 @@
+# Pinned to the working host environment (fed-yolo venv).
+# torch==2.3.1+cu121 and torchvision==0.18.1+cu121 come from the base image
+# (pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime) — do NOT reinstall them here.
+ultralytics==8.4.53
+flwr[simulation]==1.30.0
+ray==2.51.1
+numpy==2.2.6
+pandas==2.3.3
+matplotlib==3.10.9
+opencv-python==4.13.0.92
+scikit-learn==1.7.2
+scipy==1.15.3
+tqdm==4.67.3
+PyYAML==6.0.3
+# Data setup helpers (setup_auair.sh downloads AU-AIR from Google Drive):
+gdown==5.2.0
