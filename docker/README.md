@@ -81,7 +81,7 @@ Single run (Flower driver). `--exp` is a partition folder name; outputs go to
 
 ```bash
 # inside the container, from /workspace/experiments/fed_yolo
-python fl/fed_avg.py \
+python fl/driver.py \
     --exp natural_bysession_K8 --name fedavg_natbs_demo \
     --algorithm fedavg --rounds 10 --local-epochs 15 \
     --batch 64 --seed 0 --eval-on test

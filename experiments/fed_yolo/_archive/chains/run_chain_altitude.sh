@@ -27,7 +27,7 @@ run_one() {
     echo "  args: --algorithm ${EXTRA[*]}"
     echo "=========================================================="
     rm -f data/auair/*.cache 2>/dev/null
-    python fl/fed_avg.py \
+    python fl/driver.py \
         --exp "$EXP" \
         --rounds 50 --local-epochs 1 --batch 16 \
         --eval-on val --name "$NAME" --seed 0 \

@@ -103,7 +103,7 @@ Reaproveitar o molde de `experiments/data/auair/`:
      mesmo K.
 4. Gerar `data.yaml` por cliente e as listas em
    `partitions/<exp>/client_<k>/train.txt`.
-5. Rodar o treino federado por `fed_yolo/fl/fed_avg.py` e a análise de skew em
+5. Rodar o treino federado por `fed_yolo/fl/driver.py` e a análise de skew em
    `analysis/`.
 
 Decisão de split a definir: se as sessões de teste são as mesmas do treino

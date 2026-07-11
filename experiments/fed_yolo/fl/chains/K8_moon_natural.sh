@@ -22,7 +22,7 @@ VENV="${VENV:-$FED/../../.venv}"
 source "$VENV/bin/activate"
 
 MODE="${MODE:-log}"
-MOON_MU="${MOON_MU:-5.0}"
+MOON_MU="${MOON_MU:-1.0}"
 MOON_T="${MOON_T:-0.5}"
 
 run_one() {
@@ -33,10 +33,10 @@ run_one() {
     echo "[$(date '+%F %T')] BEGIN $NAME (exp=$EXP) mu=$MOON_MU T=$MOON_T mode=$MODE"
     echo "=========================================================="
     rm -f ../data/auair/*.cache 2>/dev/null
-    local CMD=(python fl/fed_avg.py --exp "$EXP" --rounds 10 --local-epochs 15
+    local CMD=(python fl/driver.py --exp "$EXP" --rounds 10 --local-epochs 15
                --batch 64 --eval-on val --name "$NAME" --seed 0
                --optimizer SGD --lr0 0.01 --close-mosaic 0
-               --algorithm moon --mu "$MOON_MU" --moon-temperature "$MOON_T")
+               --algorithm moon --moon-mu "$MOON_MU" --moon-temperature "$MOON_T")
     case "$MODE" in
         log) "${CMD[@]}" > "$LOG" 2>&1 ;;
         tty) "${CMD[@]}" ;;

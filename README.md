@@ -41,7 +41,7 @@ synthetic Dirichlet and natural per-flight session. Heterogeneity is characteriz
 dimensions — label-skew (mean KL), feature-skew (Wasserstein-1 over image embeddings) and
 quantity-skew (coefficient of variation).
 
-Entry point: [`experiments/fed_yolo/fl/fed_avg.py`](experiments/fed_yolo/fl/fed_avg.py)
+Entry point: [`experiments/fed_yolo/fl/driver.py`](experiments/fed_yolo/fl/driver.py)
 (`--exp --rounds --local-epochs --batch --algorithm --seed --eval-on`). Batteries are driven by the
 chains in [`experiments/fed_yolo/fl/chains/`](experiments/fed_yolo/fl/chains/). Each run writes
 `config.json`, `history.json` (per-round mAP + `per_class`) and checkpoints to its run folder.
@@ -65,7 +65,7 @@ Then, inside the container (see [`docker/README.md`](docker/README.md) and
 
 ```bash
 # single run
-python fl/fed_avg.py --exp natural_bysession_K8 --name scaffold_natbs \
+python fl/driver.py --exp natural_bysession_K8 --name scaffold_natbs \
     --algorithm scaffold --rounds 10 --local-epochs 15 --batch 64 --seed 0 --eval-on test
 # full Dirichlet grid (3 seeds)
 VENV=/opt/conda bash fl/chains/K8_dirichlet_grid.sh

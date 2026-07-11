@@ -78,7 +78,7 @@ epochs adjusted for comparable per-sample steps), evaluate on the global test se
 `mAP_local_best` and `mAP_local_avg`. Apply to both regimes (natural and Dirichlet).
 
 **Blocker:** write the local-only script (there is no chain for it). Reuse `ultralytics_glue.py` for
-weight get/set and the same test split as `fed_avg.py`.
+weight get/set and the same test split as `driver.py`.
 
 ### Phase 2 — VisDrone battery (Jul–Sep) · generalizes RQ1/RQ2
 

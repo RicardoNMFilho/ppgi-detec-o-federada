@@ -33,7 +33,7 @@ run_one() {
     echo "  args: ${EXTRA[*]}"
     echo "=========================================================="
     rm -f ../data/auair/*.cache 2>/dev/null
-    local CMD=(python fl/fed_avg.py --exp "$EXP" --rounds 10 --local-epochs 15
+    local CMD=(python fl/driver.py --exp "$EXP" --rounds 10 --local-epochs 15
                --batch 64 --eval-on val --name "$NAME" --seed "$SEED"
                --optimizer SGD --lr0 0.01 --close-mosaic 0
                "${EXTRA[@]}")
@@ -52,12 +52,12 @@ run_one() {
 
 # Seed 1
 run_one "fedavg_natbs_K8_s1"   1 --algorithm fedavg
-run_one "fedprox_natbs_K8_s1"  1 --algorithm fedprox --mu 0.01
+run_one "fedprox_natbs_K8_s1"  1 --algorithm fedprox
 run_one "scaffold_natbs_K8_s1" 1 --algorithm scaffold
 
 # Seed 2
 run_one "fedavg_natbs_K8_s2"   2 --algorithm fedavg
-run_one "fedprox_natbs_K8_s2"  2 --algorithm fedprox --mu 0.01
+run_one "fedprox_natbs_K8_s2"  2 --algorithm fedprox
 run_one "scaffold_natbs_K8_s2" 2 --algorithm scaffold
 
 echo "=========================================================="

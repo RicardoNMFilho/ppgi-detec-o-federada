@@ -294,7 +294,7 @@ fase, do dataset e do particionamento ao \emph{setup} federado, ao treino por
 \end{figure}
 
 \subsection*{Atividades desenvolvidas}
-\textbf{Pipeline federado.} Driver sobre Flower (\texttt{fed\_avg.py}) e camada de
+\textbf{Pipeline federado.} Driver sobre Flower (\texttt{driver.py}) e camada de
 cola com o Ultralytics (\texttt{ultralytics\_glue.py}); matemática dos algoritmos,
 agnóstica ao modelo, em \texttt{fl\_core/algorithms/}. Trecho real do termo
 proximal do FedProx:
@@ -334,7 +334,7 @@ def partition_balanced(seqs, n_clients, seed):
 
 \subsection*{Artefatos (evidências)}
 \begin{itemize}\itemsep2pt
-  \item \texttt{fed\_yolo/fl/fed\_avg.py}, \texttt{ultralytics\_glue.py}.
+  \item \texttt{fed\_yolo/fl/driver.py}, \texttt{ultralytics\_glue.py}.
   \item \texttt{fl\_core/algorithms/\{fedavg,fedprox,scaffold,fednova,moon\}.py}.
   \item \texttt{data/auair/partitioning/\{dirichlet,natural,auair\_altitude\}.py}.
 \end{itemize}
@@ -435,7 +435,7 @@ A execução em lote exigiu resolver problemas de infraestrutura:
   \item \textbf{Reorganização de diretórios (\texttt{experiments/} $\to$
     \texttt{experiments/}).} Os \texttt{data.yaml} por cliente passaram a usar
     caminhos absolutos minúsculos e as listas \texttt{train.txt} foram movidas
-    para \texttt{data/auair/partitions/}. Ajustou-se o \texttt{fed\_avg.py} para
+    para \texttt{data/auair/partitions/}. Ajustou-se o \texttt{driver.py} para
     ler o caminho de \texttt{train.txt} a partir do próprio \texttt{data.yaml} e
     as \emph{chains} para derivar a raiz como \texttt{parents[2]}.
   \item \textbf{Robustez das corridas longas.} \emph{Chains} com

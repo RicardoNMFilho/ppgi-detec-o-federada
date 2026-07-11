@@ -25,7 +25,7 @@ experiments/
 │   ├── fasterrcnn/, visdrone_setup/
 ├── fed_yolo/                    # YOLOv8-specific glue
 │   ├── fl/
-│   │   ├── fed_avg.py (driver Flower)
+│   │   ├── driver.py (driver Flower)
 │   │   ├── ultralytics_glue.py (Ultralytics ↔ fl_core)
 │   │   ├── chains/             # K8_natural.sh, K8_dirichlet.sh, K8_fednova.sh, K8_scaffold_validation.sh
 │   │   └── partitions/<exp>/client_<k>/data.yaml (apenas YAML)
@@ -135,7 +135,7 @@ todos os algoritmos dentro de ±2 pp.
 
 ## Pipeline projeto (Flower + YOLOv8)
 
-Entry-point: [fed_yolo/fl/fed_avg.py](fed_yolo/fl/fed_avg.py).
+Entry-point: [fed_yolo/fl/driver.py](fed_yolo/fl/driver.py).
 Chains: [fed_yolo/fl/chains/](fed_yolo/fl/chains/).
 
 ```bash
