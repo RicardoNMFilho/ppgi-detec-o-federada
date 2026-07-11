@@ -1,0 +1,661 @@
+% Relatórios Mensais de Atividades — bolsa EVAAT-GCN (IME/FACC).
+% Compilar com xelatex (UTF-8 pt-BR via fontspec):
+%   xelatex reports.tex ; xelatex reports.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{assets/}{assets/refs/}}
+
+\definecolor{codebg}{gray}{0.95}
+\definecolor{hdr}{gray}{0.90}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  backgroundcolor=\color{codebg},columns=fullflexible,keepspaces=true,
+  xleftmargin=0.5em,framesep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
+% Fonte padrão de todas as tabelas
+\newcommand{\tabfont}{\footnotesize}
+% Cabeçalho fixo de cada relatório mensal
+\newcommand{\cab}[1]{%
+  \noindent\textbf{Aluno:} Ricardo Nogueira Miranda Filho\\
+  \textbf{Orientadora:} Prof.\textsuperscript{a} Rosiane de Freitas Rodrigues\\
+  \textbf{Programa:} Programa de Pós-Graduação em Informática (PPGI), IComp/UFAM --- Mestrado\\
+  \textbf{Projeto:} Enxame de Veículos Autônomos Aéreos e Terrestres --- Guiamento,
+  Controle e Navegação (EVAAT-GCN) --- IME, com apoio da FACC (bolsista, categoria DTI-B)\\
+  \textbf{Fase:} #1\par\medskip}
+
+\title{\vspace{-1.4em}Relatórios Mensais de Atividades\\[0.3em]
+  {\large Aprendizado Federado sob Padrões Múltiplos de Assimetria de Dados em
+  Sistemas Multi-UAV}}
+\author{Ricardo Nogueira Miranda Filho\\
+  {\normalsize Orientadora: Prof.\textsuperscript{a} Rosiane de Freitas Rodrigues}\\
+  {\normalsize Programa de Pós-Graduação em Informática (PPGI) --- IComp/UFAM}\\[0.4em]
+  {\normalsize Projeto EVAAT-GCN --- Enxame de Veículos Autônomos Aéreos e Terrestres}\\
+  {\normalsize Instituto Militar de Engenharia (IME) --- bolsista DTI-B (apoio FACC)}}
+\date{Outubro/2025 --- Julho/2026}
+\renewcommand{\contentsname}{Sumário}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section*{Vínculo institucional e projeto}
+Este trabalho de mestrado é desenvolvido no âmbito do projeto \textbf{Enxame de
+Veículos Autônomos Aéreos e Terrestres: Guiamento, Controle e Navegação
+(EVAAT-GCN)}, do \textbf{Instituto Militar de Engenharia (IME)}, com apoio da
+\textbf{Fundação de Apoio ao Desenvolvimento da Computação Científica (FACC)},
+na modalidade de bolsa \textbf{DTI-B}. O EVAAT-GCN visa um sistema integrado para
+controlar múltiplos robôs heterogêneos em ambientes aéreo/terrestre, com
+automação, tomada de decisão em tempo real e segurança cibernética. A
+contribuição desta pesquisa --- aprendizado federado sob assimetria de dados em
+enxames de UAVs --- atende ao eixo de percepção/aprendizado embarcado e de
+coordenação entre veículos heterogêneos do projeto: cada veículo treina
+detectores localmente, sem centralizar dados sensíveis, e o enxame converge a um
+modelo comum apesar da heterogeneidade real entre as plataformas.
+
+\medskip
+Cada relatório traz os \textbf{artefatos} que comprovam as atividades (código,
+figuras, capturas, logs de corridas) e referencia os \textbf{artigos revisados}
+(Apêndice~\ref{sec:related}). As datas de execução de maio a julho de 2026 são
+ancoradas por logs e configurações das corridas em
+\texttt{experiments/fed\_yolo/runs/fl\_runs/}.
+
+\tableofcontents
+\clearpage
+
+% ====================================================================
+\section{Outubro/2025 --- Início e revisão de literatura inicial}
+\cab{Início e revisão de literatura inicial}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Definição do tema e escopo.} Delimitação do tema (Aprendizado Federado
+sob múltiplos padrões de assimetria em sistemas Multi-UAV), alinhamento com a
+orientadora e formulação preliminar das questões de pesquisa: dependência da
+ordenação de algoritmos em relação ao regime de particionamento (QP1) e
+viabilidade da federação frente ao treino local (QP2).
+
+\textbf{Revisão dos fundamentos de FL.} Estudo do algoritmo seminal de agregação
+por média (FedAvg) e da hipótese IID; leitura sobre heterogeneidade não-IID e
+sobre as taxonomias e problemas em aberto da área. Os trabalhos revisados neste
+mês estão detalhados na Seção~\ref{sec:related} (McMahan~2017; Zhao~2018;
+Kairouz~2021; Wang~2021).
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{manuscripts/quali\_ppgi\_ricardo/ref.bib} --- base bibliográfica iniciada.
+  \item \texttt{manuscripts/references/} --- PDFs dos artigos fundamentais.
+  \item \texttt{capIntroducao.tex} --- questões de pesquisa (versões iniciais).
+\end{itemize}
+
+\textbf{Marco do mês:} tema, escopo e questões de pesquisa definidos; revisão dos
+fundamentos de FL iniciada.
+\clearpage
+
+% ====================================================================
+\section{Novembro/2025 --- Aprofundamento teórico}
+\cab{Aprofundamento teórico}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Algoritmos de mitigação de heterogeneidade.} Estudo dos algoritmos
+canônicos além do FedAvg: FedProx (termo proximal), SCAFFOLD (variáveis de
+controle) e das variantes MOON, FedNova, FedBN e FedDyn, com foco no mecanismo de
+\emph{client drift}. O termo proximal do FedProx foi formalizado nesta fase e
+implementado depois (Abril/2026):
+\[ \mathcal{L}_k^{\text{prox}} = \mathcal{L}_k(w) + \frac{\mu}{2}\,\lVert w - w_t\rVert_2^2 . \]
+
+\textbf{Taxonomia de assimetria.} Organização da heterogeneidade em três
+dimensões --- \emph{label-skew}, \emph{feature-skew} e \emph{quantity-skew} ---
+com as métricas KL, Wasserstein-1 e coeficiente de variação.
+
+\textbf{Detecção de objetos.} Revisão de detectores leves de estágio único (YOLO)
+para inferência embarcada sob restrições de SWaP. Trabalhos revisados: FedProx,
+SCAFFOLD, MOON, FedNova (Apêndice~\ref{sec:related}), além da revisão de YOLO.
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{capFundamentacao.tex} --- seções de heterogeneidade e taxonomia.
+  \item \texttt{ref.bib} --- bibliografia ampliada.
+\end{itemize}
+
+\textbf{Marco do mês:} algoritmos canônicos e taxonomia de assimetria mapeados.
+\clearpage
+
+% ====================================================================
+\section{Dezembro/2025 --- Datasets aéreos e detecção federada}
+\cab{Datasets aéreos e detecção federada}
+
+\subsection*{Atividades desenvolvidas}
+Seleção e revisão dos datasets aéreos reais que sustentam o trabalho, revisão de
+detecção federada (FedVision) e redação das seções de Sistemas Multi-UAV, com a
+noção de \textbf{sessão de voo} como unidade natural de captura.
+
+\subsection*{Datasets revisados}
+\textbf{AU-AIR} --- drone real, baixa altitude, visada oblíqua, 8 classes, com
+telemetria síncrona (base do particionamento natural por sessão).
+\textbf{VisDrone-DET} --- drone real, maior altitude, visada quase-nadir, 10
+classes, cenas densas em 14 cidades. \textbf{Auxiliares:} MS-COCO (pesos iniciais
+do YOLOv8-nano por \emph{transfer}); CIFAR-10 (replicação de sanidade do
+NIID-Bench); KITTI/nuImages/BDD100K, revisados via trabalhos relacionados e
+descartados por serem terrestres.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.32\textwidth]{auair_sample_view.jpg}\hfill
+  \includegraphics[width=0.32\textwidth]{visdrone_sample.jpg}\hfill
+  \includegraphics[width=0.32\textwidth]{coco_sample.jpg}
+  \caption{Contraste de visadas entre os conjuntos revisados: AU-AIR (baixa
+  altitude, oblíqua, à esquerda), VisDrone-DET (maior altitude, quase-nadir, ao
+  centro) e MS-COCO (visada terrestre, objetos grandes, à direita), usado apenas
+  como fonte de pesos iniciais.}
+\end{figure}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{capFundamentacao.tex} --- Multi-UAV, imagens aéreas, figura AU-AIR $\times$ VisDrone.
+  \item \texttt{experiments/data/auair/}, \texttt{experiments/data/visdrone/}.
+\end{itemize}
+
+\textbf{Marco do mês:} datasets (AU-AIR, VisDrone) e detector base (YOLOv8-nano,
+pré-treino COCO) selecionados.
+\clearpage
+
+% ====================================================================
+\section{Janeiro/2026 --- Escrita da qualificação (I)}
+\cab{Escrita da qualificação (Introdução e Fundamentação)}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Redação da Introdução} (contexto Multi-UAV, lacuna da heterogeneidade
+tratada só como \emph{label-skew}, proposta do particionamento natural por
+sessão) e consolidação das questões de pesquisa e objetivos.
+
+\textbf{Formalização da heterogeneidade}, base da taxonomia de assimetria:
+\[ P_k(x,y) = P_k(y\mid x)\,P_k(x) = P_k(x\mid y)\,P_k(y) . \]
+Cada fator que difere entre clientes corresponde a uma dimensão de assimetria:
+$P_k(y)$ (rótulo), $P_k(x)$ (característica) e $|\mathcal{D}_k|$ (quantidade).
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{capIntroducao.tex} --- Introdução, questões e objetivos.
+  \item \texttt{capFundamentacao.tex} --- formalização e taxonomia.
+\end{itemize}
+
+\textbf{Marco do mês:} Introdução e Fundamentação Teórica redigidas.
+\clearpage
+
+% ====================================================================
+\section{Fevereiro/2026 --- Ambiente experimental e definição do problema}
+\cab{Definição do problema, ambiente de execução e adaptação do NIID-Bench}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Definição do problema.} Escrita do capítulo de definição do problema
+(convergência federada sob assimetria em enxames de UAVs), com aplicações e o
+levantamento comparativo de trabalhos relacionados (Apêndice~\ref{sec:related}),
+organizado por tipo de assimetria, dataset, tarefa e uso de dados reais de drone.
+
+\subsection*{Ambiente experimental e adaptação do NIID-Bench}
+Montagem do ambiente de execução usado em todos os experimentos: ambientes conda
+separados (\texttt{fed-yolo} para o pipeline próprio e \texttt{niid-bench} para a
+replicação) sobre \texttt{torch 2.3.1+cu121} e \texttt{torchvision 0.18.1+cu121}.
+O NIID-Bench foi clonado e preparado para Torch 2.x; dois pontos exigiram atenção:
+\begin{itemize}\itemsep2pt
+  \item \textbf{Incompatibilidade de ABI.} A combinação \texttt{pytorch}
+    (conda-forge) $+$ \texttt{torchvision} (canal pytorch) quebrava a NMS do
+    detector em tempo de execução:
+    \begin{lstlisting}
+RuntimeError: operator torchvision::nms does not exist
+    \end{lstlisting}
+    \textbf{Solução:} desinstalar os pacotes conda e reinstalar via \emph{wheels}
+    oficiais cu121 --- \texttt{pip install torch==2.3.1 torchvision==0.18.1
+    --index-url https://download.pytorch.org/whl/cu121}. Isso alinhou as ABIs e
+    restaurou \texttt{torchvision.ops.nms} na GPU.
+  \item \textbf{Compatibilidade Torch 2.x.} Os \texttt{torch.load(...)} do
+    NIID-Bench emitem \emph{warning} de \texttt{weights\_only}, verificado como
+    benigno (o \emph{default} ainda é aceito em 2.3.1); nenhum \emph{patch} de
+    \texttt{torch.\_six}/\texttt{np.float} foi necessário.
+\end{itemize}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{capProblemDefinition.tex} --- problema, aplicações e §3.4.
+  \item \texttt{NIID-Bench/} --- \emph{clone} preparado para Torch 2.x.
+  \item \texttt{experiments/notes/setup.md} --- registro do ambiente e do \emph{fix} de ABI.
+\end{itemize}
+
+\textbf{Marco do mês:} problema formalizado; ambiente de experimentos configurado
+e NIID-Bench adaptado.
+\clearpage
+
+% ====================================================================
+\section{Março/2026 --- Revisão da orientadora e replicação NIID-Bench}
+\cab{Revisão da orientadora e replicação de sanidade (NIID-Bench)}
+
+\subsection*{Atividades desenvolvidas}
+Primeira revisão integral do texto pela Prof.\textsuperscript{a} Rosiane de
+Freitas, com \textbf{16 correções aplicadas}: absorção dos Trabalhos Relacionados
+no capítulo do Problema; nome explícito para o problema; reformulação da questão
+de pesquisa e do objetivo geral; reestruturação da Heterogeneidade de Dados;
+\textbf{criação do capítulo de Resultados Parciais}; atualização de cronograma,
+palavras-chave e \emph{front matter}. Três pendências foram registradas: P1
+(figuras / \emph{short captions}), P2 (Resultados Parciais) e P3 (expansão de
+FL+UAV e quadro comparativo).
+
+\subsection*{Replicação de sanidade (NIID-Bench, CIFAR-10)}
+Em paralelo à revisão, execução da replicação NIID-Bench sobre CIFAR-10
+(FedAvg/FedProx/SCAFFOLD $\times$ 3 sementes) no ambiente configurado em
+fevereiro. A ordenação SCAFFOLD $>$ FedProx $\approx$ FedAvg foi preservada
+frente a Li et al.~(2022), com diferenças $<$~2,5~pp, validando a implementação
+dos três algoritmos antes da migração para a detecção aérea.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.62\textwidth]{replication_overlay.png}
+  \caption{Replicação do NIID-Bench (CIFAR-10): curvas replicadas sobrepostas às
+  da referência, confirmando a ordenação dos três algoritmos.}
+\end{figure}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{ALTERACOES\_REVISAO.md} --- itens 1--16 e pendências P1--P3.
+  \item \texttt{experiments/runs/} --- replicação NIID-Bench (CIFAR-10, 3 sementes).
+\end{itemize}
+
+\textbf{Marco do mês:} revisão concluída (16 correções); replicação NIID-Bench
+validada.
+\clearpage
+
+% ====================================================================
+\section{Abril/2026 --- Pipeline FL + YOLOv8}
+\cab{Desenvolvimento do pipeline FL + YOLOv8}
+
+\subsection*{Visão geral da metodologia experimental}
+A Figura~\ref{fig:metodologia-rel} resume o fluxo experimental montado nesta
+fase, do dataset e do particionamento ao \emph{setup} federado, ao treino por
+\emph{round} e à avaliação do detector global.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\textwidth]{methodology_fluxogram.png}
+  \caption{Fluxograma da metodologia experimental: (1) dataset AU-AIR e conversão
+  para YOLO; (2) os dois regimes de particionamento (natural por voo \emph{vs.}\
+  Dirichlet); (3) o \emph{setup} federado com $K$ clientes e servidor de
+  agregação; (4) o treino por \emph{round}; (5) a avaliação do modelo global.}
+  \label{fig:metodologia-rel}
+\end{figure}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Pipeline federado.} Driver sobre Flower (\texttt{fed\_avg.py}) e camada de
+cola com o Ultralytics (\texttt{ultralytics\_glue.py}); matemática dos algoritmos,
+agnóstica ao modelo, em \texttt{fl\_core/algorithms/}. Trecho real do termo
+proximal do FedProx:
+
+\begin{lstlisting}
+def compute_proximal_term(model, w_global, mu):
+    """(mu/2) * sum_p ||p - w_global_p||^2 sobre os named_parameters."""
+    device = next(model.parameters()).device
+    prox = torch.zeros((), device=device)
+    for name, p in model.named_parameters():
+        if name in w_global:
+            prox = prox + ((p - w_global[name]) ** 2).sum()
+    return (mu / 2.0) * prox
+\end{lstlisting}
+
+\textbf{Dados e particionadores.} Conversão AU-AIR para YOLO
+(\texttt{auair2yolo.py}), \emph{splits} 70/15/15 e particionadores Dirichlet e
+natural por sessão. Trecho do balanceamento LPT do particionador natural:
+
+\begin{lstlisting}
+def partition_balanced(seqs, n_clients, seed):
+    """LPT: aloca cada sequencia ao cliente com menor carga atual."""
+    ordered = sorted(seqs.keys(), key=lambda s: (-len(seqs[s]["images"]), ...))
+    client_seqs = {k: [] for k in range(n_clients)}
+    loads = np.zeros(n_clients, dtype=int)
+    for s in ordered:
+        k = int(np.argmin(loads))
+        client_seqs[k].append(s); loads[k] += len(seqs[s]["images"])
+    return client_seqs
+\end{lstlisting}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.7\textwidth]{auair_partition_class_dist.png}
+  \caption{Distribuição de classes por cliente resultante do particionamento
+  sobre o AU-AIR, evidenciando a assimetria de rótulos entre clientes.}
+\end{figure}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{fed\_yolo/fl/fed\_avg.py}, \texttt{ultralytics\_glue.py}.
+  \item \texttt{fl\_core/algorithms/\{fedavg,fedprox,scaffold,fednova,moon\}.py}.
+  \item \texttt{data/auair/partitioning/\{dirichlet,natural,auair\_altitude\}.py}.
+\end{itemize}
+
+\textbf{Marco do mês:} pipeline federado funcional; conversão e particionadores prontos.
+\clearpage
+
+% ====================================================================
+\section{Maio/2026 --- Execução experimental e submissão ao ENIAC}
+\cab{Execução experimental e submissão ao ENIAC 2026}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Bateria AU-AIR e teto centralizado.} Com o ambiente já validado
+(fevereiro/março) e o pipeline pronto (abril), execução da bateria 3-via sobre
+AU-AIR ($K=8$) na partição natural e no Dirichlet $\alpha=0{,}5$; teto
+centralizado em mAP@$0{,}5 = 0{,}365$. A partição natural atinge
+\emph{feature-skew} ($W_1$) cerca de $6\times$ o do Dirichlet.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.72\textwidth]{skew_map_K8.png}
+  \caption{Assinatura de heterogeneidade por regime sobre o AU-AIR ($K=8$): o
+  Dirichlet maximiza o \emph{label-skew} e a partição natural por voo maximiza o
+  \emph{feature-skew}.}
+\end{figure}
+
+\textbf{Submissão ENIAC.} Pivô do desenho para $K=8$ natural por voo e
+\textbf{submissão do artigo ao ENIAC 2026 em 28/05/2026}.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.42\textwidth]{cap_eniac.png}
+  \caption{Primeira página do artigo submetido ao ENIAC 2026, derivado da
+  bateria AU-AIR.}
+\end{figure}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{fed\_yolo/runs/fl\_runs/paper\_eniac/} --- corridas AU-AIR ($s_0$).
+  \item \texttt{manuscripts/papers/eniac2026/} --- artigo submetido.
+\end{itemize}
+
+\textbf{Marco do mês:} bateria AU-AIR executada e \textbf{ENIAC 2026 submetido (28/05)}.
+\clearpage
+
+% ====================================================================
+\section{Junho/2026 --- Consolidação estatística e segundo artigo}
+\cab{Consolidação estatística e segundo artigo}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Fechamento da matriz de sementes.} Sementes adicionais da partição
+natural (s1, s2) e \textbf{grade Dirichlet completa} ($\alpha=0{,}5$ com s1, s2;
+$\alpha=0{,}3$ com s0, s1, s2) via \emph{chain} resumível
+\texttt{K8\_dirichlet\_grid.sh}, concluída em \textbf{25/06/2026} --- matriz de 3
+sementes fechada (27 corridas).
+
+\begin{table}[H]\centering
+  \caption{Comparação 3-via sobre o AU-AIR ($K=8$, $R=10$, $E=15$): mAP@$0{,}5$
+  final, média $\pm$ desvio sobre 3 sementes; em negrito o melhor por linha.}
+  \tabfont
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Regime} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD}\\
+    \hline\hline
+    Natural (por voo)   & $.255\pm.002$ & $.254\pm.002$ & $\mathbf{.277\pm.003}$\\
+    \hline
+    Dirichlet $\alpha=0{,}5$ & $.320\pm.001$ & $\mathbf{.323\pm.003}$ & $.317\pm.006$\\
+    \hline
+    Dirichlet $\alpha=0{,}3$ & $.323\pm.005$ & $\mathbf{.323\pm.005}$ & $.281\pm.035$\\
+    \hline
+  \end{tabular}
+\end{table}
+
+A ordenação muda entre regimes (QP1 confirmada com variância): SCAFFOLD vence no
+natural ($+2{,}16\pm0{,}23$~pp sobre FedAvg) e degrada sob \emph{label-skew}
+severo ($\alpha=0{,}3$).
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.62\textwidth]{map_by_regime.png}
+  \caption{Inversão da ordenação dos algoritmos entre regimes, com barras de erro
+  sobre as 3 sementes e o teto centralizado.}
+\end{figure}
+
+\textbf{Escrita.} Redação do capítulo de Resultados Parciais (P2) e do artigo para
+o \textbf{KDMILE 2026}.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.42\textwidth]{cap_kdmile.png}
+  \caption{Primeira página do artigo submetido ao KDMILE 2026.}
+\end{figure}
+
+\subsection*{Desafios técnicos e depuração}
+A execução em lote exigiu resolver problemas de infraestrutura:
+\begin{itemize}\itemsep2pt
+  \item \textbf{Cache de rótulos obsoleto (Ultralytics).} O Ultralytics grava um
+    \texttt{*.cache} dos rótulos; entre partições diferentes ele reusava o cache
+    antigo, treinando com a partição errada. \textbf{Solução:} limpar
+    \texttt{data/auair/*.cache} antes de cada corrida (embutido nas \emph{chains})
+    e ignorar \texttt{labels.cache} no versionamento.
+  \item \textbf{Reorganização de diretórios (\texttt{experiments/} $\to$
+    \texttt{experiments/}).} Os \texttt{data.yaml} por cliente passaram a usar
+    caminhos absolutos minúsculos e as listas \texttt{train.txt} foram movidas
+    para \texttt{data/auair/partitions/}. Ajustou-se o \texttt{fed\_avg.py} para
+    ler o caminho de \texttt{train.txt} a partir do próprio \texttt{data.yaml} e
+    as \emph{chains} para derivar a raiz como \texttt{parents[2]}.
+  \item \textbf{Robustez das corridas longas.} \emph{Chains} com
+    \texttt{set -uo pipefail} (falha de uma corrida não aborta a grade) e execução
+    em \texttt{tmux}/\texttt{nohup}.
+\end{itemize}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{fed\_yolo/runs/fl\_runs/\{fedavg,fedprox,scaffold\}\_\{natbs,dir05,dir03\}\_K8[\_s\{1,2\}]/} --- 27 corridas.
+  \item \texttt{chain\_K8\_dir\_grid.log} --- \texttt{CHAIN K=8 DIRICHLET GRID COMPLETE} (25/06).
+  \item \texttt{manuscripts/papers/kdmile2026/}; \texttt{capResultadosParciais.tex}.
+\end{itemize}
+
+\textbf{Marco do mês:} matriz de 3 sementes fechada (QP1 com variância); KDMILE escrito.
+\clearpage
+
+% ====================================================================
+\section{Julho/2026 --- Terceiro artigo, reprodutibilidade e enriquecimento}
+\cab{Terceiro artigo, reprodutibilidade e enriquecimento da qualificação}
+
+\subsection*{Atividades desenvolvidas}
+\textbf{Artigo SBESC 2026 e apresentação.} Artigo para o SBESC 2026 (\emph{track}
+Embedded Artificial Intelligence), IEEE \emph{two-column}, reenquadrando o
+trabalho em IA embarcada; \emph{deck} de apresentação (Beamer) seguindo o
+\emph{template} da defesa.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.40\textwidth]{cap_sbesc.png}\hfill
+  \includegraphics[width=0.52\textwidth]{cap_deck.png}
+  \caption{À esquerda, primeira página do artigo SBESC 2026; à direita, capa do
+  \emph{deck} de apresentação.}
+\end{figure}
+
+\textbf{Caracterização de datasets e figuras.} Vetorização das figuras (PDF) e
+novos descritores quantitativos e de variedade de visadas para AU-AIR e
+VisDrone-DET, inseridos na qualificação.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.92\textwidth]{visdrone_variety.png}
+  \caption{Variedade de visadas do VisDrone-DET: seis sequências com caixas
+  \emph{ground-truth}, das avenidas densas às margens esparsas, todas em visada
+  quase-nadir.}
+\end{figure}
+
+\textbf{Inferência dos modelos treinados.} Para verificar qualitativamente os
+detectores federados, o \emph{checkpoint} treinado (SCAFFOLD, Dirichlet
+$\alpha=0{,}5$) foi carregado e executado sobre quadros de teste não vistos do
+AU-AIR.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.32\textwidth]{infer_1.jpg}\hfill
+  \includegraphics[width=0.32\textwidth]{infer_2.jpg}\hfill
+  \includegraphics[width=0.32\textwidth]{infer_3.jpg}
+  \caption{Detecções do YOLOv8-nano \textbf{federado} (SCAFFOLD, Dirichlet
+  $\alpha=0{,}5$) em quadros de teste não vistos do AU-AIR: a visada de topo e os
+  objetos pequenos que caracterizam o regime operacional do enxame.}
+\end{figure}
+
+\subsection*{Reprodutibilidade: ambiente Docker}
+Para que a equipe do projeto e terceiros reproduzam os experimentos, foi
+empacotado um ambiente Docker em \texttt{docker/} que espelha exatamente a
+configuração validada (Python 3.10, \texttt{torch 2.3.1+cu121},
+\texttt{ultralytics 8.4.53}, \texttt{flwr 1.30}). O pacote traz o
+\texttt{Dockerfile}, um \texttt{docker-compose.yml} (com acesso à GPU e volumes
+para o repositório e o dataset), o \texttt{requirements.txt} pinado e um script
+\texttt{setup\_paths.sh}. Trecho do \texttt{Dockerfile}:
+
+\begin{lstlisting}
+FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git wget curl unzip file ca-certificates libgl1 libglib2.0-0
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+WORKDIR /workspace/experiments
+\end{lstlisting}
+
+O principal obstáculo de portabilidade era que as partições versionadas carregam
+caminhos absolutos do \emph{host}; o \texttt{setup\_paths.sh} reescreve esses
+caminhos e os \emph{symlinks} de imagens/rótulos para o layout do contêiner,
+tornando as corridas reproduzíveis fora da máquina original.
+
+\subsection*{Desafios técnicos e depuração}
+A geração das figuras de inferência e a compilação dos artigos exigiram
+correções:
+\begin{itemize}\itemsep2pt
+  \item \textbf{Carregamento do \emph{checkpoint} federado.} O \texttt{best.pt}
+    federado não é um modelo Ultralytics padrão: é um dicionário com
+    \texttt{model\_state\_dict} e \emph{batch-norm} já fundida
+    (\texttt{fuse()}). Carregar via \texttt{YOLO(best.pt)} falhava com
+    \texttt{KeyError: 'model'}. \textbf{Solução:} instanciar o modelo base
+    (\texttt{yolov8n\_auair\_init.pt}), aplicar \texttt{model.model.fuse()} e
+    então \texttt{load\_state\_dict(ck["model\_state\_dict"], strict=True)}.
+  \item \textbf{Compilação dos artigos.} Ajustes de \emph{template}: arquivo
+    \texttt{.bst} ausente no KDMILE (referências não apareciam), \texttt{cite.sty}
+    inexistente no SBESC, e divisores de seção do \emph{deck} corrigidos; no
+    texto, coluna-fantasma em \texttt{tabularx} sem coluna \texttt{X}.
+\end{itemize}
+
+\subsection*{Artefatos (evidências)}
+\begin{itemize}\itemsep2pt
+  \item \texttt{manuscripts/papers/sbesc2026/} --- artigo e \texttt{apresentacao/}.
+  \item \texttt{docker/} --- \texttt{Dockerfile}, \texttt{docker-compose.yml}, \texttt{setup\_paths.sh}.
+  \item \texttt{experiments/analysis/\{sbesc\_en,quali\_pt\}/} --- geradores de figuras.
+  \item \texttt{ROADMAP.md}; \texttt{relatorios/}.
+\end{itemize}
+
+\textbf{Marco do mês:} artigo SBESC + apresentação, Docker reprodutível e
+qualificação enriquecida.
+\clearpage
+
+% ====================================================================
+\appendix
+\section{Revisão de Trabalhos Relacionados (consolidação do período)}\label{sec:related}
+
+A revisão de trabalhos relacionados não é uma atividade de um único mês: foi
+conduzida ao longo de todo o período (com maior intensidade em out/2025 a
+fev/2026) e é consolidada aqui como apêndice. A Tabela~\ref{tab:related}
+lista, \textbf{agrupados por natureza}, os atributos categóricos de cada um dos
+18 trabalhos, com o respectivo DOI; a explicação de cada trabalho é dada em
+seguida, em texto. Os
+identificadores DOI no formato \texttt{10.48550/arXiv.\dots} correspondem à versão
+de \emph{preprint} efetivamente consultada (PDF em
+\texttt{manuscripts/references/}); o FL-JSDDC usa o DOI de periódico.
+
+\begin{center}\tabfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|p{3.2cm}|c|p{2.2cm}|c|p{4.4cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Ano} & \textbf{Dataset} & \textbf{Drone?} & \textbf{DOI}\\
+\hline\hline
+\endfirsthead
+\hline
+\textbf{Trabalho} & \textbf{Ano} & \textbf{Dataset} & \textbf{Drone?} & \textbf{DOI}\\
+\hline\hline
+\endhead
+\multicolumn{5}{|l|}{\cellcolor{hdr}\textbf{I.~Algoritmos de otimização federada}}\\ \hline
+McMahan et al.\ (FedAvg) & 2017 & --- & Não & \texttt{10.48550/arXiv.1602.05629}\\ \hline
+Hsu et al.\ (FedAvgM) & 2019 & CIFAR & Não & \texttt{10.48550/arXiv.1909.06335}\\ \hline
+Li et al.\ (FedProx) & 2020 & FEMNIST & Não & \texttt{10.48550/arXiv.1812.06127}\\ \hline
+Karimireddy et al.\ (SCAFFOLD) & 2020 & EMNIST & Não & \texttt{10.48550/arXiv.1910.06378}\\ \hline
+Wang et al.\ (FedNova) & 2020 & CIFAR-10 & Não & \texttt{10.48550/arXiv.2007.07481}\\ \hline
+Li et al.\ (MOON) & 2021 & CIFAR & Não & \texttt{10.48550/arXiv.2103.16257}\\ \hline
+\multicolumn{5}{|l|}{\cellcolor{hdr}\textbf{II.~Fundamentos, estudo comparativo e ferramentas}}\\ \hline
+Zhao et al. & 2018 & CIFAR-10 & Não & \texttt{10.48550/arXiv.1806.00582}\\ \hline
+Li et al.\ (NIID-Bench) & 2022 & 9 datasets & Não & \texttt{10.48550/arXiv.2102.02079}\\ \hline
+Kairouz et al.\ (\emph{survey}) & 2021 & --- & --- & \texttt{10.48550/arXiv.1912.04977}\\ \hline
+Wang et al.\ (\emph{field guide}) & 2021 & --- & --- & \texttt{10.48550/arXiv.2107.06917}\\ \hline
+Beutel et al.\ (Flower) & 2020 & --- & --- & \texttt{10.48550/arXiv.2007.14390}\\ \hline
+\multicolumn{5}{|l|}{\cellcolor{hdr}\textbf{III.~FL em UAVs, detecção e datasets aéreos}}\\ \hline
+Zeng et al. & 2020 & CIFAR-10 & Não & \texttt{10.48550/arXiv.2002.08196}\\ \hline
+Hu et al. & 2024 & --- & Não & \texttt{10.48550/arXiv.2410.15882}\\ \hline
+Liu et al.\ (FedVision) & 2020 & Próprio & Não & \texttt{10.48550/arXiv.2001.06202}\\ \hline
+Quéméneur \& Cherkaoui (FedPylot) & 2024 & KITTI, nuImages & Não & \texttt{10.48550/arXiv.2406.03611}\\ \hline
+Terven \& Esparza (\emph{review} YOLO) & 2023 & --- & --- & \texttt{10.48550/arXiv.2304.00501}\\ \hline
+Bozcan \& Kayacan (AU-AIR) & 2020 & AU-AIR & Sim & \texttt{10.48550/arXiv.2001.11737}\\ \hline
+Zhu et al.\ (VisDrone) & 2021 & VisDrone & Sim & \texttt{10.48550/arXiv.2001.06303}\\ \hline
+\caption{Trabalhos relacionados revisados, agrupados por natureza: atributos
+categóricos e DOI. A explicação de cada trabalho está no texto abaixo.}%
+\label{tab:related}\\
+\end{longtable}
+\end{center}
+
+\subsection*{Algoritmos de otimização federada}
+\textbf{McMahan et al.\ (2017)} introduz o FedAvg, a agregação por média que funda
+o campo. \textbf{Li et al.\ (FedProx, 2020)} adiciona um termo proximal que ancora
+cada cliente ao modelo global, estabilizando o treino sob heterogeneidade.
+\textbf{Karimireddy et al.\ (SCAFFOLD, 2020)} corrige o \emph{client drift} com
+variáveis de controle, com vantagem que cresce com a dissimilaridade de
+gradientes --- central à hipótese deste trabalho. \textbf{Wang et al.\ (FedNova,
+2020)} normaliza atualizações locais, endereçando a assimetria de quantidade.
+\textbf{Hsu et al.\ (FedAvgM, 2019)} adiciona momento no servidor, e
+\textbf{Li et al.\ (MOON, 2021)} usa contraste no espaço de \emph{features};
+ambos foram estudados como variantes candidatas.
+
+\subsection*{Estudo comparativo, \emph{surveys} e ferramentas}
+\textbf{Li et al.\ (NIID-Bench, 2022)} é a referência consolidada de
+particionamento não-IID e serviu de validação de sanidade da implementação.
+\textbf{Zhao et al.\ (2018)} caracteriza a degradação sob dados não-IID.
+\textbf{Kairouz et al.\ (2021)} e \textbf{Wang et al.\ (2021)} são \emph{surveys}
+que fundamentam a taxonomia de assimetria e a métrica de \emph{feature-skew} no
+espaço de representações. \textbf{Beutel et al.\ (Flower, 2020)} é o \emph{framework}
+de orquestração federada adotado no pipeline.
+
+\subsection*{Aprendizado federado em UAVs e detecção}
+\textbf{Zeng et al.\ (2020)} e \textbf{Hu et al.\ (2024)} aplicam FL a enxames de
+UAVs, mas restritos a classificação sobre datasets genéricos.
+\textbf{Liu et al.\ (FedVision, 2020)} é pioneiro em detecção federada, sem
+tratamento explícito de heterogeneidade. \textbf{Quéméneur \& Cherkaoui (FedPylot,
+2024)} federa detecção veicular com particionamento natural por sequência, porém
+em imagens terrestres. \textbf{Terven \& Esparza (2023)} embasa a escolha do
+detector YOLOv8-nano. \textbf{Bozcan \& Kayacan (AU-AIR, 2020)} e
+\textbf{Zhu et al.\ (VisDrone, 2021)} fornecem os dois datasets aéreos reais que
+sustentam a validação. A lacuna que estes trabalhos deixam --- dados reais de
+drone, múltiplos padrões de assimetria e detecção de objetos --- é o objeto desta
+pesquisa.
+
+\subsection*{Capturas das primeiras páginas}
+\begin{figure}[H]\centering
+\newcommand{\rp}[1]{\includegraphics[width=0.155\textwidth]{#1}}
+\rp{mcmahan-2017-communication-efficient-federated-averaging}\hfill
+\rp{zhao-2018-federated-learning-with-non-iid-data}\hfill
+\rp{hsu-2019-fedavgm-non-identical-class-distribution}\hfill
+\rp{li-2020-fedprox-optimization-in-heterogeneous-networks}\hfill
+\rp{karimireddy-2020-scaffold-controlled-averaging}\hfill
+\rp{wang-2020-fednova-objective-inconsistency}\\[3pt]
+\rp{li-2021-moon-model-contrastive-federated-learning}\hfill
+\rp{li-2022-niid-bench-experimental-study-on-non-iid}\hfill
+\rp{beutel-2020-flower-federated-learning-framework}\hfill
+\rp{kairouz-2021-advances-and-open-problems-in-fl}\hfill
+\rp{wang-2021-field-guide-to-federated-optimization}\hfill
+\rp{terven-2023-comprehensive-review-of-yolo}\\[3pt]
+\rp{zeng-2020-federated-learning-in-the-sky-uav-swarms}\hfill
+\rp{hu-2024-distributed-learning-in-uav-swarms}\hfill
+\rp{liu-2020-fedvision-federated-object-detection-platform}\hfill
+\rp{quemeneur-2024-fedpylot-federated-detection-for-iov}\hfill
+\rp{bozcan-2020-auair-multimodal-aerial-dataset}\hfill
+\rp{zhu-2021-visdrone-detection-benchmark}
+\caption{Primeiras páginas dos 18 trabalhos revisados (mesma ordem da
+Tabela~\ref{tab:related}), como comprovação da revisão realizada.}
+\end{figure}
+
+\end{document}
