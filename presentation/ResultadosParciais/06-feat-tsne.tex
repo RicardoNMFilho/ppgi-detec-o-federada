@@ -1,0 +1,24 @@
+\begin{frame}{AU-AIR III}
+  \framesubtitle{\emph{Feature-skew} visto: t-SNE 2D dos \emph{embeddings} YOLOv8n}
+  \scriptsize
+  \begin{center}
+    \includegraphics[width=0.86\linewidth]{img/results/feat_tsne.png}
+  \end{center}
+  \vspace{-0.5em}\tiny
+
+  \textbf{Mesma projeção 2D ($\sim 4\,000$ imgs, PCA-32 sobre embeddings YOLOv8n),
+  cor $=$ cliente, muda apenas a \alert{atribuição} entre os dois painéis.}
+  \begin{itemize}\setlength{\itemsep}{0pt}
+    \item \textbf{Natural por voo}: clientes em \alert{regiões distintas}
+          ($W_1 \approx 0{,}105$).
+    \item \textbf{Dirichlet $\alpha = 0{,}5$}: clientes no \alert{mesmo
+          \emph{manifold} global} ($W_1 \approx 0{,}018$).
+  \end{itemize}
+
+  \vspace{0.1em}
+  \begin{block}{Interpretação}\tiny
+    $W_1$ pequeno $\Rightarrow$ \emph{manifolds} sobrepostos; $W_1$ grande
+    $\Rightarrow$ \emph{manifolds} disjuntos por cliente, como em um enxame
+    onde cada \emph{drone} vê condições visuais próprias.
+  \end{block}
+\end{frame}

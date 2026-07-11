@@ -1,0 +1,38 @@
+\begin{frame}{AU-AIR V}
+  \framesubtitle{Avaliação 3-via \emph{cross-regime}: FedAvg, FedProx, SCAFFOLD ($K=8$)}
+  \scriptsize
+  \begin{center}
+    \includegraphics[width=0.88\linewidth]{img/results/fl_3way_crossregime.png}
+  \end{center}
+  \vspace{-0.6em}
+
+  \begin{table}\centering\tiny
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|l|c|c|c|}
+      \hline
+      \textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+      \hline\hline
+      \multicolumn{4}{|c|}{\cellcolor{black!8}\emph{Natural por sessão de voo ($K=8$, 3 sementes)}} \\
+      \hline
+      Final mAP@$0{,}5$ (r10)         & $0{,}255\!\pm\!0{,}002$ & $0{,}254\!\pm\!0{,}002$ & \alert{$\mathbf{0{,}277\!\pm\!0{,}003}$} \\
+      \hline
+      Média últimas 5 \emph{rounds}   & $0{,}254\!\pm\!0{,}002$ & $0{,}255\!\pm\!0{,}002$ & \alert{$\mathbf{0{,}273\!\pm\!0{,}003}$} \\
+      \hline\hline
+      \multicolumn{4}{|c|}{\cellcolor{black!8}\emph{Dirichlet $\alpha = 0{,}5$ ($K=8$)}} \\
+      \hline
+      Final mAP@$0{,}5$ (r10)         & $0{,}3210$ & \alert{$\mathbf{0{,}3235}$} & $0{,}3163$ \\
+      \hline
+      Média últimas 5 \emph{rounds}   & $0{,}3193$ & \alert{$\mathbf{0{,}3248}$} & $0{,}3156$ \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{-0.2em}\tiny
+  \textbf{Achados:} \alert{SCAFFOLD lidera o natural} ($+2{,}16\!\pm\!0{,}23$~pp
+  sobre FedAvg). \alert{Ordenação muda} entre regimes: Dir.\ $=$
+  FedProx${>}$FedAvg${\approx}$SCAFFOLD; nat.\ $=$
+  SCAFFOLD${>}$FedAvg${\approx}$FedProx. Queda Dir.\ $\to$ nat.\ cai de
+  $\sim 6{,}5$ para $\sim 4$~pp com o algoritmo certo; \emph{gap} ao teto
+  centralizado: $\sim 8$~pp.
+\end{frame}

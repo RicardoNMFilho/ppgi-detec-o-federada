@@ -1,0 +1,8 @@
+partition,feat_w1_avg
+natural_bysession_K8,0.10498870397951963
+dirichlet_alpha0.5_K8_s0,0.014199554412719001
+dirichlet_alpha0.5_K8_s1,0.02870515696546482
+dirichlet_alpha0.5_K8_s2,0.012331436268769948
+dirichlet_alpha0.3_K8_s0,0.029491292181723232
+dirichlet_alpha0.3_K8_s1,0.017386771935375984
+dirichlet_alpha0.3_K8_s2,0.012675571859115591

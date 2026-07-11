@@ -1,0 +1,397 @@
+\chapter{Metodologia Experimental}\label{cap:proposal}
+
+Este capítulo detalha o desenho experimental que investiga o impacto de múltiplos padrões de heterogeneidade de dados no Aprendizado Federado aplicado a sistemas Multi-UAV. A metodologia endereça as três lacunas identificadas na Seção~\ref{sec:related_work}: uso de datasets reais de UAV, avaliação simultânea de múltiplos padrões de assimetria e aplicação em detecção de objetos. A Figura~\ref{fig:pipeline} mostra a visão geral do \textit{pipeline} experimental.
+
+\FloatBarrier
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.4cm and 0.4cm,
+    stage/.style={rectangle, draw, rounded corners=4pt, minimum height=1.3cm, minimum width=2.1cm, align=center, font=\footnotesize},
+    arrow/.style={->, >=stealth, thick},
+    lbl/.style={font=\tiny\itshape, text=black!60, align=center}
+]
+
+% Stage 1: Datasets
+\node[stage, fill=LightGray] (data) {\textbf{Datasets}\\VisDrone\\AU-AIR};
+
+% Stage 2: Pre-processing
+\node[stage, fill=azul!30, right=of data] (preproc) {\textbf{Pré-proc.}\\Resize 640²\\Normalização};
+
+% Stage 3: Partitioning
+\node[stage, fill=Brown1!20, right=of preproc] (partition) {\textbf{Partição}\\Dirichlet /\\Natural};
+
+% Stage 4: FL Training
+\node[stage, fill=Green2!25, right=of partition, minimum width=2.6cm] (fl) {\textbf{Treinamento FL}\\Flower + PyTorch\\FedAvg/FedProx/\\SCAFFOLD};
+
+% Stage 5: Models
+\node[stage, fill=electricpurple!15, right=of fl, minimum width=2.3cm] (models) {\textbf{Modelos}\\YOLOv8, YOLOv5\\F. R-CNN, RT-DETR};
+
+% Stage 6: Evaluation
+\node[stage, fill=tomato!20, right=of models] (eval) {\textbf{Avaliação}\\mAP, P, R\\Convergência};
+
+% Arrows
+\draw[arrow] (data) -- (preproc);
+\draw[arrow] (preproc) -- (partition);
+\draw[arrow] (partition) -- (fl);
+\draw[arrow] (fl) -- (models);
+\draw[arrow] (models) -- (eval);
+
+% Labels below
+\node[lbl, below=0.15cm of data] {§\ref{sec:datasets}};
+\node[lbl, below=0.15cm of partition] {§\ref{sec:scenarios}};
+\node[lbl, below=0.15cm of fl] {§\ref{sec:fl_setup}};
+\node[lbl, below=0.15cm of eval] {§\ref{sec:metrics}};
+
+\end{tikzpicture}%
+}
+\caption[Pipeline experimental]{Visão geral do \textit{pipeline} experimental.}
+\label{fig:pipeline}
+\end{figure}
+\FloatBarrier
+
+\section{Caracterização da Pesquisa}\label{sec:research_char}
+
+Este trabalho é um estudo experimental em Ciência da Computação, no cruzamento entre Aprendizado de Máquina Distribuído, Visão Computacional e Sistemas Multi-UAV. A natureza da pesquisa é aplicada: busca resolver problemas práticos de convergência e desempenho de modelos em redes de drones e, em paralelo, avançar o conhecimento sobre a tolerância de algoritmos de Aprendizado Federado à heterogeneidade dos dados.
+
+Quanto aos objetivos, a pesquisa é exploratória e avaliativa. É exploratória ao investigar como a combinação de assimetrias de rótulos, características e quantidade, em particular sob particionamento natural por sessão de voo, impacta o treinamento federado. É avaliativa ao mensurar a eficácia das estratégias algorítmicas propostas para mitigar essa heterogeneidade.
+
+A abordagem é quantitativa, baseada em modelagem de cenários federados, execução de simulações controladas e coleta de métricas numéricas (mAP, convergência, variância inter-clientes) para validação das hipóteses. As ferramentas usadas incluem o \textit{framework} de Aprendizado Federado Flower \citep{beutel2020flower}, a biblioteca PyTorch e conjuntos de dados de imagens reais de drones (VisDrone e AU-AIR).
+
+Os procedimentos metodológicos estão organizados nas seguintes etapas:
+
+\begin{enumerate}
+    \item \textbf{Revisão da literatura.} Levantamento dos trabalhos relacionados ao Aprendizado Federado em UAVs e à heterogeneidade de dados, mapeando o estado da arte e identificando lacunas (Capítulo~\ref{cap:fundamentos} e Seção~\ref{sec:related_work}).
+
+    \item \textbf{Seleção e pré-processamento de datasets.} Seleção de bases de imagens reais de drones e pré-processamento para instanciar cenários Non-IID em rótulos, características e quantidade, tanto sintéticos (Dirichlet) quanto naturais (particionamento por sessão de voo), na Seção~\ref{sec:datasets}.
+
+    \item \textbf{Definição dos cenários experimentais.} Definição dos dois regimes de particionamento federado (Dirichlet sintético e natural por sessão de voo) e das referências de avaliação (centralizado e local-only), detalhados na Seção~\ref{sec:scenarios}.
+
+    \item \textbf{Implementação e treinamento.} Implementação de FedAvg, FedProx e SCAFFOLD integrados ao YOLOv8-nano via Flower, com ajuste de hiperparâmetros (Seção~\ref{sec:fl_setup}).
+
+    \item \textbf{Execução experimental.} Treinamento federado iterativo com coleta de métricas de desempenho (mAP, \textit{precision}, \textit{recall}) e eficiência de convergência a cada rodada.
+
+    \item \textbf{Análise de resultados.} Análise quantitativa do impacto de cada tipo de assimetria e de suas combinações, comparação entre algoritmos e correlação com a magnitude de cada dimensão de assimetria (Seção~\ref{sec:metrics}).
+
+    \item \textbf{Documentação e disseminação.} Redação da dissertação e submissão de artigo científico.
+\end{enumerate}
+
+\section{Cenários Experimentais}\label{sec:scenarios}\label{sec:datasets}
+
+A validação experimental usa dois datasets de imagens reais de drones. O VisDrone \citep{zhu2021detection}, no subconjunto de detecção VisDrone-DET, contém 10\,209 imagens em 10 categorias capturadas em 14 cidades chinesas sob altitudes, iluminação e densidades urbanas variadas. O AU-AIR \citep{bozcan2020auair} é um dataset multimodal de imagens RGB em tráfego urbano de baixa altitude, com 8 categorias e telemetria síncrona de GPS e sensores inerciais. O pré-processamento adota redimensionamento para $640 \times 640$, normalização de pixel e particionamento federado segundo os cenários definidos a seguir.
+
+Além da diferença de visada, os dois datasets contrastam quantitativamente. A Figura~\ref{fig:auair_stats_quali} caracteriza o AU-AIR em três eixos: a distribuição de classes é fortemente desbalanceada (a classe Carro concentra $78\%$ das $131.977$ caixas), os objetos são pequenos (mediana de $\sqrt{w \cdot h} \approx 5{,}7\%$ do lado da imagem) e as oito sessões de voo variam em tamanho por um fator $\approx 9\times$ (de $535$ a $4.902$ quadros de treino), uma assimetria de quantidade que a partição natural herda sem injeção sintética.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig/auair_stats}
+\caption[Descritores quantitativos do AU-AIR.]{Descritores do AU-AIR: (a) instâncias por classe (log), (b) tamanho dos objetos e (c) quadros por sessão de voo.}
+\label{fig:auair_stats_quali}
+\end{figure}
+
+O VisDrone leva esses traços ao extremo (Figura~\ref{fig:visdrone_stats_quali}): objetos ainda menores (mediana $\approx 2{,}4\%$ do lado da imagem) e cenas muito mais densas, com mediana de $65$ objetos por imagem contra a dezena típica do AU-AIR. A combinação de objetos minúsculos com alta densidade é o que torna a detecção aérea federada particularmente sensível à assimetria de características entre sessões.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig/visdrone_stats}
+\caption[Descritores quantitativos do VisDrone-DET.]{Descritores do VisDrone-DET: (a) instâncias por classe (log), (b) tamanho dos objetos e (c) densidade (objetos por imagem).}
+\label{fig:visdrone_stats_quali}
+\end{figure}
+
+A Tabela~\ref{tab:scenarios} resume os dois regimes de particionamento federado avaliados e as referências de avaliação. O contraste central do trabalho opõe o regime Dirichlet sintético, que induz assimetria de rótulos controlada, ao particionamento natural por sessão de voo, que produz assimetria composta real (rótulos, características e quantidade) sem injeção sintética.
+
+\FloatBarrier
+\begin{table}[H]
+\centering
+\caption[Cenários experimentais]{Regimes de particionamento federado e referências de avaliação.}
+\label{tab:scenarios}
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Cenário} & \textbf{Descrição} & \textbf{Implementação} \\
+\hline\hline
+\multicolumn{3}{|c|}{\cellcolor{LightGray}\textit{Referências de avaliação}} \\
+\hline
+Centralizado & Teto de desempenho: treino com todos os dados reunidos & YOLOv8-nano sobre o dataset completo, sem federação \\
+\hline
+Local-only & Piso de viabilidade federada (\textbf{QP2}): melhor modelo por cliente, sem agregação & Treino isolado por cliente ($K=8$), sem \textit{rounds} de comunicação \\
+\hline\hline
+\multicolumn{3}{|c|}{\cellcolor{LightGray}\textit{Regimes de particionamento federado}} \\
+\hline
+Dirichlet (sintético) & Assimetria de rótulos controlada pelo parâmetro de concentração $\alpha$ & $\text{Dir}(\alpha)$, $\alpha \in \{0{,}3,\ 0{,}5\}$, $K=8$, 3 sementes \\
+\hline
+Natural por voo & Assimetria composta real (rótulos, características e quantidade) sem injeção sintética & 1 sessão de voo por cliente (AU-AIR: $K=8$; VisDrone: por sequência) \\
+\hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+A assimetria de rótulos é instanciada pela distribuição de Dirichlet $\text{Dir}(\alpha)$, formalizada na Seção~\ref{subsec:data_heterogeneity}. Para cada valor de $\alpha$, a partição é repetida com 3 sementes aleatórias distintas, permitindo reportar média e desvio entre execuções. A Figura~\ref{fig:dirichlet} ilustra como diferentes valores de $\alpha$ afetam a distribuição de classes entre os clientes.
+
+\FloatBarrier
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked,
+    bar width=12pt,
+    width=0.34\textwidth,
+    height=5cm,
+    ymin=0, ymax=100,
+    ylabel={\footnotesize \% amostras},
+    xlabel={\footnotesize Clientes},
+    xtick={1,2,3,4,5},
+    xticklabels={\scriptsize $k_1$, \scriptsize $k_2$, \scriptsize $k_3$, \scriptsize $k_4$, \scriptsize $k_5$},
+    ytick={0,25,50,75,100},
+    yticklabel style={font=\scriptsize},
+    title={\small \ensuremath{\alpha = 0{,}1} (severo)},
+    title style={at={(0.5,1.05)}},
+    legend style={font=\tiny, at={(0.5,-0.35)}, anchor=north, legend columns=5},
+    area legend,
+    every axis plot/.append style={fill opacity=0.85},
+    enlarge x limits=0.15,
+]
+\addplot+[ybar, fill=Brown1!80, draw=Brown1] coordinates {(1,85) (2,5) (3,0) (4,5) (5,5)};
+\addplot+[ybar, fill=azul!60, draw=azul!80] coordinates {(1,10) (2,80) (3,5) (4,0) (5,5)};
+\addplot+[ybar, fill=Green2!60, draw=Green2!80] coordinates {(1,0) (2,5) (3,75) (4,10) (5,10)};
+\addplot+[ybar, fill=electricpurple!40, draw=electricpurple!60] coordinates {(1,3) (2,5) (3,10) (4,75) (5,7)};
+\addplot+[ybar, fill=tomato!50, draw=tomato!70] coordinates {(1,2) (2,5) (3,10) (4,10) (5,73)};
+\legend{$c_1$, $c_2$, $c_3$, $c_4$, $c_5$}
+\end{axis}
+\end{tikzpicture}%
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked,
+    bar width=12pt,
+    width=0.32\textwidth,
+    height=5cm,
+    ymin=0, ymax=100,
+    xlabel={\footnotesize Clientes},
+    xtick={1,2,3,4,5},
+    xticklabels={\scriptsize $k_1$, \scriptsize $k_2$, \scriptsize $k_3$, \scriptsize $k_4$, \scriptsize $k_5$},
+    ytick={0,25,50,75,100},
+    yticklabel style={font=\scriptsize},
+    title={\small \ensuremath{\alpha = 0{,}5} (moderado)},
+    title style={at={(0.5,1.05)}},
+    every axis plot/.append style={fill opacity=0.85},
+    enlarge x limits=0.15,
+]
+\addplot+[ybar, fill=Brown1!80, draw=Brown1] coordinates {(1,40) (2,15) (3,10) (4,20) (5,15)};
+\addplot+[ybar, fill=azul!60, draw=azul!80] coordinates {(1,15) (2,35) (3,20) (4,10) (5,20)};
+\addplot+[ybar, fill=Green2!60, draw=Green2!80] coordinates {(1,10) (2,15) (3,35) (4,25) (5,15)};
+\addplot+[ybar, fill=electricpurple!40, draw=electricpurple!60] coordinates {(1,20) (2,20) (3,15) (4,30) (5,15)};
+\addplot+[ybar, fill=tomato!50, draw=tomato!70] coordinates {(1,15) (2,15) (3,20) (4,15) (5,35)};
+\end{axis}
+\end{tikzpicture}%
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+    ybar stacked,
+    bar width=12pt,
+    width=0.32\textwidth,
+    height=5cm,
+    ymin=0, ymax=100,
+    xlabel={\footnotesize Clientes},
+    xtick={1,2,3,4,5},
+    xticklabels={\scriptsize $k_1$, \scriptsize $k_2$, \scriptsize $k_3$, \scriptsize $k_4$, \scriptsize $k_5$},
+    ytick={0,25,50,75,100},
+    yticklabel style={font=\scriptsize},
+    title={\small \ensuremath{\alpha \to \infty} (IID)},
+    title style={at={(0.5,1.05)}},
+    every axis plot/.append style={fill opacity=0.85},
+    enlarge x limits=0.15,
+]
+\addplot+[ybar, fill=Brown1!80, draw=Brown1] coordinates {(1,20) (2,20) (3,20) (4,20) (5,20)};
+\addplot+[ybar, fill=azul!60, draw=azul!80] coordinates {(1,20) (2,20) (3,20) (4,20) (5,20)};
+\addplot+[ybar, fill=Green2!60, draw=Green2!80] coordinates {(1,20) (2,20) (3,20) (4,20) (5,20)};
+\addplot+[ybar, fill=electricpurple!40, draw=electricpurple!60] coordinates {(1,20) (2,20) (3,20) (4,20) (5,20)};
+\addplot+[ybar, fill=tomato!50, draw=tomato!70] coordinates {(1,20) (2,20) (3,20) (4,20) (5,20)};
+\end{axis}
+\end{tikzpicture}%
+}% end resizebox
+\caption[Efeito de $\alpha$ na partição de Dirichlet]{Efeito do parâmetro de concentração $\alpha$ na distribuição de $5$ classes entre $K=5$ clientes.}
+\label{fig:dirichlet}
+\end{figure}
+\FloatBarrier
+
+Em contraste com o regime Dirichlet sintético, o particionamento natural por sessão de voo adota partição determinística: cada cliente corresponde a um drone que contribui sua sessão completa de voo. No AU-AIR, a sessão é identificada pelo \textit{timestamp} no nome do arquivo; no VisDrone, pelo identificador de sequência. Para o AU-AIR, isso fixa $K = |\mathcal{S}| = 8$. Como diferentes sessões cobrem altitudes, geometrias de captura e cenas distintas, o particionamento induz simultaneamente assimetrias de rótulos, características e quantidade sem injeção artificial, caracterizando uma forma de heterogeneidade composta real. A caracterização quantitativa em comparação com Dirichlet aparece na Seção~\ref{sec:res_auair_part} (Figura~\ref{fig:skew_map_quali}).
+
+\section{Configuração e Avaliação}\label{sec:fl_setup}\label{sec:baselines}\label{sec:skew_chars}\label{sec:metrics}
+
+A avaliação combina quatro detectores, três algoritmos federados, dois \textit{baselines} (centralizado e \textit{local-only}), métricas de detecção e convergência, e a caracterização quantitativa dos três tipos de assimetria.
+
+Os quatro detectores representam paradigmas arquiteturais distintos relevantes para o domínio aéreo (Seção~\ref{subsec:aerial_detection}):
+
+\begin{itemize}
+    \item \textbf{YOLOv8-nano} \citep{jocher2023yolov8}: detector \textit{one-stage anchor-free} com 3,2~M parâmetros ($\sim 8{,}7$~GFLOPs). Modelo principal do estudo, escolhido pela adequação a dispositivos de borda sob SWaP (Seção~\ref{subsec:edge_swap}).
+
+    \item \textbf{YOLOv5s} \citep{jocher2021yolov5}: detector \textit{one-stage anchor-based} com 7,2~M parâmetros ($\sim 16{,}5$~GFLOPs). \textit{Baseline} consolidado nas competições VisDrone \citep{zhu2021detection} e recorrente na literatura de detecção aérea; permite avaliar o impacto da evolução arquitetural YOLO sob treinamento federado.
+
+    \item \textbf{Faster R-CNN (ResNet-50-FPN)} \citep{ren2015fasterrcnn}: detector \textit{two-stage} com $\sim 41$~M parâmetros. A arquitetura com \textit{Feature Pyramid Network} (FPN) favorece a detecção de objetos pequenos, e contrasta o comportamento de detectores \textit{two-stage} \emph{vs.}\ \textit{one-stage} sob heterogeneidade federada.
+
+    \item \textbf{RT-DETR-l} \citep{zhao2024rtdetr}: detector baseado em \textit{Transformer} com 32~M parâmetros, operando \textit{end-to-end} sem \textit{Non-Maximum Suppression} (NMS). A atenção global é adequada para cenas aéreas densas com múltiplos objetos sobrepostos.
+\end{itemize}
+
+A Tabela~\ref{tab:models} resume as características dos modelos.
+
+\FloatBarrier
+\begin{table}[H]
+\centering
+\caption[Detectores avaliados]{Modelos de detecção de objetos avaliados.}
+\label{tab:models}
+\small
+\begin{tabular}{|l|l|r|r|}
+\hline
+\textbf{Modelo} & \textbf{Paradigma} & \textbf{Parâm.} & \textbf{GFLOPs} \\
+\hline
+YOLOv8-nano & One-stage (anchor-free) & 3.2M & 8.7 \\
+\hline
+YOLOv5s & One-stage (anchor-based) & 7.2M & 16.5 \\
+\hline
+Faster R-CNN & Two-stage (R50-FPN) & 41M & 134 \\
+\hline
+RT-DETR-l & Transformer (end-to-end) & 32M & 110 \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+O treinamento federado é implementado com o \textit{framework} Flower \citep{beutel2020flower} em modo \textit{simulation}, sobre uma única GPU (\texttt{num\_gpus=1}, clientes sequenciais). O modo permite customizar estratégias de agregação e reproduzir topologias heterogêneas no mesmo \textit{host}. As versões adotadas são Python 3.10.12, PyTorch 2.3.1+cu121, Torchvision 0.18.1+cu121, Ultralytics 8.4.53, Flower 1.30.0 e NumPy 2.2.6. As corridas do Capítulo~\ref{cap:partial_results} rodaram em estação com GPU NVIDIA GeForce GTX 1080 Ti (11~GB de VRAM, \textit{compute capability} 6.1), 8 núcleos de CPU e 62~GB de RAM, em Ubuntu Linux. O código completo do \textit{pipeline} (particionamento, conversão de anotações, treino federado, geração de figuras) é mantido em repositório versionado, com disponibilização pública prevista após a defesa.
+
+Os algoritmos federados avaliados representam três famílias canônicas de mitigação (Seção~\ref{subsec:fed_baselines}):
+
+\begin{itemize}
+    \item \textbf{FedAvg} \citep{pmlr-v54-mcmahan17a}: \textit{baseline} de referência, definido pela média ponderada dos pesos locais.
+    \item \textbf{FedProx} \citep{li2020fedprox}: regularização proximal com $\mu = 0{,}01$, ancorando os pesos locais perto do modelo global e contendo o \textit{client drift}.
+    \item \textbf{SCAFFOLD} \citep{karimireddy2020scaffold}: correção de gradiente via variáveis de controle $c_k$ e $c$ que estimam e cancelam o \textit{drift}.
+\end{itemize}
+
+Outras estratégias reconhecidas na literatura ficam fora do escopo experimental e constituem direção de trabalho futuro: FedNova \citep{wang2020fednova} para normalização ciente de assimetria de quantidade, FedAvgM \citep{hsu2019fedavgm} para \textit{momentum} no servidor, MOON \citep{li2021moon} para aprendizado contrastivo e Ditto \citep{li2021ditto} para personalização.
+
+Os hiperparâmetros estão na Tabela~\ref{tab:hyperparams}, alinhados à literatura recente de FL em detecção aérea: FedPylot \citep{quemeneur2024fedpylot} e FL-JSDDC \citep{yu2026fljsddc}.
+
+\FloatBarrier
+\begin{table}[H]
+\centering
+\caption[Hiperparâmetros do treinamento]{Hiperparâmetros do treinamento federado.}
+\label{tab:hyperparams}
+\small
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Grupo} & \textbf{Parâmetro} & \textbf{Valor} \\
+\hline\hline
+\multirow{4}{*}{Federação}
+ & Clientes ($K$) & 8 (AU-AIR); por sequência (VisDrone) \\ \cline{2-3}
+ & Fração por rodada & 1{,}0 (todos participam) \\ \cline{2-3}
+ & Rodadas de comunicação ($R$) & 10 \\ \cline{2-3}
+ & Épocas locais ($E$) & 15 \\
+\hline
+\multirow{3}{*}{Otimização}
+ & Tamanho do \textit{batch} & 64 \\ \cline{2-3}
+ & Taxa de aprendizado ($\eta_0$) & 0{,}01 \\ \cline{2-3}
+ & Otimizador local & SGD (\textit{momentum} 0{,}937; \textit{weight decay} $5\times10^{-4}$) \\
+\hline
+\multirow{2}{*}{Entrada}
+ & Resolução & $640 \times 640$ pixels \\ \cline{2-3}
+ & \textit{Data augmentation} & \textit{Mosaic} em todos os \textit{rounds} (\texttt{close-mosaic=0}) \\
+\hline
+\multirow{2}{*}{Algoritmos}
+ & $\mu$ proximal (FedProx) & 0{,}01 \\ \cline{2-3}
+ & Taxa de controle (SCAFFOLD) & 0{,}01 \\
+\hline
+Sementes & Semente base & 0; efetiva por \textit{round} $t$: $\text{seed} + 1000\,t$ \\
+\hline
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Dois \textit{baselines} delimitam o espaço de operação do modelo global federado e dão base para a análise de viabilidade do FL:
+
+\begin{itemize}
+    \item \textbf{Teto centralizado.} Modelo treinado de forma centralizada sobre o \textit{split} de treino completo do dataset, com mesma arquitetura, mesmos hiperparâmetros locais e mesmo \textit{split} de teste do regime federado. É o desempenho máximo alcançável com os dados disponíveis e a arquitetura adotada, ignorando a restrição operacional da federação. Para o AU-AIR com YOLOv8-nano, o teto está em mAP@$0{,}5 = 0{,}365$ (Seção~\ref{sec:res_auair_base}).
+
+    \item \textbf{Piso \textit{local-only} por cliente.} Para cada cliente $k$, treina-se um modelo $w^k_{\text{local}}$ usando \emph{exclusivamente} os dados locais $\mathcal{D}_k$ e o mesmo orçamento computacional total da federação ($R \cdot E$ \textit{epochs} efetivas por cliente, ajustadas para passos por amostra comparáveis). O modelo é então avaliado sobre o conjunto de teste global, isoladamente; o desempenho \textit{local-only} do cliente $k$ é mAP$_k^{\text{local}}$. Para a comparação contra o modelo global federado, definem-se duas estatísticas:
+    \begin{itemize}
+        \item $\text{mAP}^{\text{local}}_{\text{melhor}} = \max_k \text{mAP}_k^{\text{local}}$: o melhor cliente isolado, ou o maior valor que algum cliente atingiria sem cooperar.
+        \item $\text{mAP}^{\text{local}}_{\text{médio}} = \frac{1}{K}\sum_k \text{mAP}_k^{\text{local}}$: o desempenho médio individual, expectativa para um cliente típico operando isoladamente.
+    \end{itemize}
+    O Aprendizado Federado é considerado viável para o cenário $\mathcal{C}$ se, e somente se,
+    $\text{mAP}^{\text{global}}_{\text{FL}}(\mathcal{C}) > \text{mAP}^{\text{local}}_{\text{melhor}}(\mathcal{C})$. Esse contraste responde à \textbf{QP2} (limiar crítico de viabilidade federada) e materializa o objetivo específico (2).
+\end{itemize}
+
+A caracterização quantitativa de cada cenário $\mathcal{C} = \{\mathcal{D}_k\}_{k=0}^{K-1}$ usa as três métricas abaixo, reportadas de forma desacoplada (sem índice agregado):
+
+\begin{itemize}
+    \item \textbf{Assimetria de rótulos}: divergência média de Kullback-Leibler entre as distribuições marginais de classes por cliente e a global,
+    $\text{KL}_{\text{label}}(\mathcal{C}) = \frac{1}{K}\sum_k D_{KL}(P_k(y) \,\|\, P(y))$.
+    \item \textbf{Assimetria de características}: Wasserstein-1 média par-a-par entre distribuições de \textit{embeddings} de imagem dos clientes, usando o \textit{backbone} YOLOv8-nano pré-treinado em COCO e PCA a 32 dimensões.
+    \item \textbf{Assimetria de quantidade}: coeficiente de variação do tamanho de cada cliente, $\text{CoV}_{\text{quantity}}(\mathcal{C}) = \sigma(|\mathcal{D}_k|) / \mu(|\mathcal{D}_k|)$.
+\end{itemize}
+
+A Seção~\ref{sec:res_auair_part} dos Resultados Parciais reporta esses três valores para Dirichlet ($\alpha \in \{0{,}3,\,0{,}5\}$) e para a partição natural por sessão de voo sobre AU-AIR com $K=8$ (Figura~\ref{fig:skew_map_quali}), evidenciando a ortogonalidade entre os dois regimes.
+
+As métricas de detecção, descritas na Seção~\ref{subsec:detection_metrics}, são computadas tanto no modelo global (\textit{split} de teste completo) quanto nos modelos \textit{local-only} por cliente (mesmo \textit{split} de teste global):
+
+\begin{itemize}
+    \item \textbf{mAP@0.5} e \textbf{mAP@0.5:0.95}: acurácia do modelo federado global e, para comparação, dos modelos \textit{local-only} por cliente.
+    \item \textbf{Precision} e \textbf{Recall}: análise do \textit{trade-off} entre falsos positivos e negativos.
+    \item \textbf{Variância inter-clientes}: desvio-padrão do mAP entre os clientes, quantificando a equidade (\textit{fairness}) do modelo global.
+    \item \textbf{Pior cliente} ($\min_k \text{mAP}_k$): \textit{worst-case} entre os $K$ clientes, central para enxames operacionais em que a inutilização de qualquer drone pode comprometer a missão.
+    \item \textbf{Ganho federado} (\textit{federated gain}): diferença $\Delta = \text{mAP}_{\text{FL}}^{\text{global}} - \text{mAP}_{\text{melhor}}^{\text{local}}$, que classifica cada cenário em federadamente viável ($\Delta > 0$) ou não viável ($\Delta \leq 0$).
+\end{itemize}
+
+Em paralelo, métricas de eficiência caracterizam o comportamento de convergência ao longo das rodadas:
+
+\begin{itemize}
+    \item \textbf{Rodadas para convergência}: número de rodadas $T^*$ para que o mAP global estabilize (variação $< 0{,}5\%$ em 5 rodadas consecutivas).
+    \item \textbf{Curvas de convergência}: mAP global em função de $T$, comparando os três algoritmos em cada cenário.
+    \item \textbf{Variância pico--final}: $|\text{mAP}^{\text{pico}} - \text{mAP}^{\text{final}}|$ em pontos percentuais, \textit{proxy} de instabilidade pós-pico (\textit{client drift}).
+    \item \textbf{Correlação assimetria $\times$ degradação}: ajuste empírico de $\Delta\text{mAP}(\mathcal{C})$ em função de cada uma das três dimensões de assimetria (Seção~\ref{sec:skew_chars}) ao longo dos cenários executados, em resposta à \textbf{QP1}.
+\end{itemize}
+
+\section{Cronograma de Atividades}\label{sec:schedule}
+
+A Tabela~\ref{tab:cronograma} apresenta o cronograma da pesquisa, de maio a dezembro de 2026, distinguindo as atividades já concluídas (\cmark) das previstas ($\bullet$).
+
+\FloatBarrier
+\begin{table}[H]
+\centering
+\caption[Cronograma de atividades]{Cronograma de atividades (2026): \cmark{} concluído; $\bullet$ previsto.}
+\label{tab:cronograma}
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Atividade} & \textbf{Mai} & \textbf{Jun} & \textbf{Jul} & \textbf{Ago} & \textbf{Set} & \textbf{Out} & \textbf{Nov} & \textbf{Dez} \\
+\hline
+Pipeline FL + YOLOv8n (Flower + Ultralytics) & \cmark & & & & & & & \\
+\hline
+Bateria AU-AIR $K=8$ ENIAC (natural, 3 sementes; Dirichlet $\alpha=0{,}5$, $s_0$) & \cmark & & & & & & & \\
+\hline
+Submissão ENIAC 2026 (28/05/2026) & \cmark & & & & & & & \\
+\hline
+Qualificação de Mestrado & & & $\bullet$ & & & & & \\
+\hline
+Conclusão da grade Dirichlet AU-AIR ($\alpha=0{,}5$ $s_1$,$s_2$; $\alpha=0{,}3$) & & \cmark & & & & & & \\
+\hline
+Baseline local-only por cliente (responde QP\textsubscript{2}) & & $\bullet$ & $\bullet$ & & & & & \\
+\hline
+Bateria VisDrone (Dirichlet + natural por sequência) & & & $\bullet$ & $\bullet$ & $\bullet$ & & & \\
+\hline
+Integração YOLOv5s, Faster R-CNN e RT-DETR & & & & $\bullet$ & $\bullet$ & & & \\
+\hline
+Bateria 4-detectores $\times$ 3-algoritmos $\times$ 2-datasets & & & & & $\bullet$ & $\bullet$ & & \\
+\hline
+Extensão algorítmica (FedNova, MOON, FedBN, FedDyn) & & & & & & $\bullet$ & $\bullet$ & \\
+\hline
+Análise comparativa assimetria $\times$ degradação & & & & & & $\bullet$ & $\bullet$ & \\
+\hline
+Escrita da dissertação e submissão de artigo & & & & & & $\bullet$ & $\bullet$ & $\bullet$ \\
+\hline
+Defesa & & & & & & & & $\bullet$ \\
+\hline
+\end{tabularx}
+\end{table}
+\FloatBarrier

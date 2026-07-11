@@ -1,0 +1,33 @@
+# Reproducible GPU environment for the FL Multi-UAV experiments.
+#
+#   cd docker
+#   cp .env.example .env      # set AUAIR_DIR to your AU-AIR dataset path
+#   docker compose build
+#   docker compose run --rm fedml           # interactive shell
+#
+# Requires the NVIDIA driver on the host + nvidia-container-toolkit.
+services:
+  fedml:
+    build: .
+    image: fl-multiuav:cu121
+    # GPU access (Compose v2). If your Compose is older, comment 'gpus' and
+    # use the 'deploy.resources' block below instead.
+    gpus: all
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    shm_size: "8gb"            # ray / pytorch dataloaders need shared memory
+    working_dir: /workspace/experiments
+    environment:
+      - VENV=/opt/conda       # chains do 'source $VENV/bin/activate'
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ../:/workspace                             # the whole repo
+      - ${AUAIR_DIR:-./auair-data}:/data/auair     # your AU-AIR dataset
+    stdin_open: true
+    tty: true
+    command: bash

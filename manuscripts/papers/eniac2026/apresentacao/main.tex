@@ -1,0 +1,789 @@
+% =========================================================================
+% Apresentação do artigo ENIAC 2026
+% "Aprendizado Federado com Particionamento Natural por Sessão de Voo
+%  para Detecção de Objetos em Drones"
+%
+% Autor: Ricardo Nogueira Miranda Filho
+% Orientadora: Prof.ª Rosiane de Freitas Rodrigues, D.Sc.
+%
+% Reusa o modelo de apresentação do deck de qualificação
+% (tema Madrid + paleta ufamblue). Deck autocontido.
+% Fonte-base 12pt: legível em projeção com folga no slide (size12 nativo,
+% sem dependência de extsizes).
+%
+% Compilação:
+%   pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+% =========================================================================
+\documentclass[12pt,aspectratio=43]{beamer}
+
+% ----- Codificação e idioma -----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+
+% ----- Tema (idêntico ao deck de qualificação) -----
+\usetheme{Madrid}
+\usecolortheme{default}
+\useinnertheme{circles}
+\useoutertheme{infolines}
+
+% Cores institucionais (azul acadêmico)
+\definecolor{ufamblue}{RGB}{0,40,100}
+\definecolor{ufamgray}{RGB}{90,90,90}
+\definecolor{azul}{rgb}{0.45,0.55,0.85}
+\definecolor{Green2}{RGB}{60,179,113}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{tomato}{RGB}{255,99,71}
+\setbeamercolor{structure}{fg=ufamblue}
+\setbeamercolor{title}{fg=white,bg=ufamblue}
+\setbeamercolor{frametitle}{fg=white,bg=ufamblue}
+\setbeamercolor{block title}{fg=white,bg=ufamblue}
+\setbeamercolor{block body}{bg=ufamblue!8}
+\setbeamercolor{alerted text}{fg=ufamblue!90!black}
+
+% ----- Pacotes -----
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{natbib}
+
+% ----- Numeração de slides -----
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{bibliography item}{\color{ufamblue}$\blacktriangleright$}
+\setbeamertemplate{frametitle continuation}[roman]
+
+% ----- Slide divisor antes de cada seção -----
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[fill=ufamblue, text=white,
+            font=\Large\bfseries,
+            minimum width=0.85\paperwidth,
+            text width=0.78\paperwidth,
+            minimum height=2.6cm,
+            align=center,
+            inner sep=1.5em,
+            anchor=center]
+        at (current page.center) {\insertsectionhead};
+    \end{tikzpicture}
+  \end{frame}
+}
+
+% ----- Metadados -----
+\title[Detecção Federada por Sessão de Voo]{Aprendizado Federado com Particionamento Natural\\por Sessão de Voo para Detecção de Objetos em Drones}
+\author[R.~N.~Miranda Filho]{Ricardo Nogueira Miranda Filho \\ \footnotesize Orientadora: Prof.\textsuperscript{a}.~Rosiane de Freitas Rodrigues, D.Sc.}
+\institute[PPGI/UFAM]{}
+\date{ENIAC 2026}
+
+% =========================================================================
+\begin{document}
+
+% ---------- Capa ----------
+% Capa montada manualmente (controle de espaçamento a 14pt); a caixa de
+% título imita o bloco arredondado do tema Madrid.
+\begin{frame}[plain]
+  \centering
+  {\footnotesize
+    Universidade Federal do Amazonas \\
+    Instituto de Computação \\
+    Programa de Pós-Graduação em Informática\par}
+
+  \vspace{0.7em}
+  \begin{beamercolorbox}[sep=10pt,center,rounded=true,shadow=true,wd=0.92\paperwidth]{title}
+    \large\bfseries Aprendizado Federado com Particionamento Natural
+    por Sessão de Voo para Detecção de Objetos em Drones
+  \end{beamercolorbox}
+
+  \vspace{1.0em}
+  {\large Ricardo Nogueira Miranda Filho\par}
+  \vspace{0.2em}
+  {\footnotesize Orientadora: Prof.\textsuperscript{a}.~Rosiane de Freitas Rodrigues, D.Sc.\par}
+
+  \vspace{0.8em}
+  {\normalsize ENIAC 2026\par}
+
+  \vspace{0.9em}
+  \includegraphics[height=1.1cm]{img/ufam.png}\hspace{1.0em}%
+  \includegraphics[height=1.1cm]{img/icomp.jpeg}\hspace{1.0em}%
+  \includegraphics[height=1.1cm]{img/ppgi.png}
+\end{frame}
+
+% ---------- Sumário ----------
+\begin{frame}{Roteiro}
+  \tableofcontents
+\end{frame}
+
+% =========================================================================
+\section{Introdução}
+% =========================================================================
+
+\begin{frame}{Motivação}
+  \framesubtitle{Por que aprendizado federado em enxames de VANT?}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \centering\textbf{\textcolor{tomato}{Centralizado}}\\[3pt]
+    \begin{tikzpicture}[font=\tiny, >=Latex,
+        uav/.style={draw, rounded corners, fill=ufamgray!12,
+                    minimum width=0.8cm, minimum height=0.42cm},
+        srv/.style={draw=ufamblue, very thick, rounded corners,
+                    fill=ufamblue!12, minimum width=1.7cm, minimum height=0.55cm}]
+      \node[srv] (s) {Servidor};
+      \node[uav, below=1.15cm of s] (u2) {VANT};
+      \node[uav, left=3mm of u2] (u1) {VANT};
+      \node[uav, right=3mm of u2] (u3) {VANT};
+      \draw[->, Brown1, thick] (u1) -- (s);
+      \draw[->, Brown1, thick] (u2) -- (s);
+      \draw[->, Brown1, thick] (u3) -- (s) node[midway, right, Brown1]{imagens};
+    \end{tikzpicture}\\[3pt]
+    {\footnotesize\textcolor{tomato}{$\times$ banda, energia, privacidade}}
+
+    \column{0.5\textwidth}
+    \centering\textbf{\textcolor{Green2}{Federado}}\\[3pt]
+    \begin{tikzpicture}[font=\tiny, >=Latex,
+        uav/.style={draw, rounded corners, fill=ufamgray!12,
+                    minimum width=0.8cm, minimum height=0.42cm},
+        srv/.style={draw=ufamblue, very thick, rounded corners,
+                    fill=ufamblue!12, minimum width=1.7cm, minimum height=0.55cm}]
+      \node[srv] (s) {Servidor};
+      \node[uav, below=1.15cm of s] (u2) {VANT};
+      \node[uav, left=3mm of u2] (u1) {VANT};
+      \node[uav, right=3mm of u2] (u3) {VANT};
+      \draw[->, Green2, thick] (s) -- (u1);
+      \draw[->, Green2, thick] (s) -- (u2);
+      \draw[->, Green2, thick] (s) -- (u3) node[midway, right, Green2]{modelo $w$};
+    \end{tikzpicture}\\[3pt]
+    {\footnotesize\textcolor{Green2}{$\checkmark$ dados ficam locais}}
+  \end{columns}
+
+  \vspace{0.5em}
+  \begin{block}{Aprendizado Federado \citep{pmlr-v54-mcmahan17a}}
+    \alert{O modelo viaja, os dados ficam locais.} O servidor agrega
+    atualizações, nunca os dados brutos.
+  \end{block}
+\end{frame}
+
+\begin{frame}{O problema}
+  \framesubtitle{A heterogeneidade é tratada só como \emph{label-skew}}
+  \begin{itemize}\setlength{\itemsep}{7pt}
+    \item A literatura federada modela heterogeneidade quase só como
+          \alert{\emph{label-skew}}, via \alert{Dirichlet}
+          \citep{hsu2019fedavgm,li2022noniidsilos}.
+    \item Em \emph{multi}-VANT é \alert{insuficiente}: dois \emph{drones} em
+          sessões distintas diferem também em \emph{features} (escala, cena,
+          iluminação) e na quantidade de dados.
+  \end{itemize}
+
+  \vspace{0.3em}
+  \begin{block}{Lacuna}
+    \emph{Benchmarks} sob Dirichlet não refletem a heterogeneidade
+    \alert{composta} de um enxame em operação.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Perguntas e hipótese}
+  \textbf{Duas perguntas:}
+  \begin{enumerate}\setlength{\itemsep}{6pt}
+    \item Qual a diferença, nas três dimensões de \emph{skew}, entre
+          heterogeneidade via \alert{Dirichlet} e via \alert{sessão de voo}?
+    \item Como se saem \alert{FedAvg, FedProx e SCAFFOLD} em cada regime?
+  \end{enumerate}
+
+  \vspace{0.5em}
+  \textbf{Hipótese} --- no regime \alert{natural}:
+  \begin{center}
+  \begin{tikzpicture}[font=\scriptsize, >=Latex, node distance=3.5mm,
+      b/.style={draw, rounded corners, fill=ufamblue!8, align=center,
+                text width=1.9cm, minimum height=0.95cm, inner sep=2pt}]
+    \node[b] (a){sessões de voo distintas};
+    \node[b, right=of a] (b){\emph{feature-skew} alto};
+    \node[b, right=of b] (c){gradientes dissimilares};
+    \node[b, right=of c, fill=Green2!20] (d){\textbf{SCAFFOLD} corrige o \emph{drift}};
+    \draw[->, thick] (a)--(b);
+    \draw[->, thick] (b)--(c);
+    \draw[->, thick] (c)--(d);
+  \end{tikzpicture}
+  \end{center}
+  \footnotesize Sob \alert{Dirichlet} (\emph{label-skew} puro): dissimilaridade
+  baixa $\Rightarrow$ ganho \alert{desprezível} \citep{karimireddy2020scaffold}.
+\end{frame}
+
+% =========================================================================
+\section{Trabalhos Relacionados}
+% =========================================================================
+
+\begin{frame}{Trabalhos relacionados}
+  \framesubtitle{Onde este trabalho se posiciona}
+  \begin{table}\centering\footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|l|l|c|}
+      \hline
+      \textbf{Trabalho} & \textbf{Assimetria} & \textbf{Domínio} & \textbf{\emph{Drone}} \\
+      \hline\hline
+      \multicolumn{4}{|l|}{\textit{Classificação federada (sintética)}} \\
+      \hline
+      Li (2022)        & Dirichlet            & Genérico & Não \\
+      \hline
+      Tang (2024)      & Dirichlet            & VANT     & Não \\
+      \hline
+      Yang (2025)      & Dirichlet            & VANT     & Não \\
+      \hline\hline
+      \multicolumn{4}{|l|}{\textit{Detecção federada de objetos}} \\
+      \hline
+      Quéméneur (2024) & Dirichlet + natural  & Veicular & Não \\
+      \hline
+      Cherukuri (2025) & Dirichlet            & Veicular & Não \\
+      \hline
+      \rowcolor{ufamblue!12}
+      \textbf{Este trabalho} & \textbf{Telemetria + Dir.} & \textbf{\emph{Drone}} & \textbf{Sim} \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.5em}
+  \begin{itemize}\small\setlength{\itemsep}{5pt}
+    \item FL para VANT: só \alert{classificação} sintética.
+    \item Detecção federada: câmeras \alert{veiculares}, \alert{sem SCAFFOLD},
+          e o natural mistura os quatro \emph{skews}.
+  \end{itemize}
+\end{frame}
+
+% =========================================================================
+\section{Design de Experimentos}
+% =========================================================================
+
+\begin{frame}{\emph{Dataset}: AU-AIR}
+  \framesubtitle{\emph{Benchmark} aéreo de vigilância de tráfego \citep{bozcan2020auair}}
+  \begin{columns}[T]
+    \column{0.43\textwidth}
+    \includegraphics[width=\linewidth]{img/auair_sample.png}\\[4pt]
+    {\footnotesize \alert{8 classes} de tráfego: \emph{Human, Car, Truck,
+     Van, Motorbike, Bicycle, Bus, Trailer}.}
+
+    \column{0.57\textwidth}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}p{1.9cm}@{\ }p{3.6cm}@{}}
+      \textbf{Domínio}    & tráfego urbano a baixa altitude (Ankara) \\
+      \textbf{Plataforma} & Parrot Bebop 2 --- \alert{8 sessões de voo} \\
+      \textbf{Telemetria} & GPS, IMU, altitude e tempo \alert{sincronizados} \\
+      \textbf{Imagens}    & 32\,823 \emph{frames} ($1920{\times}1080$) \\
+      \textbf{Caixas}     & 131\,977 (\emph{split} $70/15/15$) \\
+      \textbf{Desbalanço} & \emph{Car} $\approx 78\%$ das caixas \\
+    \end{tabular}\\[5pt]
+    O \emph{timestamp} na telemetria é o que permite recuperar a
+    \alert{sessão de voo} de cada \emph{frame} (Seção seguinte).
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Particionamento natural por sessão de voo}
+  \framesubtitle{A fronteira do cliente $=$ a unidade operacional do enxame}
+  \centering
+  \begin{tikzpicture}[font=\tiny, >=Latex,
+      s/.style={minimum width=0.6cm, minimum height=0.4cm, draw, rounded corners},
+      c/.style={minimum width=0.6cm, minimum height=0.4cm, draw, rounded corners,
+                fill=ufamgray!12}]
+    \foreach \i/\col [count=\x] in
+        {1/ufamblue,2/Brown1,3/Green2,4/tomato,5/azul,6/ufamgray,7/Green2,8/Brown1}{
+      \node[s, fill=\col!65] (s\i) at (0.78*\x,0.8) {};
+      \node[c] (c\i) at (0.78*\x,0) {$\i$};
+      \draw[->, ufamgray] (s\i)--(c\i);
+    }
+    \node[anchor=west, font=\scriptsize] at (6.7,0.8){\emph{sessões}};
+    \node[anchor=west, font=\scriptsize] at (6.7,0){\emph{clientes}};
+  \end{tikzpicture}
+
+  \vspace{0.4em}
+  \begin{columns}[T]
+    \column{0.6\textwidth}
+    \footnotesize
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item \alert{1 sessão $=$ 1 cliente} ($K{=}8$); a missão vem do
+            \emph{timestamp} no nome do arquivo.
+      \item Heterogeneidade \alert{de novo}: cada \emph{drone} traz
+            iluminação, escala e cena próprias.
+      \item Tamanhos $|\mathcal{D}_k|\in[535,\,4\,902]$ ($\approx 9\times$).
+    \end{itemize}
+    \column{0.4\textwidth}
+    \centering\vspace{0.6em}
+    \footnotesize$\mathcal{D}_k = \{(x_i,y_i,s_i): s_i = s_k\}$
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\emph{Baseline} Dirichlet e métricas de \emph{skew}}
+  \framesubtitle{Para comparar o natural contra o regime canônico}
+  \textbf{Dirichlet} \citep{hsu2019fedavgm}: por classe $c$, sorteia-se
+  $\boldsymbol{\pi}_c \sim \text{Dir}(\alpha\mathbf{1}_K)$. Adotou-se $K=8$,
+  $\alpha\in\{0{,}3;\,0{,}5\}$, 3 sementes.
+
+  \vspace{0.6em}
+  \textbf{Três dimensões de \emph{skew}:}
+  \begin{itemize}\setlength{\itemsep}{6pt}
+    \item \emph{Label}: KL média entre marginais de classe por cliente.
+    \item \alert{\emph{Feature}: $W_1$ par-a-par} sobre \emph{embeddings}
+          YOLOv8n (PCA-32) \citep{kairouz2021advances}.
+    \item \emph{Quantity}: coeficiente de variação de $|\mathcal{D}_k|$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Os três \emph{baselines} canônicos}
+  \framesubtitle{Mesmo \emph{round}, mecanismos distintos contra o \emph{client drift}}
+  \vspace{0.2em}
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+    \centering
+    {\normalsize\textbf{\textcolor{ufamblue}{FedAvg}}}\\[8pt]
+    \begin{tikzpicture}[scale=1.1, font=\scriptsize, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \node[below right, inner sep=1pt] at (0,0){$w_t$};
+      \draw[->, ufamgray, very thick] (0,0)--(0.92,0.55);
+      \draw[->, ufamgray, very thick] (0,0)--(0.18,-0.9);
+      \draw[->, ufamgray, very thick] (0,0)--(-0.82,0.3);
+    \end{tikzpicture}\\[8pt]
+    {\footnotesize gradientes \alert{divergem}}
+
+    \column{0.33\textwidth}
+    \centering
+    {\normalsize\textbf{\textcolor{Brown1}{FedProx}}}\\[8pt]
+    \begin{tikzpicture}[scale=1.1, font=\scriptsize, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \draw[dashed, Brown1, thick] (0,0) circle (0.62);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \node[below right, inner sep=1pt] at (0,0){$w_t$};
+      \draw[->, ufamgray, very thick] (0,0)--(0.55,0.33);
+      \draw[->, ufamgray, very thick] (0,0)--(0.12,-0.56);
+      \draw[->, ufamgray, very thick] (0,0)--(-0.5,0.18);
+    \end{tikzpicture}\\[8pt]
+    {\footnotesize passo \alert{encurtado} (na coleira)}
+
+    \column{0.33\textwidth}
+    \centering
+    {\normalsize\textbf{\textcolor{Green2}{SCAFFOLD}}}\\[8pt]
+    \begin{tikzpicture}[scale=1.1, font=\scriptsize, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \node[below right, inner sep=1pt] at (0,0){$w_t$};
+      \draw[->, Green2, very thick] (0,0)--(0.88,0.6);
+      \draw[->, Green2, very thick] (0,0)--(0.95,0.42);
+      \draw[->, Green2, very thick] (0,0)--(0.8,0.74);
+    \end{tikzpicture}\\[8pt]
+    {\footnotesize direção \alert{realinhada}}
+  \end{columns}
+
+  \vspace{0.7em}
+  \begin{block}{}
+    \footnotesize As três setas são os gradientes locais.
+    \textcolor{Brown1}{\textbf{FedProx}} limita só a \emph{magnitude}
+    ($\frac{\mu}{2}\|w{-}w_t\|^2$); \textcolor{Green2}{\textbf{SCAFFOLD}}
+    corrige a \emph{direção} ($\langle c{-}c_k, w\rangle$), removendo a
+    componente específica de cada cliente.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Protocolo: o \emph{round} federado}
+  \framesubtitle{$K=8$, $R=10$ \emph{rounds}, $E=15$ \emph{epochs} locais}
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      server/.style={rectangle, rounded corners, draw=ufamblue, very thick,
+                     fill=ufamblue!12, minimum width=2.6cm, minimum height=1.1cm,
+                     align=center},
+      client/.style={rectangle, rounded corners, draw=ufamgray, thick,
+                     fill=ufamgray!10, minimum width=1.7cm, minimum height=0.75cm,
+                     align=center},
+    ]
+    \node[server] (S) {\textbf{Servidor}\\ agrega $w_{t+1}=\sum_k\frac{|\mathcal{D}_k|}{N}w_t^k$};
+    \node[client, above left=1.0cm and 1.7cm of S]  (c1) {Cliente 1\\\emph{Sessão} 1};
+    \node[client, above right=1.0cm and 1.7cm of S] (c2) {Cliente 2\\\emph{Sessão} 2};
+    \node[client, below left=1.0cm and 1.7cm of S]  (c3) {Cliente $k$\\\emph{Sessão} $k$};
+    \node[client, below right=1.0cm and 1.7cm of S] (c4) {Cliente 8\\\emph{Sessão} 8};
+    \foreach \c in {c1,c2,c3,c4}{
+      \draw[-{Latex[length=2mm]}, Green2, thick]        (S) to[bend left=10] (\c);
+      \draw[-{Latex[length=2mm]}, Brown1, thick, dashed] (\c) to[bend left=10] (S);
+    }
+    \node[Green2, font=\scriptsize\bfseries] at ($(S)+(0,2.35cm)$) {1. difunde $w_t$};
+    \node[align=center, font=\scriptsize] at ($(S)+(0,-2.35cm)$)
+      {2. cada cliente treina $E{=}15$ \emph{epochs} SGD sobre $\mathcal{D}_k$};
+  \end{tikzpicture}
+
+  \vspace{0.2em}
+  {\scriptsize\color{Green2}$\rightarrow$ difunde $w_t$ \quad
+   \color{Brown1}$\dashrightarrow$ envia atualização \quad
+   \color{black}\textbar\ Detector \alert{YOLOv8n} \citep{jocher2023yolov8},
+   orquestração \alert{Flower} \citep{beutel2020flower}.}
+\end{frame}
+
+\begin{frame}{Protocolo: hiperparâmetros e teto}
+  \framesubtitle{Configuração federada \emph{vs.}\ o teto centralizado}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}l@{\quad}l@{}}
+      \multicolumn{2}{@{}l}{\textbf{\textcolor{ufamblue}{Configuração de treino}}}\\
+      \emph{Rounds} $R$        & 10 \\
+      \emph{Epochs} locais $E$ & 15 \\
+      \emph{Batch}             & 64 \\
+      Resolução                & $640{\times}640$ \\
+      Otimizador               & SGD, $\eta_0{=}0{,}01$ \\
+      \emph{Momentum}          & 0,937 \\
+      \emph{Weight decay}      & $5{\times}10^{-4}$ \\
+      Sementes (natural)       & $\{0, 1, 2\}$ \\
+    \end{tabular}\\[5pt]
+    Alinhado a FedPylot \citep{quemeneur2024fedpylot} e
+    FL-JSDDC \citep{yu2026fljsddc}.
+
+    \column{0.54\textwidth}
+    \centering
+    {\footnotesize\textbf{\textcolor{ufamblue}{Onde o federado chega}}}\\[10pt]
+    \begin{tikzpicture}[font=\scriptsize, >=Latex]
+      \draw[->] (0,0)--(6.3,0) node[right]{\scriptsize mAP@$0{,}5$};
+      \foreach \x/\lab in {0/0{,}20, 2.4/0{,}28, 4.95/0{,}365}{
+        \draw (\x,0.06)--(\x,-0.06) node[below]{\lab};}
+      \fill[ufamblue!30] (1.62,0.12) rectangle (3.72,0.92);
+      \node at (2.67,0.52){federado};
+      \draw[dashed, very thick, tomato] (4.95,-0.1)--(4.95,1.15);
+      \node[tomato, anchor=west, font=\scriptsize] at (5.0,1.0){teto};
+    \end{tikzpicture}\\[8pt]
+    {\footnotesize Centralizado (50 \emph{epochs}):
+     \alert{mAP@$0{,}5 = 0{,}365$}. O federado fica a $\sim 8$~pp ---
+     \emph{gap} que motiva os resultados a seguir.}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+\section{Resultados}
+% =========================================================================
+
+\begin{frame}{Assinatura de heterogeneidade}
+  \framesubtitle{Dirichlet $\times$ natural: regimes \alert{quase ortogonais}}
+  \begin{center}
+    \includegraphics[width=0.95\linewidth]{img/skew_map_K8.png}
+  \end{center}
+
+  \vspace{0.2em}
+  \begin{block}{}
+    \small \alert{Dirichlet} domina \emph{label-skew} (KL $\approx 0{,}45$);
+    \alert{natural} domina \emph{feature-skew} ($W_1 \approx 0{,}105$,
+    $\sim 6\times$ maior). Não é um Dirichlet mais severo --- é
+    heterogeneidade \alert{qualitativamente diferente}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{\emph{Feature-skew} visto}
+  \framesubtitle{t-SNE 2D dos \emph{embeddings} YOLOv8n}
+  \begin{center}
+    \includegraphics[width=0.74\linewidth]{img/feat_tsne.png}
+  \end{center}
+
+  \vspace{0.1em}
+  \small Mesma projeção, cor $=$ cliente; muda só a \alert{atribuição}:
+  \begin{itemize}\small\setlength{\itemsep}{3pt}
+    \item \textbf{Natural}: clientes em \alert{regiões distintas}
+          ($W_1\!\approx\!0{,}105$).
+    \item \textbf{Dirichlet}: mesmo \alert{\emph{manifold} global}
+          ($W_1\!\approx\!0{,}018$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Avaliação 3-via \emph{cross-regime}}
+  \framesubtitle{Curvas de convergência nos dois regimes}
+  \begin{center}
+    \includegraphics[width=0.9\linewidth]{img/fl_3way_crossregime.png}
+  \end{center}
+
+  \vspace{0.3em}
+  \begin{block}{}
+    \small Pico federado $\sim 0{,}28$--$0{,}32$ contra teto centralizado
+    $0{,}365$ (\emph{gap} $\sim 8$~pp). A seguir, cada algoritmo nos
+    \alert{dois regimes}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Resultados em um olhar}
+  \framesubtitle{A ordenação \alert{inverte} entre os regimes}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        ybar=2pt,
+        width=0.95\linewidth, height=5.4cm,
+        enlarge x limits=0.45,
+        bar width=12pt,
+        symbolic x coords={Natural, Dirichlet},
+        xtick=data,
+        ymin=0.22, ymax=0.40,
+        ytick={0.24,0.28,0.32,0.36},
+        ylabel={mAP@$0{,}5$ (r10)},
+        ylabel style={font=\scriptsize},
+        yticklabel style={font=\scriptsize},
+        xticklabel style={font=\small},
+        nodes near coords,
+        every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, fixed zerofill, precision=3},
+        legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south,
+                      legend columns=3, draw=none},
+      ]
+      \addplot[draw=ufamblue, fill=ufamblue]   coordinates {(Natural,0.255) (Dirichlet,0.321)};
+      \addplot[draw=Brown1,   fill=Brown1]     coordinates {(Natural,0.254) (Dirichlet,0.324)};
+      \addplot[draw=Green2,   fill=Green2]      coordinates {(Natural,0.277) (Dirichlet,0.316)};
+      \draw[dashed, thick, ufamgray]
+        ({rel axis cs:0,0}|-{axis cs:Natural,0.365}) --
+        ({rel axis cs:1,0}|-{axis cs:Natural,0.365})
+        node[above left=-1pt and 0pt, font=\tiny, ufamgray] {teto centralizado $0{,}365$};
+      \legend{FedAvg, FedProx, SCAFFOLD}
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{0.1em}
+  {\footnotesize \alert{Natural}: SCAFFOLD lidera ($+2{,}16$~pp sobre FedAvg).
+   \quad \alert{Dirichlet}: FedProx lidera ($+0{,}5$ a $0{,}8$~pp), SCAFFOLD
+   recua. \quad \emph{Gap} ao teto: $\sim 8$~pp.
+   \hfill {\tiny(eixo $y$ truncado em $0{,}22$)}}
+\end{frame}
+
+\begin{frame}{FedAvg --- o ponto de referência}
+  \begin{columns}[T]
+    \column{0.30\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.0, font=\scriptsize, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \node[below right, inner sep=1pt] at (0,0){$w_t$};
+      \draw[->, ufamgray, very thick] (0,0)--(0.92,0.55);
+      \draw[->, ufamgray, very thick] (0,0)--(0.18,-0.9);
+      \draw[->, ufamgray, very thick] (0,0)--(-0.82,0.3);
+    \end{tikzpicture}\\[6pt]
+    {\footnotesize gradientes\\ divergem}
+
+    \column{0.70\textwidth}
+    \footnotesize
+    \textbf{Natural --- mAP\,$0{,}255$.} Gradientes de sessões distintas
+    apontam para direções diferentes; a média ponderada \alert{cancela
+    parte do sinal útil}. É o piso da heterogeneidade real.
+    \medskip
+
+    \textbf{Dirichlet --- mAP\,$0{,}321$.} Domínio visual comum
+    $\Rightarrow$ gradientes alinhados, a média funciona.
+    \alert{$+6{,}6$~pp} sobre o natural.
+    \medskip
+
+    \emph{Baseline} contra o qual se mede o ganho de FedProx e SCAFFOLD.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{FedProx --- termo proximal}
+  \begin{columns}[T]
+    \column{0.30\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=1.0, font=\scriptsize, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \draw[dashed, Brown1, thick] (0,0) circle (0.62);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \node[below right, inner sep=1pt] at (0,0){$w_t$};
+      \draw[->, ufamgray, very thick] (0,0)--(0.55,0.33);
+      \draw[->, ufamgray, very thick] (0,0)--(0.12,-0.56);
+      \draw[->, ufamgray, very thick] (0,0)--(-0.5,0.18);
+    \end{tikzpicture}\\[6pt]
+    {\footnotesize passo na\\ \textcolor{Brown1}{coleira} $\|w{-}w_t\|$}
+
+    \column{0.70\textwidth}
+    \footnotesize
+    \textbf{Dirichlet --- mAP\,$0{,}324$ (melhor dos três).} A coleira
+    proximal estabiliza os clientes de classes minoritárias; vantagem
+    \alert{pequena e consistente} ($+0{,}5$ a $0{,}8$~pp sobre FedAvg).
+    \medskip
+
+    \textbf{Natural --- mAP\,$0{,}254$ (empata FedAvg).} O problema não é a
+    magnitude, é a \alert{direção}: encurtar o passo não realinha gradientes
+    divergentes sob \emph{feature-skew}.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{SCAFFOLD --- variáveis de controle}
+  \begin{columns}[T]
+    \column{0.38\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.85, font=\tiny, >=Latex]
+      \draw[ufamgray!25] (-1,-1) rectangle (1,1);
+      \fill[ufamblue] (0,0) circle (2pt);
+      \draw[->, Green2, very thick] (0,0)--(0.88,0.6);
+      \draw[->, Green2, very thick] (0,0)--(0.95,0.42);
+      \draw[->, Green2, very thick] (0,0)--(0.8,0.74);
+    \end{tikzpicture}\\[2pt]
+    {\tiny direção realinhada}\\[8pt]
+    \begin{tikzpicture}[font=\tiny]
+      \begin{axis}[height=2.9cm, width=1.05\linewidth,
+        xlabel={\emph{round}}, ylabel={$\Delta$ vs FedAvg (pp)},
+        xlabel style={font=\tiny}, ylabel style={font=\tiny},
+        xmin=2, xmax=10, ymin=-1.6, ymax=0.2,
+        xtick={2,6,10}, ytick={-1.5,-1,-0.5,0},
+        yticklabel style={font=\tiny}, xticklabel style={font=\tiny},
+        tick align=outside,
+      ]
+        \addplot[dashed, ufamgray] coordinates {(2,0) (10,0)};
+        \addplot[Green2, very thick, mark=*] coordinates {(2,-1.4) (10,-0.5)};
+      \end{axis}
+    \end{tikzpicture}\\
+    {\tiny auto-desativação sob Dirichlet}
+
+    \column{0.62\textwidth}
+    \footnotesize
+    \textbf{Natural --- mAP\,$0{,}277$ (lidera).} A correção $c{-}c_k$ remove
+    a componente específica de cada sessão e \alert{realinha} as
+    atualizações. \alert{$+2{,}16\!\pm\!0{,}23$~pp} sobre FedAvg (estável nas
+    3 sementes); maior \emph{recall} ($0{,}411$) --- acha mais objetos nas
+    cenas variadas.
+    \medskip
+
+    \textbf{Dirichlet --- mAP\,$0{,}316$ (auto-desativa).} Gradientes já
+    alinhados $\Rightarrow c\to 0$, a correção some. $\Delta$ vs FedAvg vai
+    de $-1{,}4$~pp (r2) a $-0{,}5$~pp (r10).
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Por que a ordenação muda?}
+  \framesubtitle{Cada regime ativa o algoritmo certo}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Latex]
+      \draw[->] (0,0)--(4.3,0) node[right, font=\tiny]{\emph{label-skew}};
+      \draw[->] (0,0)--(0,3.3) node[above, font=\tiny]{\emph{feature-skew}};
+      % Natural: low label, high feature (top-left)
+      \fill[Green2] (0.8,2.7) circle (3pt);
+      \node[Green2, anchor=west] at (1.0,2.8){\textbf{Natural}};
+      \node[Green2, anchor=west, font=\tiny] at (1.0,2.35){SCAFFOLD vence};
+      % Dirichlet: high label, low feature (bottom-right)
+      \fill[Brown1] (3.4,0.6) circle (3pt);
+      \node[Brown1, anchor=east] at (3.25,0.95){\textbf{Dirichlet}};
+      \node[Brown1, anchor=east, font=\tiny] at (3.25,0.4){FedProx vence};
+    \end{tikzpicture}
+
+    \column{0.5\textwidth}
+    \footnotesize
+    A vantagem do SCAFFOLD \alert{cresce com a dissimilaridade de gradiente}
+    \citep{karimireddy2020scaffold}: alta sob \emph{feature-skew}, nula sob
+    \emph{label-skew} puro.
+    \medskip
+
+    \begin{block}{A ordenação inverte}
+      \footnotesize
+      \alert{Dirichlet}: FedProx $>$ FedAvg $\approx$ SCAFFOLD.\\
+      \alert{Natural}: SCAFFOLD $>$ FedAvg $\approx$ FedProx.\\[3pt]
+      \emph{Benchmark} Dirichlet \alert{não transfere} direto para
+      \emph{deployment} aéreo.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+\section{Considerações Finais}
+% =========================================================================
+
+\begin{frame}{Contribuição e achados}
+  \textbf{Contribuição (empírica):}
+  \begin{itemize}\setlength{\itemsep}{5pt}
+    \item Particionamento natural por sessão de voo em AU-AIR ($K{=}8$).
+    \item \alert{Quase-ortogonalidade} Dirichlet $\times$ natural:
+          $\sim 6\times$ em \emph{feature}, $\sim 5\times$ menor em
+          \emph{label}.
+  \end{itemize}
+
+  \vspace{0.5em}
+  \textbf{Achados:}
+  \begin{itemize}\setlength{\itemsep}{5pt}
+    \item \alert{Hipótese confirmada}: SCAFFOLD lidera o natural
+          ($+2{,}16$~pp sobre FedAvg).
+    \item A ordenação \alert{muda com o regime} $\Rightarrow$ \emph{benchmark}
+          Dirichlet não transfere.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitações e próximos passos}
+  \begin{columns}[T]
+    \column{0.42\textwidth}
+    {\normalsize\textbf{\textcolor{tomato}{Limitações}}}\\[6pt]
+    \footnotesize
+    \begin{itemize}\setlength{\itemsep}{6pt}
+      \item \textbf{\emph{Dataset}}: AU-AIR, 8 sessões, cenário urbano de
+            Ankara, datas próximas.
+      \item \textbf{Detector}: só YOLOv8n (uma passagem).
+      \item \textbf{Escala}: $K=8$ clientes, $R=10$ \emph{rounds}
+            (convergência incompleta em algumas curvas).
+    \end{itemize}
+
+    \column{0.58\textwidth}
+    {\normalsize\textbf{\textcolor{Green2}{Próximos passos}}}\\[8pt]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Latex, node distance=4mm,
+        cat/.style={draw, rounded corners, fill=ufamblue!10, align=center,
+                    text width=2.3cm, minimum height=1.25cm, inner sep=3pt},
+        lbl/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt}]
+      \node[cat] (a) {FedBN, MOON,\\ FedDyn, FedNova};
+      \node[cat, right=of a] (b) {YOLOv5s, RT-DETR,\\ Faster R-CNN};
+      \node[cat, below=5mm of a] (c) {VisDrone-DET\\ (cruzar \emph{datasets})};
+      \node[cat, below=5mm of b, fill=Green2!15] (d) {calibrar o índice\\ de heterogeneidade};
+      \node[lbl, ufamblue] at (a.north) {algoritmos};
+      \node[lbl, ufamblue] at (b.north) {detectores};
+      \node[lbl, ufamblue] at (c.north) {\emph{datasets}};
+      \node[lbl, ufamblue] at (d.north) {análise};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+\section*{Encerramento}
+% =========================================================================
+
+\nocite{pmlr-v54-mcmahan17a,li2020fedprox,karimireddy2020scaffold,
+        hsu2019fedavgm,li2022noniidsilos,kairouz2021advances,
+        bozcan2020auair,jocher2023yolov8,beutel2020flower,
+        quemeneur2024fedpylot,yu2026fljsddc}
+
+\begin{frame}[allowframebreaks]{Referências}
+  \footnotesize
+  \setlength{\bibsep}{4pt plus 0.3ex}
+  \bibliographystyle{apalike}
+  \bibliography{references}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    {\Huge\bfseries\color{ufamblue} Obrigado!}
+
+    \vspace{0.7cm}
+
+    \textbf{Ricardo Nogueira Miranda Filho}\\
+    \footnotesize Orientadora: Prof.\textsuperscript{a}.~Rosiane de Freitas Rodrigues, D.Sc.\\
+    \vspace{0.3em}
+    \scriptsize \texttt{ricardo.miranda@icomp.ufam.edu.br}
+  \end{center}
+
+  \vspace{0.8em}
+  \begin{center}
+    \includegraphics[height=1.5cm]{img/ufam.png}\hspace{1.2em}%
+    \includegraphics[height=1.5cm]{img/icomp.jpeg}\hspace{1.2em}%
+    \includegraphics[height=1.5cm]{img/ppgi.png}
+  \end{center}
+
+  \vspace{0.4em}
+  \begin{center}
+    \includegraphics[height=1.0cm]{img/capes.pdf}\hspace{1.5em}%
+    \includegraphics[height=1.0cm]{img/cnpq.pdf}\hspace{1.5em}%
+    \includegraphics[height=1.0cm]{img/fapeam.pdf}
+  \end{center}
+\end{frame}
+
+\end{document}

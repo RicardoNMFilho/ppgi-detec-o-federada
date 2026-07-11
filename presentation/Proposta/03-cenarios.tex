@@ -1,0 +1,36 @@
+\begin{frame}{Proposta IV}
+  \framesubtitle{Cenários experimentais (C0--C6)}
+  \scriptsize
+  \begin{table}\centering
+    \caption{Cenários experimentais de heterogeneidade (\emph{skew} isolado,
+    composto sintético e composto natural).}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabularx}{\textwidth}{|c|>{\bfseries}l|X|}
+      \hline
+      \textbf{ID} & \textbf{Tipo} & \textbf{Descrição} \\
+      \hline\hline
+      \multicolumn{3}{|l|}{\cellcolor{LightGray}\emph{Referência}} \\
+      \hline
+      C0 & IID & Partição uniforme aleatória entre $K$ clientes \\
+      \hline\hline
+      \multicolumn{3}{|l|}{\cellcolor{LightGray}\emph{Skew isolado}} \\
+      \hline
+      C1 & Label    & Dirichlet $\alpha \in \{0{,}3,\ 0{,}5\}$ \\
+      \hline
+      C2 & Feature  & \emph{Buckets} de altitude (AU-AIR) / resolução nominal por sequência (VisDrone) \\
+      \hline
+      C3 & Quantity & Razão $\geq 10{:}1$ entre maior e menor cliente \\
+      \hline\hline
+      \multicolumn{3}{|l|}{\cellcolor{LightGray}\emph{Skew composto sintético}} \\
+      \hline
+      C4 & Label$+$Feature             & Combinação de C1 ($\alpha{=}0{,}5$) com C2 \\
+      \hline
+      C5 & Label$+$Feature$+$Quantity  & Combinação simultânea de C1--C3 \\
+      \hline\hline
+      \multicolumn{3}{|l|}{\cellcolor{LightGray}\emph{Skew composto natural}} \\
+      \hline
+      C6 & \alert{Natural por voo} & 1 cliente $=$ 1 sessão de voo (AU-AIR, $K{=}8$; VisDrone por sequência) \\
+      \hline
+    \end{tabularx}
+  \end{table}
+\end{frame}

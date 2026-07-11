@@ -1,0 +1,549 @@
+\chapter{Fundamentação Teórica}\label{cap:fundamentos}
+
+Este capítulo reúne os conceitos que fundamentam o trabalho, na ordem em que o problema os convoca: os sistemas Multi-UAV que produzem os dados (Seção~\ref{sec:sistemas_multi_uav}), a heterogeneidade desses dados e sua taxonomia (Seção~\ref{subsec:data_heterogeneity}), a detecção de objetos como tarefa de interesse (Seção~\ref{sec:ml_distribuido}) e o Aprendizado Federado como método de treinamento sob essas condições (Seção~\ref{sec:fed_learning}).
+
+\section{Sistemas Multi-UAV} \label{sec:sistemas_multi_uav}
+
+Um \textbf{sistema Multi-UAV} é um conjunto de veículos aéreos não tripulados que operam de forma coordenada para cobrir uma área ou cumprir uma missão comum. Esta seção descreve a arquitetura de comunicação e o hardware desses sistemas (Seção~\ref{subsec:swarms}) e a natureza dos dados visuais que produzem (Seção~\ref{subsec:aerial_imagery}). Esses dois elementos condicionam tanto a heterogeneidade tratada na Seção~\ref{subsec:data_heterogeneity} quanto as restrições de execução do treinamento federado.
+
+\subsection{Arquitetura e Hardware de Enxames Aéreos}\label{subsec:swarms}\label{subsec:edge_swap}
+
+Os drones de um enxame raramente operam isolados: comunicam-se entre si e, quando disponível, com uma estação em terra. Na ausência de infraestrutura fixa, a comunicação se dá por uma \textbf{rede ad hoc aérea} (\textit{Flying Ad-Hoc Network}, FANET), em que os próprios drones atuam como nós roteadores e formam uma topologia dinâmica que se reconfigura com o movimento \citep{Bekmezci2013, Gupta2016}. A FANET distingue-se das redes móveis terrestres pela mobilidade tridimensional dos nós e por enlaces sujeitos a obstrução de linha de visada e variação rápida de qualidade. Em comparação com redes ad hoc móveis (\textit{MANET}) e veiculares (\textit{VANET}), a liberdade de movimento em três dimensões e as velocidades maiores encurtam o tempo de vida dos enlaces e tornam a topologia mais volátil \citep{Bekmezci2013}.
+
+A forma como os drones coordenam o treinamento sobre essa rede define a \textbf{topologia} do sistema (Figura~\ref{fig:fl_topologies}). Na topologia \textbf{centralizada}, uma estação base recebe e agrega as contribuições de todos os drones, que não se comunicam entre si. Na \textbf{descentralizada}, não há servidor: cada drone troca atualizações diretamente com os vizinhos na FANET, e o consenso emerge por difusão. Na \textbf{hierárquica}, os drones organizam-se em grupos, cada um com um líder que realiza uma agregação parcial antes de uma consolidação global, o que reduz o tráfego sobre os enlaces de maior alcance \citep{lim2023hierarchicalfl, zhang2024fluavswarms}. Este trabalho adota a topologia centralizada, na qual a estação base exerce o papel de servidor de agregação descrito na Seção~\ref{sec:fed_learning}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize,
+        srv/.style={draw, circle, fill=azul!30, minimum size=6mm, inner sep=0},
+        cli/.style={draw, circle, fill=Green2!30, minimum size=5mm, inner sep=0}]
+        \node[srv] (s) at (0,0.2) {\textbf{S}};
+        \node[cli] (a) at (-1.1,-1) {};
+        \node[cli] (b) at (-0.37,-1.25) {};
+        \node[cli] (c) at (0.37,-1.25) {};
+        \node[cli] (d) at (1.1,-1) {};
+        \foreach \n in {a,b,c,d} {\draw (s) -- (\n);}
+    \end{tikzpicture}
+    \caption{Centralizada}\label{fig:topo_central}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize,
+        cli/.style={draw, circle, fill=Green2!30, minimum size=5mm, inner sep=0}]
+        \node[cli] (a) at (90:1.1) {};
+        \node[cli] (b) at (162:1.1) {};
+        \node[cli] (c) at (234:1.1) {};
+        \node[cli] (d) at (306:1.1) {};
+        \node[cli] (e) at (18:1.1) {};
+        \foreach \x/\y in {a/b,b/c,c/d,d/e,e/a,a/c,b/e} {\draw (\x) -- (\y);}
+    \end{tikzpicture}
+    \caption{Descentralizada}\label{fig:topo_decentral}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize,
+        srv/.style={draw, circle, fill=azul!30, minimum size=6mm, inner sep=0},
+        led/.style={draw, circle, fill=azul!15, minimum size=5mm, inner sep=0},
+        cli/.style={draw, circle, fill=Green2!30, minimum size=4mm, inner sep=0}]
+        \node[srv] (s) at (0,1) {\textbf{S}};
+        \node[led] (l1) at (-1,0) {};
+        \node[led] (l2) at (1,0) {};
+        \node[cli] (a) at (-1.5,-1) {};
+        \node[cli] (b) at (-0.5,-1) {};
+        \node[cli] (c) at (0.5,-1) {};
+        \node[cli] (d) at (1.5,-1) {};
+        \draw (s)--(l1); \draw (s)--(l2);
+        \draw (l1)--(a); \draw (l1)--(b); \draw (l2)--(c); \draw (l2)--(d);
+    \end{tikzpicture}
+    \caption{Hierárquica}\label{fig:topo_hier}
+\end{subfigure}
+\caption[Topologias de coordenação em FL]{Topologias de coordenação em sistemas Multi-UAV.}
+\label{fig:fl_topologies}
+\end{figure}
+
+O hardware embarcado é limitado pela restrição de \textbf{SWaP} (\textit{Size, Weight and Power}): tamanho, peso e potência reduzidos para preservar a autonomia de voo. O processamento de bordo recai sobre aceleradores de baixo consumo, como os módulos da família NVIDIA Jetson (do Nano ao Orin), cuja capacidade é uma fração da de uma GPU de servidor \citep{lim2020flmobileedge}. Essa restrição condiciona as escolhas de modelo e de treinamento: detectores compactos e poucos passos locais por \textit{round} são preferíveis a arquiteturas pesadas, o que motiva a adoção de detectores leves discutida no Capítulo~\ref{cap:proposal}. A mobilidade, descrita por modelos como \textit{Random Waypoint} e \textit{Gauss-Markov} \citep{Camp2002Mobility}, determina ainda quais drones permanecem ao alcance de comunicação em cada instante, afetando a disponibilidade dos clientes ao longo dos \textit{rounds}.
+
+\subsection{Dados Visuais e Dinâmica Operacional}\label{subsec:aerial_imagery}
+
+As imagens capturadas por drones constituem uma modalidade visual distinta das fotografias terrestres. Tomadas de dezenas a centenas de metros de altitude, reduzem os objetos de interesse a poucas dezenas de pixels, com frequência densos e parcialmente ocluídos \citep{zhu2021detection}. A resolução espacial efetiva no solo, ou \textit{Ground Sample Distance} (GSD), cresce com a altitude: um mesmo objeto ocupa menos pixels quanto mais alto voa o drone, de modo que a escala aparente dos alvos varia mesmo dentro de uma única missão. Somam-se a isso o \textit{motion blur} induzido pelo deslocamento da plataforma, a variação de iluminação ao longo do dia e o perfil fotométrico próprio de cada sensor.
+
+A geometria de captura define os \textbf{tipos de visada}, classificados pela inclinação do eixo óptico em relação à vertical (Figura~\ref{fig:view_geometry}) \citep{wolf2014photogrammetry}. Na \textbf{visada nadir}, ou vertical, o eixo aponta diretamente para baixo e a pegada da câmera no solo é compacta e centrada sob o drone, aproximando uma projeção ortográfica de distorção mínima. Inclinando-se o eixo, obtém-se a \textbf{visada oblíqua}, que a fotogrametria subdivide pelo critério de visibilidade do horizonte: na \textbf{oblíqua baixa} a inclinação é pequena e o horizonte não aparece no quadro; na \textbf{oblíqua alta} a inclinação é grande o suficiente para que o horizonte fique visível. Quanto maior a obliquidade, mais as laterais dos objetos e um campo mais amplo são capturados, ao custo de escala progressivamente não uniforme ao longo do quadro. A altitude e o ângulo de visada determinam a aparência dos objetos e são uma das origens da variação de características entre drones.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth, font=\scriptsize]
+    \draw[thick] (-0.3,0) -- (8.4,0) node[right] {solo};
+    \node[draw, fill=gray!20, rounded corners, minimum width=9mm, minimum height=3.5mm] (d) at (1.6,3) {drone};
+    \draw[<->] (-0.1,0) -- (-0.1,3) node[midway, left] {$h$};
+    \draw[dashed, gray] (1.6,2.78) -- (8.2,1.7) node[right, text=gray] {horizonte};
+    \fill[azul!14] (1.6,2.78) -- (1.15,0) -- (2.05,0) -- cycle;
+    \draw[azul!70!black] (1.6,2.78) -- (1.15,0);
+    \draw[azul!70!black] (1.6,2.78) -- (2.05,0);
+    \node[align=center, text=azul!70!black] at (1.6,-0.5) {nadir\\(vertical)};
+    \fill[Green2!16] (1.6,2.78) -- (3.0,0) -- (4.2,0) -- cycle;
+    \draw[Green2!50!black] (1.6,2.78) -- (3.0,0);
+    \draw[Green2!50!black] (1.6,2.78) -- (4.2,0);
+    \node[align=center, text=Green2!45!black] at (3.6,-0.5) {oblíqua\\baixa};
+    \fill[tomato!22] (1.6,2.78) -- (5.6,0) -- (7.9,0) -- cycle;
+    \draw[tomato!75!black] (1.6,2.78) -- (5.6,0);
+    \draw[tomato!75!black] (1.6,2.78) -- (7.9,0);
+    \node[align=center, text=tomato!70!black] at (6.75,-0.5) {oblíqua\\alta};
+\end{tikzpicture}
+\caption[Tipos de visada: nadir, oblíqua baixa e alta]{Tipos de visada segundo a inclinação do eixo óptico \citep{wolf2014photogrammetry}.}
+\label{fig:view_geometry}
+\end{figure}
+
+A Figura~\ref{fig:aerial_samples} ilustra os dois regimes em datasets reais, ambos usados neste trabalho. O AU-AIR \citep{bozcan2020auair} é capturado em baixa altitude com visada oblíqua sobre tráfego urbano; o VisDrone \citep{zhu2021detection} é tomado de altitudes maiores, com visada próxima ao nadir e cenas mais densas.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=4.2cm]{fig/auair_sample_view.jpg}
+    \caption{AU-AIR: baixa altitude, visada oblíqua}\label{fig:view_auair}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=4.2cm]{fig/visdrone_sample.jpg}
+    \caption{VisDrone: maior altitude, visada quase-nadir}\label{fig:view_visdrone}
+\end{subfigure}
+\caption[Exemplos de imagens aéreas: AU-AIR e VisDrone]{Quadros de exemplo do AU-AIR \citep{bozcan2020auair} e do VisDrone \citep{zhu2021detection}.}
+\label{fig:aerial_samples}
+\end{figure}
+
+A unidade natural de captura em um sistema Multi-UAV é a \textbf{sessão de voo}: o conjunto de quadros adquiridos por um drone em uma única missão, sob uma rota, faixa de altitude, horário e sensor específicos, condições registradas pela telemetria de GPS e sensores inerciais síncrona às imagens \citep{bozcan2020auair}. Como cada sessão cobre um recorte particular do ambiente, o material que um drone acumula é uma amostra enviesada do que a frota como um todo observa: predominam certas classes de objetos, certas texturas de fundo e certas condições de iluminação. Essa estrutura de captura, e não uma escolha de projeto, é a origem da heterogeneidade entre clientes formalizada na Seção~\ref{subsec:data_heterogeneity}.
+
+Essa diversidade entre sessões é especialmente marcante no VisDrone, cujas sequências cobrem cidades, ângulos de captura, iluminações e densidades urbanas distintos. A Figura~\ref{fig:visdrone_variety} mostra seis sequências com suas caixas de anotação: cenas variam de avenidas densas com centenas de objetos a trechos ribeirinhos esparsos, todas sob visada próxima ao nadir, um contraste direto com a visada oblíqua de baixa altitude do AU-AIR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig/visdrone_variety}
+\caption[Variedade de visadas e cenas no VisDrone-DET.]{Seis sequências do VisDrone-DET \citep{zhu2021detection} com as caixas \textit{ground-truth}: visada quase-nadir, cenas de densidade e composição variadas.}
+\label{fig:visdrone_variety}
+\end{figure}
+\FloatBarrier
+
+\section{Heterogeneidade de Dados e Padrões de Assimetria} \label{subsec:data_heterogeneity}
+
+A Seção~\ref{subsec:aerial_imagery} mostrou que cada drone observa uma fração enviesada do ambiente. Esta seção formaliza essa observação em termos probabilísticos (Seção~\ref{subsec:formal_distribution}) e organiza as formas de enviesamento em uma taxonomia de padrões de assimetria (Seção~\ref{subsec:skew_taxonomy}).
+
+\subsection{Formalização da Distribuição Conjunta}\label{subsec:formal_distribution}
+
+Em uma tarefa de aprendizado supervisionado, os dados são pares $(x, y)$ de uma entrada $x$ e um rótulo $y$, amostrados de uma \textbf{distribuição conjunta} $P(x, y)$. No cenário federado, cada cliente $k$ dispõe de um conjunto local $\mathcal{D}_k$ amostrado de sua própria distribuição $P_k(x, y)$, que pode diferir da global $P(x, y)$ e das distribuições dos demais clientes. Diz-se que os dados são \textbf{IID} (\textit{independent and identically distributed}) quando $P_k = P$ para todo $k$, e \textbf{não-IID} quando essa igualdade falha para algum cliente \citep{zhao2018noniid, kairouz2021advances}. O Aprendizado Federado foi formulado sob a hipótese IID, mas em aplicações reais ela raramente se sustenta \citep{li2022noniidsilos}.
+
+Para distinguir as formas pelas quais $P_k$ se afasta de $P$, é útil fatorar a distribuição conjunta de duas maneiras equivalentes:
+\begin{equation}
+    P_k(x, y) = P_k(y \mid x)\,P_k(x) = P_k(x \mid y)\,P_k(y).
+    \label{eq:joint_factorization}
+\end{equation}
+Cada fator pode variar de forma independente entre clientes: a marginal de rótulos $P_k(y)$, a marginal de características $P_k(x)$ e as condicionais $P_k(y \mid x)$ e $P_k(x \mid y)$. A taxonomia da próxima seção organiza-se segundo qual desses fatores difere entre os clientes \citep{kairouz2021advances, hsieh2020noniidquagmire}.
+
+A consequência dessa divergência para a otimização é direta. O objetivo federado é a média ponderada dos riscos locais (Equação~\ref{eq:fl_objective}), mas, sob dados não-IID, o mínimo de cada $F_k$ afasta-se do mínimo de $F$, e o gradiente local $\nabla F_k(w)$ deixa de ser um estimador não enviesado do gradiente global $\nabla F(w)$. A magnitude desse afastamento, a \textbf{dissimilaridade de gradientes}, é a quantidade que as análises de convergência do FedProx e do SCAFFOLD precisam limitar para que a otimização avance \citep{li2020fedprox, karimireddy2020scaffold}. Ao longo das $E$ épocas locais de um \textit{round}, ela se acumula como \textbf{client drift}: cada modelo local desloca-se em direção ao próprio ótimo, e a média dos modelos resultantes pode ficar distante do ótimo global. Quanto mais assimétricas as distribuições $P_k$, maior o \textit{drift} e mais lenta ou instável a convergência \citep{zhao2018noniid}. É esse encadeamento, da assimetria estatística à degradação da convergência, que motiva tanto a taxonomia a seguir quanto os algoritmos da Seção~\ref{sec:fed_learning}.
+
+\subsection{Taxonomia dos Padrões de Assimetria}\label{subsec:skew_taxonomy}
+
+A literatura federada organiza a heterogeneidade estatística em uma taxonomia de cinco padrões, ou \textit{skews}, segundo qual fator da Equação~\ref{eq:joint_factorization} difere entre clientes \citep{kairouz2021advances, hsieh2020noniidquagmire, zhu2021noniidsurvey}. A Tabela~\ref{tab:skew_taxonomy} resume essa taxonomia.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Taxonomia dos padrões de assimetria não-IID]{Taxonomia dos padrões de assimetria de dados em FL \citep{kairouz2021advances, hsieh2020noniidquagmire}.}
+\label{tab:skew_taxonomy}
+\begin{tabular}{|l|l|c|p{3cm}|c|}
+\hline
+\textbf{Escopo} & \textbf{Padrão} & \textbf{Fator} & \textbf{Causa em Multi-UAV} & \textbf{Métrica} \\
+\hline
+\multirow{3}{*}{Estudado}
+ & Rótulos (\textit{label}) & $P_k(y)$ & Zona de cobertura por voo & $D_{KL}$ \\ \cline{2-5}
+ & Características (\textit{feature}) & $P_k(x)$ & Sensor e altitude por voo & $W_1$ \\ \cline{2-5}
+ & Quantidade (\textit{quantity}) & $|\mathcal{D}_k|$ & Duração e taxa da missão & CoV \\
+\hline
+\multirow{2}{*}{Fora do escopo}
+ & \textit{Concept} em características & $P_k(x \mid y)$ & Aparência do objeto por drone & --- \\ \cline{2-5}
+ & \textit{Concept} em rótulos & $P_k(y \mid x)$ & Critério de anotação divergente & --- \\
+\hline
+\end{tabular}
+\end{table}
+
+Os dois padrões de \textit{concept shift} pressupõem clientes que rotulam de forma inconsistente os mesmos dados, ou associam características distintas a um mesmo rótulo; como os datasets adotados seguem um padrão de anotação único, ficam fora do escopo. Os três padrões restantes, sobre os quais este trabalho se concentra, são:
+\begin{itemize}
+    \item \textbf{Assimetria de rótulos} (\textit{label skew}): as marginais de classe diferem, $P_k(y) \neq P_j(y)$. Um drone que sobrevoa uma rodovia acumula sobretudo veículos, enquanto outro, sobre uma área de pedestres, acumula sobretudo pessoas.
+    \item \textbf{Assimetria de características} (\textit{feature skew}): as marginais de entrada diferem, $P_k(x) \neq P_j(x)$, ainda que as classes sejam as mesmas. Sensores, altitudes e cenários distintos produzem texturas, resoluções e perfis fotométricos próprios de cada cliente.
+    \item \textbf{Assimetria de quantidade} (\textit{quantity skew}): os volumes de dados diferem, $|\mathcal{D}_k| \neq |\mathcal{D}_j|$, refletindo missões de duração e taxa de amostragem distintas.
+\end{itemize}
+
+A Figura~\ref{fig:skew_types} contrasta os três padrões entre dois clientes.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\tiny]
+        \draw (0,0) rectangle (1,1);
+        \fill[red!75] (0.25,0.25) circle (1.3pt);
+        \fill[red!75] (0.55,0.35) circle (1.3pt);
+        \fill[red!75] (0.7,0.65) circle (1.3pt);
+        \fill[red!75] (0.3,0.75) circle (1.3pt);
+        \fill[blue!70] (0.8,0.82) circle (1.3pt);
+        \draw (1.5,0) rectangle (2.5,1);
+        \fill[blue!70] (1.75,0.25) circle (1.3pt);
+        \fill[blue!70] (2.05,0.4) circle (1.3pt);
+        \fill[blue!70] (2.25,0.7) circle (1.3pt);
+        \fill[blue!70] (1.85,0.8) circle (1.3pt);
+        \fill[red!75] (2.35,0.25) circle (1.3pt);
+    \end{tikzpicture}
+    \caption{Rótulos}\label{fig:skew_label}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\tiny]
+        \fill[azul!12] (0,0) rectangle (1,1);
+        \draw (0,0) rectangle (1,1);
+        \fill[red!75] (0.3,0.3) circle (1.3pt);
+        \fill[blue!70] (0.6,0.5) circle (1.3pt);
+        \fill[red!75] (0.7,0.8) circle (1.3pt);
+        \fill[blue!70] (0.25,0.7) circle (1.3pt);
+        \fill[Brown1!30] (1.5,0) rectangle (2.5,1);
+        \draw (1.5,0) rectangle (2.5,1);
+        \fill[red!75] (1.8,0.3) circle (1.3pt);
+        \fill[blue!70] (2.1,0.5) circle (1.3pt);
+        \fill[red!75] (2.2,0.8) circle (1.3pt);
+        \fill[blue!70] (1.75,0.7) circle (1.3pt);
+    \end{tikzpicture}
+    \caption{Características}\label{fig:skew_feature}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\tiny]
+        \draw (0,0) rectangle (1.15,1.15);
+        \foreach \p in {(0.2,0.2),(0.5,0.3),(0.85,0.45),(0.3,0.6),(0.7,0.75),(0.5,0.95),(0.95,0.85)} {\fill[gray!75] \p circle (1.2pt);}
+        \draw (1.65,0.3) rectangle (2.25,0.9);
+        \foreach \p in {(1.85,0.5),(2.05,0.65)} {\fill[gray!75] \p circle (1.2pt);}
+    \end{tikzpicture}
+    \caption{Quantidade}\label{fig:skew_quantity}
+\end{subfigure}
+\caption[Padrões de assimetria de dados entre clientes]{Padrões de assimetria de dados entre dois clientes.}
+\label{fig:skew_types}
+\end{figure}
+
+Cada padrão é quantificado por uma métrica de discrepância entre distribuições. A assimetria de rótulos usa a \textbf{divergência de Kullback-Leibler} entre a marginal de classe de um cliente e a global,
+\begin{equation}
+    D_{KL}(P_k(y) \,\|\, P(y)) = \sum_{c} P_k(c)\,\log\frac{P_k(c)}{P(c)},
+    \label{eq:kl}
+\end{equation}
+não-negativa e assimétrica, anulando-se apenas quando $P_k(y) = P(y)$. A assimetria de características usa a \textbf{distância de Wasserstein-1}, o custo mínimo de transporte entre as distribuições de entrada de dois clientes,
+\begin{equation}
+    W_1\big(P_k(x),\, P_j(x)\big) = \inf_{\gamma \in \Gamma(P_k,\, P_j)} \mathbb{E}_{(u,v) \sim \gamma}\big[\lVert u - v \rVert\big],
+    \label{eq:w1}
+\end{equation}
+onde $\Gamma(P_k, P_j)$ é o conjunto de acoplamentos com marginais $P_k(x)$ e $P_j(x)$; ao contrário da divergência KL, $W_1$ permanece bem definida mesmo quando os suportes se sobrepõem pouco, propriedade conveniente para comparar distribuições de \textit{embeddings} de imagens. A assimetria de quantidade usa o \textbf{coeficiente de variação} dos tamanhos dos clientes,
+\begin{equation}
+    \mathrm{CoV} = \frac{\sigma(|\mathcal{D}_k|)}{\mu(|\mathcal{D}_k|)},
+    \label{eq:cov}
+\end{equation}
+nulo quando todos os clientes têm o mesmo volume de dados. Essas métricas são de uso corrente na caracterização de heterogeneidade em FL \citep{li2022noniidsilos, ye2024heterogeneousfl}; sua operacionalização no \textit{pipeline} experimental, incluindo o extrator de \textit{embeddings} e a forma agregada por cenário, é detalhada na Seção~\ref{sec:metrics}.
+
+As duas formas de instanciar essa heterogeneidade nos experimentos diferem na origem. A partição de \textbf{Dirichlet} \citep{hsu2019fedavgm} é sintética: para cada cliente, amostra-se uma proporção de classes de uma distribuição de Dirichlet, e um parâmetro de concentração controla a intensidade da assimetria de rótulos. A partição \textbf{natural por sessão de voo}, ao contrário, não injeta assimetria: ela emerge da estrutura de captura descrita na Seção~\ref{subsec:aerial_imagery} e combina os três padrões simultaneamente. O contraste quantitativo entre os dois regimes é um dos resultados centrais deste trabalho (Capítulo~\ref{cap:partial_results}).
+\FloatBarrier
+
+\section{Detecção de Objetos em Imagens e Vídeos}\label{sec:ml_distribuido}
+
+A \textbf{detecção de objetos} é a tarefa de localizar e classificar, simultaneamente, todas as instâncias de interesse em uma imagem: para cada objeto, o modelo prevê uma \textbf{caixa delimitadora} (\textit{bounding box}) e um rótulo de classe. Difere da classificação de imagem, que atribui um único rótulo ao quadro inteiro, por combinar classificação com regressão espacial das caixas \citep{lin2014microsoft}. Esta seção apresenta os paradigmas arquiteturais e as métricas de avaliação (Seção~\ref{subsec:detection_paradigms}) e, em seguida, especializa a discussão ao domínio aéreo e ao contexto federado (Seção~\ref{subsec:aerial_detection}).
+
+\subsection{Paradigmas e Métricas de Detecção} \label{subsec:detection_paradigms}\label{subsec:detection_metrics}
+
+Os detectores modernos organizam-se em três paradigmas arquiteturais. Os detectores \textbf{em dois estágios} (\textit{two-stage}) separam a detecção em duas etapas: uma rede de propostas gera regiões candidatas e um segundo módulo as classifica e refina. O Faster R-CNN é o representante canônico, com uma \textit{Region Proposal Network} sobre caixas-âncora (\textit{anchors}); o paradigma alcança alta acurácia ao custo de maior latência \citep{ren2015fasterrcnn}.
+
+Os detectores \textbf{em um estágio} (\textit{one-stage}) preveem caixas e classes em uma única passagem pela rede, sem etapa de proposta, o que favorece a inferência em tempo real. Dividem-se em \textit{anchor-based}, que regridem as caixas a partir de âncoras pré-definidas (linhagem YOLOv5, \citep{jocher2021yolov5}), e \textit{anchor-free}, que preveem diretamente o centro e a extensão de cada objeto, dispensando as âncoras (YOLOv8, \citep{jocher2023yolov8}). A leveza desse paradigma o torna adequado ao processamento de borda sob a restrição de SWaP (Seção~\ref{subsec:edge_swap}).
+
+Os detectores baseados em \textbf{Transformer} tratam a detecção como predição de conjunto: a atenção global e a correspondência um-para-um entre predições e objetos eliminam a \textbf{supressão não-máxima} (\textit{Non-Maximum Suppression}, NMS), o pós-processamento que remove caixas redundantes sobrepostas nos demais paradigmas. O RT-DETR combina essa formulação \textit{end-to-end} com inferência em tempo real \citep{zhao2024rtdetr}.
+
+Os três paradigmas compartilham a prática de \textbf{transferência de aprendizado}: as redes são pré-treinadas em bases de larga escala, como o ImageNet \citep{deng2009imagenet} para o \textit{backbone} (com frequência uma ResNet, \citep{he2016resnet}) e o MS-COCO \citep{lin2014microsoft} para a detecção, antes do ajuste fino na tarefa-alvo. A Tabela~\ref{tab:detection_paradigms} resume os três paradigmas.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Paradigmas de detecção de objetos]{Paradigmas arquiteturais de detecção de objetos.}
+\label{tab:detection_paradigms}
+\begin{tabular}{|l|p{2.9cm}|c|c|c|l|}
+\hline
+\textbf{Família} & \textbf{Paradigma} & \textbf{Estágios} & \textbf{Âncoras} & \textbf{NMS} & \textbf{Exemplo} \\
+\hline
+\multirow{3}{*}{CNN}
+ & \textit{Two-stage} & 2 & Sim & \multirow{3}{*}{Sim} & Faster R-CNN \\ \cline{2-4}\cline{6-6}
+ & \textit{One-stage anchor-based} & 1 & Sim & & YOLOv5 \\ \cline{2-4}\cline{6-6}
+ & \textit{One-stage anchor-free} & 1 & Não & & YOLOv8 \\
+\hline
+Transformer & Predição de conjunto & 1 & Não & Não & RT-DETR \\
+\hline
+\end{tabular}
+\end{table}
+
+A avaliação de um detector compara cada caixa predita com a anotação de referência por meio de uma métrica de sobreposição, definida a seguir.
+
+A \textbf{Intersecção sobre União} (\textit{Intersection over Union}, IoU) mede a sobreposição entre a caixa predita $B_p$ e a caixa de referência $B_{gt}$ como a razão entre as áreas de interseção e de união,
+\begin{equation}
+    \mathrm{IoU}(B_p, B_{gt}) = \frac{|B_p \cap B_{gt}|}{|B_p \cup B_{gt}|},
+    \label{eq:iou}
+\end{equation}
+assumindo valores em $[0, 1]$, iguais a $1$ quando as caixas coincidem (Figura~\ref{fig:iou}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+    \fill[azul!35] (1.3,0.7) rectangle (2.6,1.8);
+    \draw[Green2!60!black, thick] (0,0) rectangle (2.6,1.8);
+    \draw[tomato!75!black, thick, densely dashed] (1.3,0.7) rectangle (3.9,2.5);
+    \node[Green2!45!black, anchor=south west] at (0,1.82) {\textit{ground-truth}};
+    \node[tomato!70!black, anchor=south east] at (3.9,2.52) {\textit{predição}};
+    \node at (1.95,1.25) {$\cap$};
+    \node[anchor=west, align=left] at (4.4,1.25) {$\mathrm{IoU} = \dfrac{\text{área}(\cap)}{\text{área}(\cup)}$};
+\end{tikzpicture}
+\caption[Intersecção sobre União (IoU)]{Intersecção sobre União entre a caixa predita e a de referência \citep{lin2014microsoft}.}
+\label{fig:iou}
+\end{figure}
+\FloatBarrier
+
+Uma predição conta como \textbf{verdadeiro positivo} (VP) quando sua IoU com uma referência da mesma classe supera um limiar; caso contrário, é um \textbf{falso positivo} (FP), e referências não detectadas são \textbf{falsos negativos} (FN). A partir dessas contagens, definem-se a \textbf{precisão} e a \textbf{revocação} (\textit{precision} e \textit{recall}),
+\begin{equation}
+    P = \frac{\mathrm{VP}}{\mathrm{VP} + \mathrm{FP}}, \qquad
+    R = \frac{\mathrm{VP}}{\mathrm{VP} + \mathrm{FN}},
+    \label{eq:precision_recall}
+\end{equation}
+que medem, respectivamente, a fração de predições corretas e a fração de objetos recuperados.
+
+Variando o limiar de confiança das predições, obtém-se uma curva precisão-revocação cuja área é a \textbf{precisão média} (\textit{Average Precision}, AP) de uma classe,
+\begin{equation}
+    \mathrm{AP} = \int_{0}^{1} p(r)\,\mathrm{d}r,
+    \label{eq:ap}
+\end{equation}
+onde $p(r)$ é a precisão em função da revocação $r$. A \textbf{precisão média sobre as classes} (\textit{mean Average Precision}, mAP) resume o desempenho global do detector ao longo das $C$ classes,
+\begin{equation}
+    \mathrm{mAP} = \frac{1}{C}\sum_{c=1}^{C} \mathrm{AP}_c.
+    \label{eq:map}
+\end{equation}
+
+O valor da mAP depende do limiar de IoU adotado para definir um verdadeiro positivo. Seguindo o protocolo do MS-COCO \citep{lin2014microsoft}, reportam-se a mAP@$0{,}5$ (limiar único de $0{,}5$) e a mAP@$0{,}5{:}0{,}95$ (média da mAP em dez limiares de $0{,}5$ a $0{,}95$, em passos de $0{,}05$), esta última mais exigente quanto à precisão da localização.
+
+\subsection{Detecção em Domínio Aéreo e no Contexto Federado} \label{subsec:aerial_detection}\label{subsec:federated_detection}
+
+Aplicada a imagens de drones, a detecção produz, para cada quadro, o conjunto de caixas e rótulos das instâncias visíveis, como ilustra a Figura~\ref{fig:detection_example} sobre uma cena do AU-AIR. O domínio aéreo, porém, é um dos mais difíceis para a tarefa.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{fig/results/auair_sample.png}
+\caption[Exemplo de detecção em imagem aérea]{Detecção de objetos em uma cena do AU-AIR \citep{bozcan2020auair}.}
+\label{fig:detection_example}
+\end{figure}
+
+Os desafios decorrem da geometria de captura descrita na Seção~\ref{subsec:aerial_imagery}. Os objetos de interesse ocupam poucas dezenas de pixels e, com frequência, menos de $1\%$ da área do quadro, o que os aproxima do limite de resolução do detector. A variação de altitude muda a escala aparente de um mesmo objeto entre quadros, e cenas urbanas densas concentram dezenas de instâncias próximas, sob oclusão mútua. Somam-se o forte desbalanceamento de classes (veículos predominam sobre pedestres ou motocicletas) e o ruído de fundo de texturas naturais, que aumentam os falsos positivos \citep{zhu2021detection}.
+
+Esses desafios ficam evidentes ao contrastar o domínio aéreo com o do MS-COCO \citep{lin2014microsoft}, conjunto de imagens cotidianas no qual os detectores costumam ser pré-treinados e avaliados. A Figura~\ref{fig:domain_gap} ilustra esse contraste, e a Tabela~\ref{tab:domain_comparison} resume as diferenças: enquanto o MS-COCO reúne objetos de tamanho médio, vistos ao nível do solo, em cenas pouco povoadas, as imagens de drones apresentam alvos diminutos, vistos de cima, em cenas densas e de escala variável. Essa distância de domínio explica por que o pré-treino em MS-COCO acelera a convergência, mas não dispensa o ajuste fino nem o projeto específico para o regime aéreo \citep{zhu2021detection}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=4.2cm]{fig/coco_sample.jpg}
+    \caption{MS-COCO: nível do solo, objetos médios, cena esparsa}\label{fig:view_coco}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=4.2cm]{fig/visdrone_sample.jpg}
+    \caption{VisDrone: visada aérea, alvos diminutos, cena densa}\label{fig:view_visdrone_gap}
+\end{subfigure}
+\caption[Distância de domínio: MS-COCO \textit{vs.}\ imagens de drone]{Contraste de domínio entre uma cena cotidiana do MS-COCO \citep{lin2014microsoft} e um quadro aéreo do VisDrone \citep{zhu2021detection}: mudam o ponto de vista, o tamanho aparente dos objetos e a densidade da cena.}
+\label{fig:domain_gap}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Domínio aéreo \textit{vs.} MS-COCO]{Características do domínio aéreo (UAV) frente ao MS-COCO.}
+\label{tab:domain_comparison}
+\begin{tabular}{|l|l|p{3.4cm}|p{4.0cm}|}
+\hline
+\textbf{Aspecto} & \textbf{Característica} & \textbf{MS-COCO} & \textbf{Domínio aéreo (UAV)} \\
+\hline
+\multirow{2}{*}{\makecell[l]{Geometria\\de captura}}
+ & Ponto de vista & Nível do solo, frontal & Nadir ou oblíquo \\ \cline{2-4}
+ & Variação de escala & Moderada & Alta (altitude e GSD) \\
+\hline
+\multirow{2}{*}{Alvos}
+ & Tamanho do objeto & Médio a grande & Pequeno ($<1\%$ do quadro) \\ \cline{2-4}
+ & Classes & 80, do cotidiano & 8--10, de tráfego, desbalanceadas \\
+\hline
+\multirow{2}{*}{Cena}
+ & Densidade por imagem & Baixa ($\sim$7 obj./imagem) & Alta (dezenas por quadro) \\ \cline{2-4}
+ & Fundo & Cenas variadas & Texturas naturais repetitivas \\
+\hline
+\end{tabular}
+\end{table}
+
+Os detectores respondem a esses desafios com mecanismos específicos. A fusão multiescala por \textit{Feature Pyramid Networks} combina mapas de características de resoluções distintas para preservar objetos pequenos; o aumento da resolução de entrada e o fatiamento da imagem em blocos (\textit{tiling}) recuperam detalhes perdidos pela subamostragem; e cabeças de predição ajustadas a objetos diminutos melhoram a revocação no regime aéreo \citep{sar2025yolodrone}.
+
+A escolha do detector também responde à restrição de borda. Sob SWaP (Seção~\ref{subsec:edge_swap}), modelos \textit{one-stage anchor-free} leves oferecem o melhor compromisso entre acurácia e custo computacional para a execução embarcada em cada drone, razão pela qual o YOLOv8-nano é adotado como detector primário deste trabalho \citep{jocher2023yolov8, sar2025yolodrone}.
+
+Treinar esses detectores sem centralizar as imagens caracteriza a \textbf{detecção federada de objetos}, problema mais complexo que a classificação federada em dois aspectos. Primeiro, a perda é \textbf{composta}: combina a classificação das instâncias, a regressão das coordenadas das caixas e a estimativa de confiança (\textit{objectness}), e cada termo pode reagir de forma distinta à heterogeneidade. Segundo, a assimetria entre clientes não se limita à distribuição de classes: varia também a estatística das caixas (escala, densidade, razão de aspecto), induzida por altitude e cena, de modo que a assimetria de características (Seção~\ref{subsec:skew_taxonomy}) incide diretamente sobre a localização. A área foi explorada primeiro em cenários veiculares terrestres e, mais recentemente, em imagens de drones \citep{liu2020fedvision, quemeneur2024fedpylot, yu2026fljsddc}; a análise comparativa desse estado da arte é apresentada no Capítulo~\ref{cap:definition}.
+
+Sob particionamento por sessão de voo, cada drone contribui com distribuições próprias de classes, escalas e densidades, o que reintroduz o \textit{client drift} (Seção~\ref{subsec:data_heterogeneity}) sobre a perda composta de detecção. Conter essa degradação é a função dos algoritmos de agregação tratados na Seção~\ref{sec:fed_learning}.
+\FloatBarrier
+
+\section{Aprendizado Federado (Federated Learning)} \label{sec:fed_learning}
+
+As seções anteriores estabeleceram a tarefa (detecção) e a natureza dos dados (heterogêneos, distribuídos entre drones). Esta seção apresenta o método de treinamento que opera sob essas condições: o Aprendizado Federado. A Seção~\ref{subsec:fed_theory} formaliza o objetivo de otimização e o protocolo de comunicação; a Seção~\ref{subsec:fed_baselines} descreve os algoritmos de agregação avaliados neste trabalho.
+
+\subsection{Formulação Teórica e Visão Geral} \label{subsec:fed_theory}
+
+O \textbf{Aprendizado Federado} (\textit{Federated Learning}, FL), proposto por \citet{pmlr-v54-mcmahan17a}, é um paradigma de treinamento distribuído em que $K$ clientes ajustam um modelo comum sem centralizar seus dados. Cada cliente $k$ detém uma partição local $\mathcal{D}_k$ e um servidor de agregação coordena o processo trocando apenas parâmetros do modelo. O objetivo é encontrar os pesos globais $w$ que minimizam a perda média ponderada sobre os clientes:
+\begin{equation}
+    \min_{w}\; F(w) = \sum_{k=1}^{K} \frac{|\mathcal{D}_k|}{|\mathcal{D}|}\, F_k(w),
+    \qquad
+    F_k(w) = \mathbb{E}_{(x,y)\sim\mathcal{D}_k}\!\big[\ell(w; x, y)\big],
+    \label{eq:fl_objective}
+\end{equation}
+onde $\ell$ é a perda do modelo em um exemplo $(x,y)$, $F_k$ é o risco empírico local do cliente $k$ e $|\mathcal{D}| = \sum_{k} |\mathcal{D}_k|$. O peso $|\mathcal{D}_k|/|\mathcal{D}|$ faz com que clientes com mais dados contribuam proporcionalmente mais para o objetivo global.
+
+O treinamento ocorre em \textbf{rounds} de comunicação. Em cada \textit{round} $t$, o servidor faz o \textit{broadcast} dos pesos globais $w_t$ para os clientes; cada cliente treina localmente por $E$ épocas, partindo de $w_t$ e aplicando descida de gradiente estocástica com taxa $\eta_0$ sobre $\mathcal{D}_k$; os pesos locais resultantes $w^k$ retornam ao servidor, que os agrega em $w_{t+1}$. O ciclo se repete por $R$ \textit{rounds}. Como as imagens brutas nunca deixam o cliente, o custo de comunicação é função do tamanho do modelo e de $R$, não do volume de dados \citep{kairouz2021advances}. A Figura~\ref{fig:fl_round} ilustra um \textit{round} de comunicação.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=stealth, font=\small,
+    server/.style={draw, rounded corners, fill=azul!20, align=center, minimum width=6.4cm, minimum height=1.35cm},
+    client/.style={draw, rounded corners, fill=Green2!22, align=center, font=\footnotesize, minimum width=2.5cm, minimum height=1.0cm},
+    db/.style={draw, cylinder, shape border rotate=90, aspect=0.28, fill=gray!18, minimum width=0.95cm, minimum height=0.5cm, font=\tiny, inner sep=1pt},
+]
+\node[server] (S) {\textbf{Servidor de agregação}\\[1pt]modelo global $w_t$\\[1pt]$w_{t+1}=\sum_{k}\frac{|\mathcal{D}_k|}{|\mathcal{D}|}\,w^{k}$};
+\node[client, below=2.4cm of S] (c2) {\textbf{Drone 2}\\modelo $w^{2}$};
+\node[client, left=1.0cm of c2] (c1) {\textbf{Drone 1}\\modelo $w^{1}$};
+\node[client, right=1.0cm of c2] (ck) {\textbf{Drone $K$}\\modelo $w^{K}$};
+\node[db, below=1mm of c1] {$\mathcal{D}_1$};
+\node[db, below=1mm of c2] {$\mathcal{D}_2$};
+\node[db, below=1mm of ck] {$\mathcal{D}_K$};
+\draw[->, thick] (S.south) to[bend right=10] node[font=\scriptsize, left, pos=0.55] {\textbf{1.}\,$w_t$} (c1.north);
+\draw[->, thick] (S.south) -- (c2.north);
+\draw[->, thick] (S.south) to[bend left=10] (ck.north);
+\draw[->, thick, densely dashed] (c1.north) to[bend left=26] (S.south);
+\draw[->, thick, densely dashed] (ck.north) to[bend right=26] node[font=\scriptsize, right, pos=0.55] {\textbf{3.}\,$w^{k}$} (S.south);
+\node[font=\scriptsize, align=center] at ($(c2)+(0,-1.45)$) {\textbf{2.} treino local: os dados $\mathcal{D}_k$ nunca deixam o drone};
+\end{tikzpicture}
+\caption[Round de comunicação no Aprendizado Federado]{Um \textit{round} de comunicação no Aprendizado Federado \citep{pmlr-v54-mcmahan17a}.}
+\label{fig:fl_round}
+\end{figure}
+
+A eficácia dessa agregação pressupõe que os mínimos locais estejam próximos do mínimo global, condição satisfeita apenas sob dados IID. Quando as partições $\mathcal{D}_k$ são heterogêneas, os objetivos locais $F_k$ apontam para soluções distintas: quanto mais computação local entre agregações, mais cada $w^k$ é puxado em direção ao seu ótimo local, afastando-se da direção global. Esse fenômeno, o \textbf{client drift}, é a principal fonte de degradação e instabilidade do modelo agregado sob heterogeneidade \citep{karimireddy2020scaffold, li2020flchallenges}, e é o alvo direto dos algoritmos da Seção~\ref{subsec:fed_baselines}.
+
+A literatura distingue dois regimes de federação \citep{kairouz2021advances}: \textit{cross-device}, com milhões de clientes pouco confiáveis e poucos dados cada (telefones celulares), e \textit{cross-silo}, com poucos clientes estáveis e volumes substanciais de dados (instituições, centros de dados). Um sistema Multi-UAV se aproxima do regime \textit{cross-silo}: a frota tem dezenas de drones, cada um contribuindo a sessão completa de captura, com participação previsível durante a missão.
+
+\subsection{Algoritmos de Otimização Federada} \label{subsec:fed_baselines}
+
+Os algoritmos de agregação diferem em como combinam as atualizações locais e em como contêm o \textit{client drift}. Este trabalho avalia os três \textit{baselines} canônicos descritos a seguir, que cobrem as estratégias dominantes na literatura: média simples (FedAvg), regularização local (FedProx) e correção de variância (SCAFFOLD).
+
+O \textbf{FedAvg} \citep{pmlr-v54-mcmahan17a} é o algoritmo de referência. Após o treino local, o servidor agrega os pesos por média ponderada pelo tamanho de cada cliente,
+\begin{equation}
+    w_{t+1} = \sum_{k=1}^{K} \frac{|\mathcal{D}_k|}{|\mathcal{D}|}\, w^{k},
+    \label{eq:fedavg}
+\end{equation}
+onde $w^{k}$ são os pesos do cliente $k$ ao fim das $E$ épocas locais. O FedAvg não trata o \textit{drift} de forma explícita: cada cliente otimiza apenas $F_k$, e a média recupera o objetivo global da Equação~\ref{eq:fl_objective} apenas quando as partições são homogêneas. O Algoritmo~\ref{alg:fedavg} resume o procedimento, do treino local em cada cliente à agregação no servidor.
+
+\SetKwInOut{Entrada}{Entrada}
+\SetKwInOut{Saida}{Saída}
+\SetAlgorithmName{Algoritmo}{Algoritmo}{Lista de Algoritmos}
+\begin{algorithm}[H]
+    \DontPrintSemicolon
+    \Entrada{$K$ clientes com partições $\mathcal{D}_k$; \textit{rounds} $R$; épocas locais $E$; taxa $\eta_0$; pesos iniciais $w_0$.}
+    \Saida{Modelo global $w_R$.}
+    \BlankLine
+    \For{$t \leftarrow 0$ \KwTo $R-1$}{
+        \ForEach{cliente $k \in \{1, \dots, K\}$ \textbf{\textup{em paralelo}}}{
+            $w^k \leftarrow w_t$ \;
+            \For{$e \leftarrow 1$ \KwTo $E$}{
+                \ForEach{lote $b \subseteq \mathcal{D}_k$}{
+                    $w^k \leftarrow w^k - \eta_0\, \nabla \ell(w^k; b)$ \;
+                }
+            }
+        }
+        $w_{t+1} \leftarrow \sum_{k=1}^{K} \dfrac{|\mathcal{D}_k|}{|\mathcal{D}|}\, w^k$ \;
+    }
+    \caption[FedAvg]{FedAvg \citep{pmlr-v54-mcmahan17a}}\label{alg:fedavg}
+\end{algorithm}
+
+O \textbf{FedProx} \citep{li2020fedprox} mitiga o \textit{drift} no lado do cliente, adicionando à perda local um termo proximal que penaliza o afastamento em relação ao modelo global do início do \textit{round}:
+\begin{equation}
+    \min_{w}\; F_k(w) + \frac{\mu}{2}\,\lVert w - w_t \rVert^2 .
+    \label{eq:fedprox}
+\end{equation}
+O coeficiente $\mu$ controla a intensidade da âncora: $\mu = 0$ recupera o FedAvg, e valores maiores restringem a atualização local à vizinhança de $w_t$. A agregação no servidor permanece a média ponderada da Equação~\ref{eq:fedavg}. O Algoritmo~\ref{alg:fedprox} difere do FedAvg apenas pelo termo proximal na atualização local.
+
+\begin{algorithm}[H]
+    \DontPrintSemicolon
+    \Entrada{$K$ clientes com partições $\mathcal{D}_k$; \textit{rounds} $R$; épocas locais $E$; taxa $\eta_0$; coeficiente proximal $\mu$; pesos iniciais $w_0$.}
+    \Saida{Modelo global $w_R$.}
+    \BlankLine
+    \For{$t \leftarrow 0$ \KwTo $R-1$}{
+        \ForEach{cliente $k \in \{1, \dots, K\}$ \textbf{\textup{em paralelo}}}{
+            $w^k \leftarrow w_t$ \;
+            \For{$e \leftarrow 1$ \KwTo $E$}{
+                \ForEach{lote $b \subseteq \mathcal{D}_k$}{
+                    $w^k \leftarrow w^k - \eta_0\, \nabla\!\big(\ell(w^k; b) + \tfrac{\mu}{2}\lVert w^k - w_t \rVert^2\big)$ \;
+                }
+            }
+        }
+        $w_{t+1} \leftarrow \sum_{k=1}^{K} \dfrac{|\mathcal{D}_k|}{|\mathcal{D}|}\, w^k$ \;
+    }
+    \caption[FedProx]{FedProx \citep{li2020fedprox}}\label{alg:fedprox}
+\end{algorithm}
+
+O \textbf{SCAFFOLD} \citep{karimireddy2020scaffold} corrige o \textit{drift} estimando-o explicitamente por meio de \textbf{variáveis de controle}: uma global $c$ e uma por cliente $c_k$, que aproximam a direção do gradiente global e do local, respectivamente. Cada passo local de gradiente $g_k$ é corrigido pela diferença entre as duas estimativas,
+\begin{equation}
+    g_k \;\leftarrow\; g_k - c_k + c ,
+    \label{eq:scaffold}
+\end{equation}
+o que cancela o componente de \textit{drift} e alinha a atualização local à direção global. As variáveis de controle são atualizadas e comunicadas a cada \textit{round}, ao custo de dobrar a carga de comunicação e de manter estado por cliente. O Algoritmo~\ref{alg:scaffold} detalha a correção local e a atualização das variáveis de controle no servidor.
+
+\begin{algorithm}[H]
+    \DontPrintSemicolon
+    \Entrada{$K$ clientes com partições $\mathcal{D}_k$; \textit{rounds} $R$; épocas locais $E$; taxa $\eta_0$; pesos iniciais $w_0$; controles $c \leftarrow 0$, $c_k \leftarrow 0$.}
+    \Saida{Modelo global $w_R$.}
+    \BlankLine
+    \For{$t \leftarrow 0$ \KwTo $R-1$}{
+        \ForEach{cliente $k \in \{1, \dots, K\}$ \textbf{\textup{em paralelo}}}{
+            $w^k \leftarrow w_t$ \;
+            \For{$e \leftarrow 1$ \KwTo $E$}{
+                \ForEach{lote $b \subseteq \mathcal{D}_k$}{
+                    $g_k \leftarrow \nabla \ell(w^k; b)$ \;
+                    $w^k \leftarrow w^k - \eta_0\,(g_k - c_k + c)$ \;
+                }
+            }
+            $c_k^{+} \leftarrow c_k - c + \dfrac{1}{E\,\eta_0}\,(w_t - w^k)$ \;
+            $\Delta w_k \leftarrow w^k - w_t$ \;
+            $\Delta c_k \leftarrow c_k^{+} - c_k$ \;
+            $c_k \leftarrow c_k^{+}$ \;
+        }
+        $w_{t+1} \leftarrow w_t + \dfrac{1}{K}\sum_{k=1}^{K} \Delta w_k$ \;
+        $c \leftarrow c + \dfrac{1}{K}\sum_{k=1}^{K} \Delta c_k$ \;
+    }
+    \caption[SCAFFOLD]{SCAFFOLD \citep{karimireddy2020scaffold}}\label{alg:scaffold}
+\end{algorithm}
+
+Além desses três \textit{baselines}, a literatura propõe variantes que atacam aspectos específicos da heterogeneidade:
+\begin{itemize}
+    \item \textbf{FedNova} \citep{wang2020fednova}: normaliza as atualizações sob números desiguais de passos locais, endereçando a assimetria de quantidade;
+    \item \textbf{FedAvgM} \citep{hsu2019fedavgm}: aplica \textit{momentum} no servidor durante a agregação;
+    \item \textbf{MOON} \citep{li2021moon}: usa aprendizado contrastivo entre representações para conter o \textit{drift} no espaço de características;
+    \item \textbf{FedBN} \citep{li2021fedbn}: mantém locais as camadas de normalização em lote, mitigando a assimetria de características;
+    \item \textbf{FedDyn} \citep{acar2021feddyn}: adiciona uma regularização dinâmica que alinha os ótimos locais ao global;
+    \item \textbf{Ditto} \citep{li2021ditto}: introduz personalização por cliente.
+\end{itemize}
+
+Estudos comparativos sob heterogeneidade controlada \citep{li2022noniidsilos} mostram que nenhuma dessas estratégias domina todos os regimes, o que motiva a avaliação empírica conduzida neste trabalho. Tais variantes compõem a extensão prevista para a etapa pós-qualificação; o núcleo experimental restringe-se a FedAvg, FedProx e SCAFFOLD.
+\FloatBarrier

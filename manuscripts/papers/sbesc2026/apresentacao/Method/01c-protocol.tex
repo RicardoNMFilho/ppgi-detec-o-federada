@@ -1,0 +1,29 @@
+\begin{frame}{Training parameters}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{block}{Federated setup}\small
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item $K=8$ clients, \textbf{Flower} in simulation (sequential, 1 GPU).
+        \item Each round: broadcast $\to$ local training $\to$ weighted-mean
+          aggregation.
+        \item Algorithms: \textbf{FedAvg}, \textbf{FedProx} ($\mu=0.01$),
+          \textbf{SCAFFOLD} (control rate $0.01$).
+      \end{itemize}
+    \end{block}
+    \column{0.05\textwidth}\hfill
+    \column{0.45\textwidth}
+    \begin{block}{Optimization}\small
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item $R=10$ rounds, $E=15$ local epochs.
+        \item Batch $64$, input $640\times640$.
+        \item SGD $\eta_0=0.01$, momentum $0.937$, weight decay $5\times10^{-4}$.
+        \item Default augmentation.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{alertblock}{Reference}\small
+    Single NVIDIA GTX 1080 Ti. Centralized ceiling over the same splits:
+    \textbf{mAP@0.5 $=0.365$}.
+  \end{alertblock}
+\end{frame}

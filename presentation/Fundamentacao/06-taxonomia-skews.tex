@@ -1,0 +1,33 @@
+\begin{frame}{Heterogeneidade de Dados II}
+  \footnotesize
+  Taxonomia consolidada na literatura --- Kairouz et al.\ (2021), Hsieh et al.\ (2020) e
+  Jimenez-Solans et al.\ (2024) --- a partir da decomposição da distribuição conjunta:
+  \[
+    P_k(x,y) \;=\; P_k(y)\,P_k(x|y) \;=\; P_k(x)\,P_k(y|x)
+  \]
+
+  \vspace{-0.2em}
+  \begin{table}\centering\scriptsize
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|p{2.5cm}|p{3.6cm}|p{4.3cm}|}
+      \hline
+      \textbf{Padrão (literatura)} & \textbf{Definição formal} & \textbf{Manifestação em Multi-UAV} \\
+      \hline\hline
+      \emph{Quantity skew} & $n_k \neq n_j$ & Duração da missão / armazenamento variável \\
+      \hline
+      \emph{Label distribution skew} & $P_k(y) \neq P_j(y)$ & Região geográfica $\mathcal{R}_k$ (urbano $\neq$ rural) \\
+      \hline
+      \emph{Feature distribution skew} (covariate shift) & $P_k(x) \neq P_j(x)$, $\;P(y|x)$ constante & Sensor $\phi_k$, altitude $h_k$, condições ópticas \\
+      \hline
+      \emph{Concept shift} & $P_k(y|x) \neq P_j(y|x)$ & Raro em detecção; aparece em rótulos subjetivos \\
+      \hline
+      \emph{Concept drift} (temporal) & $P_k^{(t)}(x,y) \neq P_k^{(t')}(x,y)$ & Trajetória de voo $\mathcal{T}_k$ (rural $\to$ urbano) \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.2em}
+  \alert{Lacuna:} a literatura avalia majoritariamente apenas \emph{label skew}
+  via partição de Dirichlet, ignorando os demais.
+\end{frame}

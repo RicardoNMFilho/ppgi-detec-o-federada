@@ -1,0 +1,15 @@
+\begin{frame}{Result 2 --- convergence}
+  \centering
+  \includegraphics[width=0.9\textwidth]{fl_3way_crossregime}\\
+  {\tiny 3-way convergence over AU-AIR ($K=8$): natural (left) and
+  Dirichlet $\alpha=0.5$ (right); dashed line = centralized ceiling.}
+  \vspace{0.7em}
+  \begin{itemize}\small\setlength{\itemsep}{4pt}
+    \item Under \textbf{natural} partitioning, \textbf{SCAFFOLD} pulls ahead
+      of FedAvg/FedProx and stays there across rounds.
+    \item Under \textbf{Dirichlet $\alpha=0.5$} the three curves nearly
+      overlap; all three sit $\sim$4~pp higher than natural.
+    \item All remain $\sim$8~pp below the \textbf{centralized ceiling}
+      (0.365) --- feature-skew is the bottleneck.
+  \end{itemize}
+\end{frame}

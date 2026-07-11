@@ -1,0 +1,35 @@
+\begin{frame}{Objetivos}
+  \textbf{Objetivo geral}
+  \begin{quote}\small
+    Analisar sistematicamente o impacto da heterogeneidade estatística
+    composta sobre a convergência e o desempenho de algoritmos de
+    FL\textsuperscript{*} para detecção de objetos em enxames de drones,
+    identificando combinações robustas e estabelecendo critérios de
+    viabilidade frente ao treinamento local por cliente.
+  \end{quote}
+
+  \textbf{Objetivos específicos}
+  \begin{enumerate}\small\setlength{\itemsep}{1pt}
+    \item \textbf{Avaliar comparativamente} FedAvg, FedProx, SCAFFOLD,
+          FedNova e MOON com YOLOv8-nano sobre AU-AIR (referência primária)
+          e VisDrone (validação cruzada), contrastando particionamento
+          Dirichlet sintético e natural por sessão de voo.
+    \item \textbf{Identificar limiares críticos} de viabilidade federada
+          comparando o modelo global contra o \alert{baseline local-only}
+          por cliente (responde à QP\textsubscript{2}).
+    \item \textbf{Caracterizar quantitativamente} os \emph{skews}
+          \emph{label}, \emph{feature} e \emph{quantity} em cada cenário,
+          usando métricas-padrão da literatura
+          (KL, Wasserstein-1, CoV).
+    \item \textbf{Propor recomendações práticas} relacionando o perfil
+          de heterogeneidade dos clientes ao algoritmo FL mais
+          adequado ou à decisão de treinar localmente.
+  \end{enumerate}
+
+  \footnotesize \emph{Entregáveis transversais}: \emph{pipeline}
+  experimental reprodutível com camada model-agnostic dos 5 algoritmos
+  e guia de recomendações.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning}.}
+\end{frame}

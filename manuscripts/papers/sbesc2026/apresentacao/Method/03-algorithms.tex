@@ -1,0 +1,24 @@
+\begin{frame}{Three aggregation baselines}
+  \small
+  All aggregate the local YOLOv8-nano weights each round; they differ in how
+  they fight \textbf{client drift} --- the divergence of local updates under
+  heterogeneity.
+  \vspace{0.4em}
+  \begin{itemize}\small\setlength{\itemsep}{5pt}
+    \item \textbf{FedAvg} --- weighted average of local weights,
+      $w_{t+1}=\sum_k \tfrac{|\mathcal{D}_k|}{N}\, w_t^k$.
+      \emph{Baseline; no drift correction.}
+    \item \textbf{FedProx} --- adds a proximal term
+      $\tfrac{\mu}{2}\lVert w-w_t\rVert^2$ to the local loss, \emph{anchoring}
+      each client to the global model ($\mu=0.01$).
+    \item \textbf{SCAFFOLD} --- keeps control variables $c_k,\,c$ that estimate
+      the clients' mean gradient and \textbf{subtract the estimated drift}
+      ($c-c_k$) at every local step. Its advantage \emph{grows with the
+      gradient dissimilarity} between clients.
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{block}{Why it matters here}\small
+    High \textbf{feature-skew} (natural partition) $\Rightarrow$ high gradient
+    dissimilarity $\Rightarrow$ exactly the regime SCAFFOLD was designed for.
+  \end{block}
+\end{frame}

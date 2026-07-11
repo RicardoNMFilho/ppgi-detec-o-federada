@@ -1,0 +1,17 @@
+{
+  "exp": "dirichlet_alpha0.3_K8_s1",
+  "rounds": 10,
+  "local_epochs": 15,
+  "batch": 64,
+  "imgsz": 640,
+  "base_model": "/home/ricardo.filho/workspace/ppgi-detec-o-federada/experimentos/fed_yolo/yolov8n_auair_init.pt",
+  "eval_on": "val",
+  "seed": 1,
+  "n_clients": 8,
+  "algorithm": "scaffold",
+  "mu": 0.01,
+  "moon_temperature": 0.5,
+  "optimizer": "SGD",
+  "lr0": 0.01,
+  "close_mosaic": 0
+}

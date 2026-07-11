@@ -1,0 +1,658 @@
+\chapter{Theoretical Basis}\label{cap:fundamentos}
+
+
+This chapter introduces key concepts used throughout the text. In Section \ref{sec:alg_complexity},
+ we define how computer science measures algorithm efficiency and provide an overview of the dynamic
+  programming technique. Section \ref{sec:graph_teory} presents elements of graph theory, including 
+  basic properties and examples of graph classes. Section \ref{sec:routing_graph} offers a literature review
+   addressing routing problems in the context of specific graph classes. Finally,
+    Section \ref{sec:gtsp} focuses on related works addressing the GTSP.
+
+  \section{Notions of Algorithms and Complexity} \label{sec:alg_complexity}
+
+  An \textbf{algorithm} is any well-defined computational procedure that takes some value, or set of values, as input 
+  and produces some value or set  of values, as output in a finite amount of time. An algorithm is thus a 
+  sequence of computational steps that transform the input into the output \citep{cormen2022introduction}. 
+  
+  The \textbf{time complexity function} of an algorithm expresses its time requirements by providing, for each possible input
+   size, the amount of time needed for the algorithm solve an instance of the problem with that size. The notation 
+   $O$ describes an \textbf{asymptotic upper bound}. We use the upper bound on a function, within a constant
+   factor. More formally, given a function $g(n)$, we call $O(g(n))$ the set of functions:
+  
+   \vspace{-2em}
+  
+  \begin{align*}
+      O(g(n)) = \{f(n): \textrm{there exists positive constants } c \textrm{ e } n_0 \textrm{ such that } \\
+                      0 \leq f(n) \leq cg(n) \textrm{ for all } n \geq n_0
+                      \}
+  \end{align*}
+  
+  The function $f(n)$ belongs to set $O(g(n))$ if exist a positive constant $c$ such that $f(n) \leq cg(n)$ to a $n$ 
+  sufficiently big \citep{cormen2022introduction}. The Figure \ref{fig_onotation} shows a graphic representation 
+  to upper bound.
+  
+  \begin{figure}[!ht]
+              \begin{center}
+                   \includegraphics[scale=0.5]{fig/O_notation.jpg}
+              \end{center}
+              \caption{\label{fig_onotation} The graphical representation of Big O notation. \citep{cormen2022introduction}.}
+  \end{figure}
+  
+  So, if an algorithm has time complexity function $f(n)$, such that $f(n) = O(g(n))$. We say that this algorithm has $g(n)$
+  as asymptotic upper bound. In a matter of time, we consider better algorithms, the algorithms with lower asymptotic upper bounds.
+  Computer scientists recognize a simple distinction that provides significant insight to determine which are efficient 
+  algorithms: the distinction between polynomial-time algorithms and exponential-time algorithms \citep{garey1979computers}.
+
+  
+  A \textbf{polynomial-time algorithm} is defined as one that has a time complexity of $O(p(n))$ for some polynomial 
+  function $p$, where $n$ denotes the size of the input. Any other algorithm that cannot be upper-bounded by such a function
+   is called an \textbf{exponential-time algorithm}.
+  
+  An \textbf{instance of an optimization problem} can be defined as a pair $(F, c)$, where $F$ is any set, the domain of
+   feasible points, and $c$ is a cost function, a mapping $c: F \longrightarrow R^{1}$. The problem is to find a 
+   point $f \in F$ such that $c(f) \leq c(y), \quad \forall y \in F$. The point $f$ is called the \textbf{optimal solution}
+    for the instance. An \textbf{optimization problem} is a set $I$ of instances of an optimization problem
+     \citep{papadimitriou1998combinatorial}. \textbf{Decision problems} are problems whose answer is yes or no. Decision 
+     problems can be easily transformed into optimization problems by asking whether there exists a feasible solution
+      (yes or no) with a certain cost.
+  
+  The class of problems \textbf{P} consists of decision problems that have algorithms whose worst-case time complexity is
+   polynomial in the size $n$ of the input, $O(n^{k})$ for some constant $k \in R$. The class of problems \textbf{NP} consists
+    of decision problems whose solutions can be verified in polynomial time. Any problem that belongs to P also belongs to NP,
+     so P $\subseteq$ NP. The open question in the scientific community is whether P is a proper subset of NP.
+  
+  The \textbf{reduction process} involves transforming one problem into another while preserving the essential characteristics 
+  of the original problem. Formally, a problem A is said to be \textbf{reducible} to problem B if there exists a polynomial-time
+   algorithm that can transform any instance of problem A into an instance of problem B, such that the solution of the 
+   transformed instance of problem B can be used to solve the original instance of problem A.
+  
+  A problem is considered \textbf{NP-Hard} if every problem in NP can be reduced to it in polynomial time. This means that if 
+  an NP-Hard problem can be solved in polynomial time, then all problems in the class NP can also be solved in polynomial 
+   time \citep{hopcroft2006automata}. This would be a definitive answer to the still open question.
+  
+   For many complex problems, especially those that involve optimization, one of the most promising known approaches is
+    the \textbf{Dynamic Programming (DP)}, DP solves problems by combining solutions of subproblems. The triumph of DP is
+     computing each subproblem only once and save it in a table for late use, thus avoiding unnecessary 
+     computations \citep{cormen2022introduction}.
+  
+  A DP algorithm can be applied to an optimization problem if two main elements exist in the problem: optimal substructure 
+  and overlapping subproblems. A problem exhibits \textbf{optimal substructure} if an optimal solution to the problem contains
+   within it optimal solutions to subproblems. That is, DP builds an optimal solution to the problem from optimal solution to subproblems.
+  When a recursive algorithm revisits the same problem repeatedly, the optimization problem has \textbf{overlapping subproblems}, so the
+  DP transforms typically exponential algorithms in polynomial ones solving each subproblem only once.
+  
+
+
+\section{Graph Theory Related Concepts}\label{sec:graph_teory}
+
+% The definitions and notations used in this section are based on books \citet{szwarcfiter2018teoria}, \citet{diestel2017graph}
+% and \citet{west2001introduction}. 
+
+A \textbf{graph} $G = (V, E)$ consists of a finite non-empty set $V$ and a set $E$ of unordered pairs of distinct elements
+ from $V$. The elements of $V$ are called \textbf{vertices}, and the elements of $E$ are called \textbf{edges} of $G$. 
+ Each edge $e \in E$ can be represented by the pair of vertices $e = \{v, w\}$ (or simply $e = vw$) that it connects. In 
+ this case, the vertices $v$ and $w$ are the \textbf{endpoints} of the edge $e$ and are referred to as \textbf{adjacent}. 
+ The edge $e$ is said to be \textbf{incident} to both $v$ and $w$ \citep{szwarcfiter2018teoria}.
+
+The \textbf{degree} of a vertex $v \in V$, denoted as \texttt{degree}($v$), is defined as the number of 
+vertices adjacent to $v$.
+
+A \textbf{path} is a non-empty graph $P = (V,E)$ of the form:
+
+\[
+    V = \{x_0,x_1,\dots,x_k\} \quad E = \{x_0x_1, x_1x_2, \dots , x_{k-1}x_k \},
+\]
+
+where the elements of $V$ are all distinct. The vertices $x_0$ and $x_k$ are connected by $P$ and called \textbf{extremities};
+the vertices $x_1,\dots,x_{k-1}$ are the \textbf{intern} vertices of $P$. The edges number of a path are its \textbf{length} 
+and a path with length $k$ is denoted by $P^{k}$.
+
+A graph $G = (V, E)$ is called \textbf{connected} if there exists a path between every pair of vertices in $G$. Otherwise,
+$G$ is \textbf{disconnected}.
+
+\subsection{Path-like Graphs}
+
+The main graph classes studied in this dissertation are those whose structure is
+ primarily based on paths.
+ Here, we refer to them as \textbf{Path-like} graphs. 
+ In the remainder of this subsection, we provide formal definitions of these graph classes.
+
+A \textbf{cycle} is a path $x_0, \dots ,x_{k},x_{k+1}$ with  $x_1 = x_{k+1}$ and $k \geq 3$. 
+The cycle \textit{length} is the number of edges. The cycle of length $k$ is called $k$\textit{-cycle} and is denoted
+ by $C^k$. A \textit{Hamiltonian Cycle} of $G$ is a cycle that contains all the vertices of $G$. Similarly, 
+ a path in $G$ containing every vertex of $G$ is a \textit{Hamiltonian Path}.
+
+ A graph that has no cycles is called \textit{acyclic}. A graph $T = (V, E)$ that is acyclic and connected is called 
+ a \textit{tree}. If a vertex $v$ of the tree $T$ has degree $1$, then $v$ is a \textit{leaf}. Otherwise, $v$ is an \textit{internal vertex}.
+ A \textbf{caterpillar} is a tree such that removing all leaves gives a path, called 
+ the \textit{spine}. A \textbf{lobster} is a tree with the property that the
+  removing all leaves gives a caterpillar.
+
+  Let $r \geq 2$ be an integer. A graph $G = (V, E)$ is called \textit{$r$-partite} if $V$ can be partitioned into $r$ classes 
+  such that each edge connects vertices from different classes: vertices within the same partition class must not be adjacent.
+  
+  Given that $G = (V, E)$ is a 2-partite (\textit{bipartite}) graph, its vertex set $V$ can be partitioned into two subsets $V_1$ and $V_2$ such that
+   every edge in $G$ connects a vertex in $V_1$ to a vertex in $V_2$. It is useful to denote the bipartite graph $G$ 
+   as $(V_1 \cup V_2, E)$. A \textit{complete bipartite graph} has an edge between every pair of vertices $v_1, v_2$, where
+    $v_1 \in V_1$ and $v_2 \in V_2$. Letting $n_1 = |V_1|$ and $n_2 = |V_2|$, a complete bipartite graph is denoted 
+    by $K_{n_1, n_2}$. Graphs of the form $K_{1, n}$ are called \textbf{stars}. The vertex that stands alone in one of the 
+    partition classes of this $K_{1, n}$ is the \textit{center} of the star.
+  
+  
+  A \textbf{generalized (subdivided) star} graph is a tree $T$ that has one vertex with degree greater
+   than 2 and all other vertices with degree at most 2. The \textit{central vertex} of the generalized
+    star $T$ is defined as a vertex $v$ with degree $k > 2$, whose neighbors $u_1, \dots, u_k$ are 
+    pendant vertices of its branches $T_1, \dots, T_k$, respectively, and each of these branches is a 
+    path \citep{johnson2003inverse}.
+
+    The Figure~\ref{fig:graphs} illustrates the graph classes defined in this session.
+
+  \begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \node[vertex] (0) at (0,0) {};
+            \node[vertex] (1) at (1,0) {};
+            \node[vertex] (2) at (-1,0) {};
+            \node[vertex] (3) at (2,0) {};
+            \node[vertex] (4) at (3,0) {};
+            \node[vertex] (5) at (4,0) {};
+            \node[vertex] (6) at (0,1) {};
+            \node[vertex] (7) at (0,-1) {};
+            \node[vertex] (8) at (0,-2) {};
+
+            \draw (0) -- (1) -- (3) -- (4) -- (5);
+            \draw (0) -- (7) -- (8);
+            \draw (0) -- (6);
+            \draw (0) -- (2);
+        \end{tikzpicture}
+        \caption{Subdivided star}
+        \label{fig:star_sub}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \node[vertex] (0) at (0,0) {};
+            \foreach \x in {1,2,3,4} {
+                \node[vertex] (\x) at ({1.5*cos(\x*90)}, {1.5*sin(\x*90)}) {};
+                \draw (0) -- (\x);
+            }
+        \end{tikzpicture}
+        \caption{Star graph}
+        \label{fig:star}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4} {
+                \node[vertex] (\x) at (\x,0) {};
+            }
+            \foreach \x in {0,1,2,3} {
+                \pgfmathtruncatemacro{\y}{\x+1}
+                \draw (\x) -- (\y);
+            }
+        \end{tikzpicture}
+        \caption{Path graph}
+        \label{fig:path}
+    \end{subfigure}
+    
+    % \vspace{0.5cm}
+
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4,5,6,7} {
+                \node[vertex] (\x) at ({cos(\x*45)}, {sin(\x*45)}) {};
+            }
+            \foreach \x in {0,1,2,3,4,5,6} {
+                \pgfmathtruncatemacro{\y}{mod(\x+1,8)}
+                \draw (\x) -- (\y);
+            }
+            \draw (0) -- (7);
+        \end{tikzpicture}
+        \caption{Cycle graph}
+        \label{fig:cycle}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4} {
+                \node[vertex] (\x) at (\x,0) {};
+            }
+            \foreach \x in {0,1,2,3} {
+                \pgfmathtruncatemacro{\y}{\x+1}
+                \draw (\x) -- (\y);
+            }
+            \node[vertex] (5) at (1,1) {};
+            \node[vertex] (6) at (3,-1) {};
+            \draw (1) -- (5);
+            \draw (3) -- (6);
+        \end{tikzpicture}
+        \caption{Caterpillar graph}
+        \label{fig:caterpillar}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \tikzset{vertex/.style={draw, circle, minimum size=2mm, line width=0.3mm}}
+            \foreach \x in {0,1,2,3,4} {
+                \node[vertex] (\x) at (\x,0) {};
+            }
+            \foreach \x in {0,1,2,3} {
+                \pgfmathtruncatemacro{\y}{\x+1}
+                \draw (\x) -- (\y);
+            }
+            \node[vertex] (5) at (1,1) {};
+            \node[vertex] (6) at (3,-1) {};
+            \node[vertex] (7) at (1.5,1.5) {};
+            \node[vertex] (8) at (3.5,-1.5) {};
+            \draw (1) -- (5) -- (7);
+            \draw (3) -- (6) -- (8);
+        \end{tikzpicture}
+        \caption{Lobster graph}
+        \label{fig:lobster}
+    \end{subfigure}
+
+    \caption{Examples of Path-like graphs.}
+    \label{fig:graphs}
+\end{figure}
+
+
+
+The Figure \ref{fig:path_base_hierarchy} illustrates a hierarchy of Path-like graphs, demonstrating that most of these structures
+  can be categorized as trees.
+ 
+ 
+ \begin{figure}[H]
+     \begin{center}
+     
+     \tikzset{
+         vertex/.style={
+             draw,
+             minimum size=7mm,
+             % font=\bfseries\large,
+             line width=0.3mm
+         }
+         }
+ 
+     % \resizebox{0.75\textwidth}{!}{
+     \begin{tikzpicture}
+       
+       \node[vertex] (0) at (0,0) {Tree};
+       \node[vertex] (1) at (-3,-2) {Subdivided Star};
+       \node[vertex] (2) at (0,-2) {Caterpillar};
+       \node[vertex] (3) at (2.5,-2) {Lobster};
+       \node[vertex] (4) at (-4,-4) {Star};
+       \node[vertex] (5) at (-2,-4) {Path};
+ 
+       \node[vertex] (6) at (5,-1) {Cycle};
+     
+       % Draw the highlighted edges with labels
+       \draw[->] (0) -- (1);
+       \draw[->] (0) -- (2);
+       \draw[->] (0) -- (3);
+       \draw[->] (1) -- (4);
+       \draw[->] (1) -- (5);
+       
+ 
+     \end{tikzpicture}
+         % }
+     \caption{\label{fig:path_base_hierarchy}  Hierarchy of Path-like graphs.}
+ 
+ \end{center}
+ \end{figure}
+ 
+
+
+
+\subsection{Other Concepts and Graph Classes}
+
+
+
+
+% A graph is \textbf{complete} if there is an edge between every pair of its vertices. The notation $K_n$ is used to denote a 
+% complete graph with $n$ vertices.   
+
+We write $G-e$ for the subgraph of $G$ obtained by \textbf{deleting} an edge $e$. We write $G-v$ or $G-S$ for the subgraph 
+obtained by deleting a vertex $v$ or set of vertices $S$.  In graph $G$, \textbf{contraction}
+of edge $\{u,v\}$ is the replacement of $u$ and $v$ with a single vertex whose incident edges are the other than $\{u,v\}$ that
+were incident to $u$ or $v$. The resulting graph $G \cdot \{u,v\}$ has one less edge than $G$.
+A graph $H$ is a \textbf{minor} of a graph $G$ if $H$ can be obtained from $G$ by deleting and/or contracting edges of $G$ \citep{west2001introduction}.
+
+
+
+
+
+
+
+The \textbf{connectivity} of $G$, is the minimum size of a vertex set $S$ such that $G-S$ is 
+disconnected or has only one vertex. A graph is \textbf{$k$-connected} if its connectivity is at
+ least $k$.
+
+%  A graph is a \textbf{planar} if it has a drawing without crossings.
+
+
+The \textbf{Halin graph} \citep{halin1971studies} is constructed as follows: Let $T$ be a tree having
+no vertices of degree $2$. Embed the tree in the plane in planar fashion and then add edges to form a
+cycle $C$, through any and all the degree-1 vertices (leaves) of $T$ and in such a way that the 
+resulting graph $G$ is planar. We write $H = T \cup C$. Halin graph is an example of a class of
+edge-minimal planar 3-connected graphs.
+
+A \textbf{series-parallel} graph is any graph that can be obtained by a recursive application of
+ the following operations, starting from the graph consisting of two nodes joined by an edge.
+
+ \begin{itemize}
+    \item Duplicate an edge,
+    \item replace an edge $\{u,v\}$ by two edges $\{u,w\}$ and $\{w,v\}$ where $w$ is a new node.
+ \end{itemize}
+
+
+\section{Routing Problems on Graph Classes}\label{sec:routing_graph}
+
+
+
+In the literature, few works propose algorithms to solve routing problems in polynomial-time for specific graph classes.
+Following are the problems found and the respective works that address them.
+
+For the \textbf{Capacitated Vehicle Routing Problem (CVRP)}, several works address the problem when the input is a tree,
+ the approaches used are integer programming and approximation algorithms \citep{chandran2008modeling,becker2018tight,blauth2023improving}.
+  In \citet{labbe1991capacitated}, was demonstrated that the problem remains NP-Hard even when restricted to trees.
+Around the same time, \citet{busch1991vehicle} (as mentioned in \citet{archetti2011complexity}) shows that the problem is
+  NP-hard even for simple graphs as star and path.
+
+  In \citet{archetti2011complexity} was considered a version of CVRP with an unlimited number of vehicles to be used,
+  in this case, CVRP is solvable in $O(n)$ when the input is a star. The Table \ref{tab1} show the summary of results to 
+    CVRP \textbf{Unlimited and Limited Fleet} (UF and LF).
+
+
+\begin{table}[H] 
+    \caption{\label{tab1} Complexity of literature results to CVRP.}
+    \centering
+    
+    \begin{tabular}{|c|c|c|}
+    \hline
+    
+    \textbf{Graph Class} &\textbf{ CVRP - LF} & \textbf{CVRP - UF} \\ \hline
+    \textbf{Path} & NP-hard  & NP-hard  \\ \hline
+    \textbf{Cycle} & NP-hard & NP-hard \\ \hline
+    \textbf{Star} & NP-hard & $O(n)$ \\ \hline
+    \textbf{Tree} & NP-hard & NP-hard \\ \hline
+    
+    
+    \end{tabular}
+\end{table}
+
+
+Another problem addressed by \citet{archetti2011complexity} is the \textbf{Split Delivery Vehicle
+ Routing Problem (SDVRP)}. In this
+problem it is allowed to make the delivery in one vertex using more than one route splitting the demand between
+the vehicles that passed through this vertex. The work also 
+consider two versions,
+limited and unlimited fleet. It proposes polynomial-time algorithms to path, cycle and star, and also
+ prove NP-hardness for other classes, Table \ref{tab2} summarize the results.
+
+
+
+\begin{table}[H] 
+    \caption{\label{tab2} Complexity of literature results to SDVRP.}
+    \centering
+    
+    \begin{tabular}{|c|c|c|}
+    \hline
+    
+    \textbf{Graph Class} &\textbf{ SDVRP - LF} & \textbf{SDVRP - UF} \\ \hline
+    \textbf{Path} & $O(n)$  & $O(n)$ \\ \hline
+    \textbf{Cycle} & $O(n^2)$ & $O(n^2)$ \\ \hline
+    \textbf{Star} & NP-hard & $O(n)$ \\ \hline
+    \textbf{Tree} & NP-hard & NP-hard \\ \hline
+    
+    
+    \end{tabular}
+\end{table}
+
+
+In the most of NP-hardness proofs from the mentioned works, the proof is made above capacity constraints to
+ the route, the hardness of the problem arises from it. The studies by \citet{archetti2015complexity} and
+ \citet{reyes2018complexity} explore routing problems that replace capacity constraints with time restrictions, specifically
+  addressing the \textbf{Traveling Salesman Problem with release dates (TSP-rd)} and the \textbf{Uncapacitated Vehicle Routing
+   Problem with release dates (UVRP-rd)}. In these problems, each vertex $v$ has an associated release date, which defines the earliest 
+   time the route serving $v$ can depart from the depot.
+
+For the UVRP-rd, \citet{archetti2015complexity} propose quadratic and linear-time solutions for the Path and Star,
+ respectively. Meanwhile, \citet{reyes2018complexity} address a variant where each vertex also has a deadline. Given a
+  release date $r_v$ for a vertex $v$, the deadline is defined as $r_v + c$, where $c$ is a constant integer. Table \ref{tab4}
+   summarizes the results, with "??" indicating graph classes for which no results are available in the literature.
+
+
+   \begin{table}[H] 
+    \caption{\label{tab4}Complexity of literature results to UVRP-rd.}
+    \centering
+    \begin{tabular}{|c|c|c|c|c|}
+    \hline
+    
+     \textbf{Graph Class}  & \textbf{distance} & \textbf{distance w/deadline} \\ \hline
+        
+     \textbf{Path} & $O(n^2)$ &   $O(n^3)$  \\ \hline
+    \textbf{Cycle} & ?? & ??   \\ \hline
+    \textbf{Star} & $O(n)$ & ??  \\ \hline
+    \textbf{Tree} & ?? & ??  \\ \hline
+    
+    
+\end{tabular}
+    \end{table}
+
+
+As the main problem studied here are the GTSP-rd, the results on it are commented in details in 
+ Chapter \ref{cap:definition}. The next section discusses in a bit more detail the works that address another 
+ problem without capacity and time constraints, a variation of TSP 
+ which is very close to GTSP-rd,
+  the Graphical Traveling Salesman Problem (GTSP).
+
+
+\section{Graphical Traveling Salesman Problem - GTSP}\label{sec:gtsp}
+
+Given a simple connected graph \( G = (V, E) \). A \textbf{tour} on $G$ is a sequence of nodes
+ $T = [v_1, \cdots, v_i, v_{i+1}, \cdots, v_p, v_{p+1}]$ such that 
+ \( \{v_{i}, v_{i+1}\} \in E \), $v_1 = v_{p+1}$, and each node of $V$ appears at least once in $T$.
+ Each edge $\{v_i, v_{i+1}\} \in E$ is associated with a travel time (distance), denoted by \(d_{v_i, v_{i+1}}\). 
+ The total distance traveled on a tour is determined by
+  \( d_{T} = \sum_{i=0}^{p}d_{v_i, v_{i+1}} \). The \textbf{Graphical Traveling Salesman Problem (GTSP)},
+   consists of finding a tour on $G$ of minimum cost.
+
+The GTSP differs from the TSP because it does not necessarily seek for a Hamiltonian Cycle with minimum cost in G. Then, even
+ graphs that do not contain a Hamiltonian cycle can still have a valid solution to the GTSP. Also, in sparse graphs with Hamiltonian cycles,
+  a route passing by a vertex more than once can be an optimal solution to GTSP.
+  For the TSP, when dealing with sparse graphs where the existence of a Hamiltonian cycle is uncertain, a common approach is
+   to transform the graph into a complete graph \( K = (V, E') \) over the same vertex set. In this transformation, each
+    edge \(\{u, v\} \in E'\) is assigned a cost equal to the shortest path between \(u\) and \(v\) in the original 
+    graph \(G\) \citep{hargrave1962relation}.
+
+
+The GTSP is NP-hard,  as noted by \citet{cornuejols1985traveling}. Consider a graph $G$, where each edge $e \in E$  has a 
+cost $d_e = 1$. In this case, the solution to the GTSP will be equivalent to determining whether $G$ is Hamiltonian or not, 
+which is a known NP-complete problem. If $G$ is Hamiltonian, the cost of solution will be $|V|$.
+
+The \citet{miliotis1981computational} were the first to consider solve the problem in the original graph.  It compares two 
+approaches, fist solve the problem creating a complete graph as described above and second, propose an integer linear
+ programming directly on input graph.  The second method achieve better results in computational tests.
+
+In 1983, the first studies began to identify non-trivial cases where the GTSP could be
+ solved in polynomial time. \citet{ratliff1983order} address the GTSP in the context of order picking in a rectangular 
+ warehouse, where the vertices of graph represent the products and the edges correspond to the warehouse aisles. They proposed
+  a dynamic programming algorithm that runs linearly with respect to the number of aisles. The graph representing the 
+  rectangular warehouse is a series-parallel graph. Later, \citet{cornuejols1985traveling} propose a new algorithm that 
+  extended these results, showing that the algorithm could also be applied to all series-parallel graphs with linear time complexity.
+The work of \citet{cornuejols1985traveling} was also the first one to call the problem as Graphical Traveling Salesman Problem.
+
+
+\citet{cornuejols1983halin} demonstrates that the GTSP can be solved in polynomial time for Halin graphs. The paper 
+presents a recursive algorithm based on shrinking a subset of vertices until the resulting graph becomes the simplest Halin 
+graph, a wheel graph. In this graph, denoted by $W = C \cup \{v\}$, the GTSP is solved by removing the edge $k \in E(C)$ 
+that minimizes the sum of the costs of the two edges connecting the nodes incident with $k$ to the central vertex $v$ (the 
+center of the wheel). The two edges are then added to the solution, while all other edges of $C$ are retained. The overall 
+complexity of this procedure is $O(|V|)$.
+
+
+A follow-up to this work is \citet{cornuejols1985travelingcut}, which extends the results beyond Halin graphs. The paper shows
+ that the GTSP can be solved in polynomial time for all fully reducible graph classes. Two examples of fully reducible 
+ classes are Halin graphs and prismatic graphs. A class $\mathfrak{C}$ of 3-connected graphs is considered \textbf{fully reducible} if it
+  satisfies the following conditions:
+
+\begin{enumerate}
+    \item If $G \in \mathfrak{C}$ has a 3-edge cutset with shores $S$ and $\overline{S}$, then both $G \times S$ 
+    and $G \times \overline{S}$ are in $\mathfrak{C}$; 
+    
+    \item GTSP can be solved in polynomial time for the graphs in $\mathfrak{C}$ that do not have a 3-edge cutset.
+\end{enumerate}
+
+
+
+\citet{fonlupt1992traveling} introduced the concept of TSP-perfect graphs, which are graphs that exclude 
+certain specific graphs as minors (Figure \ref{fig:ex_minors}). They demonstrate that the Graphical Traveling Salesman Problem (GTSP) can be solved in polynomial time 
+on TSP-perfect graphs by utilizing the ellipsoid method \citep{grotschel1981ellipsoid}.
+
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[t]{0.3\textwidth}
+        \centering
+        \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}
+            \tikzset{
+                vertex/.style={
+                    draw,
+                    minimum size=6mm,
+                    font=\bfseries\large,
+                    line width=0.3mm
+                }
+            }
+            \node[vertex, circle] (1) at (-2,0) {};
+            \node[vertex, circle] (2) at (0,0) {};
+            \node[vertex, circle] (3) at (0,2) {};
+            \node[vertex, circle] (4) at (0,-2) {};
+            \node[vertex, circle] (5) at (2,0) {};
+            \node[vertex, circle] (6) at (2,2) {};
+            \node[vertex, circle] (7) at (2,-2) {};
+            \node[vertex, circle] (8) at (4,0) {};
+            \draw (1) -- (2);
+            \draw (1) -- (3);
+            \draw (1) -- (4);
+            \draw (2) -- (5);
+            \draw (3) -- (6);
+            \draw (4) -- (7);
+            \draw (5) -- (8);
+            \draw (6) -- (8);
+            \draw (7) -- (8);
+        \end{tikzpicture}}
+        \caption{$M_1$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.3\textwidth}
+        \centering
+        
+        \resizebox{0.8\textwidth}{!}{
+        \begin{tikzpicture}
+            \tikzset{
+                vertex/.style={
+                    draw,
+                    minimum size=2mm,
+                    font=\bfseries\large,
+                    line width=0.3mm
+                }
+            }
+            \node[vertex, circle] (1) at (0,0) {};
+            \node[vertex, circle] (2) at (1,1) {};
+            \node[vertex, circle] (3) at (-1,1) {};
+            \node[vertex, circle] (4) at (0,-1.41) {};
+            \node[vertex, circle] (5) at (2,2) {};
+            \node[vertex, circle] (6) at (-2,2) {};
+            \node[vertex, circle] (7) at (0,-2.82) {};
+            \draw (1) -- (2);
+            \draw (1) -- (3);
+            \draw (1) -- (4);
+            \draw (4) -- (7);
+            \draw (3) -- (6);
+            \draw (2) -- (5);
+            \draw (7) -- (6);
+            \draw (5) -- (7);
+            \draw (6) -- (5);
+        \end{tikzpicture}}
+        \caption{$M_2$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.3\textwidth}
+        \centering
+        \resizebox{0.8\textwidth}{!}{
+        \begin{tikzpicture}
+            \tikzset{
+                vertex/.style={
+                    draw,
+                    minimum size=2mm,
+                    font=\bfseries\large,
+                    line width=0.3mm
+                }
+            }
+            \node[vertex, circle] (1) at (0,0) {};
+            \node[vertex, circle] (2) at (1,0) {};
+            \node[vertex, circle] (3) at (2,1) {};
+            \node[vertex, circle] (4) at (2,-1) {};
+            \node[vertex, circle] (5) at (-1,1) {};
+            \node[vertex, circle] (6) at (-1,-1) {};
+
+            \draw (1) -- (2);
+            \draw (2) -- (3);
+            \draw (3) -- (4);
+            \draw (4) -- (2);
+            \draw (4) -- (6);
+            \draw (6) -- (5);
+            \draw (6) -- (1);
+            \draw (1) -- (5);
+            \draw (5) -- (3);
+
+        \end{tikzpicture}}
+        \caption{$M_3$}
+    \end{subfigure}
+    \caption{Graphs $M_1$, $M_2$, and $M_3$. \label{fig:ex_minors}}
+\end{figure}
+
+\citet{fonlupt1993dynamic} proposes a comprehensive framework for investigating polynomial algorithms to solve the 
+GTSP on various graph classes. Their approach introduces the concept of the r-sum composition of graphs, allowing for the
+ systematic expansion of graph classes where GTSP can be solved efficiently. 
+ By proposing this framework, it provides new insights into solving GTSP on complex structures, 
+ demonstrating its applicability to basic graphs, series-parallel graphs, wheels, and other composite graph classes.
+
+
+As outlined in this section, several solutions have been proposed to solve certain graph classes in 
+polynomial time. The most commonly used techniques in these works involve decomposing graphs using 
+operations such as r-sum, deletion, contraction, and edge-cutting. Along with graph decomposition, 
+the algorithms frequently employ recursion and dynamic programming strategies. The Table \ref{table:GTSP} 
+summarizes the graph classes addressed in each study.
+
+
+\begin{table}[H]
+ 
+        \caption{GTSP graphs classes works summary.}\label{table:GTSP}
+         \hspace*{-1em} 
+    \begin{tabular}{|c|c|c|}
+            \hline
+            \textbf{Graph Class}                 & \textbf{Paper}                                                                                           & \textbf{Algorithm Approach} \\ \hline
+            \textbf{Rectangular Warehouse Graph} & \citet{ratliff1983order}                                                                                 & Dynamic Programming         \\ \hline
+            \textbf{Series-Parallel}             & \citet{cornuejols1985traveling}                                                                          & Dynamic Programming         \\ \hline
+            \textbf{Halin Graph}                 & \begin{tabular}[c]{@{}c@{}}\citet{cornuejols1983halin}\\ \citet{cornuejols1985travelingcut}\end{tabular} & Recursion                   \\ \hline
+            \textbf{Prismatic Graph}             & \citet{cornuejols1985travelingcut}                                                                       & Recursion                   \\ \hline
+            \textbf{TSP-perfect graphs}          & \citet{fonlupt1992traveling}                                                                             & Ellipsoid Method            \\ \hline
+            \textbf{r-sum composed graphs}       & \citet{fonlupt1993dynamic}                                                                               & Dynamic Programming         \\ \hline
+     \end{tabular}
+
+  
+\end{table}

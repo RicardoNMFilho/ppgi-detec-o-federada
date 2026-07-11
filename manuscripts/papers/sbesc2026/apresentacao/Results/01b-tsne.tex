@@ -1,0 +1,23 @@
+\begin{frame}{Result 1 --- feature-skew (t-SNE)}
+  \centering
+  \includegraphics[width=0.9\textwidth]{feat_tsne}\\
+  {\tiny 2D t-SNE of the YOLOv8-nano embeddings, colored by client:
+  natural (left) \emph{vs.}\ Dirichlet $\alpha=0.5$ (right).}
+  \vspace{0.4em}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \begin{block}{Natural (left)}\small
+      Each client occupies a \textbf{distinct region} of the feature
+      manifold --- one flight, one visual domain.
+    \end{block}
+    \column{0.06\textwidth}\hfill
+    \column{0.47\textwidth}
+    \begin{block}{Dirichlet (right)}\small
+      Clients \textbf{share the same global manifold} --- only the label
+      mix differs.
+    \end{block}
+  \end{columns}
+  \vspace{0.3em}
+  \centering\small Consistent with the $\sim\!6\times$ larger $W_1$ under
+  natural partitioning.
+\end{frame}

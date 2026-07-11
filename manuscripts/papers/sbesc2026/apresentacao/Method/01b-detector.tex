@@ -1,0 +1,22 @@
+\begin{frame}{Detector --- why YOLOv8-nano}
+  \small
+  The detector must run \textbf{on board} the drone, under the same SWaP
+  budget that motivates the whole edge setup.
+  \vspace{0.5em}
+  \begin{itemize}\small\setlength{\itemsep}{5pt}
+    \item \textbf{YOLOv8-nano} --- single-stage, anchor-free detector, only
+      \textbf{3.0\,M parameters}: the smallest tier, made for embedded/edge
+      inference.
+    \item \textbf{Real-time} on modest hardware, so it is realistic to deploy
+      on a UAV rather than only on a server.
+    \item Mature \textbf{Ultralytics} tooling, easy to wrap in the federated
+      loop.
+    \item Initial weights from the official \textbf{COCO} checkpoint, head
+      adapted $80\to8$ classes, and reused by all clients.
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{block}{Trade-off}\small
+    The nano tier trades some accuracy for size --- the right trade for the
+    embedded-AI deployment the work targets.
+  \end{block}
+\end{frame}

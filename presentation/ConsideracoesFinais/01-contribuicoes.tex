@@ -1,0 +1,34 @@
+\begin{frame}{Considerações Finais I}
+  \framesubtitle{Contribuições esperadas}
+  \begin{enumerate}\setlength{\itemsep}{3pt}
+    \item \textbf{Avaliação comparativa} de FedAvg, FedProx, SCAFFOLD,
+          FedNova e MOON sobre dados reais de drone (AU-AIR e VisDrone)
+          com YOLOv8-nano, contrastando particionamento Dirichlet
+          sintético e natural por sessão de voo.
+
+    \item \textbf{Particionamento natural por sessão de voo} (1 \emph{drone}
+          $=$ 1 cliente federado), alinhado à unidade operacional de enxames
+          de VANT e \alert{quantitativamente ortogonal} ao Dirichlet
+          sintético no espaço de \emph{skew}.
+
+    \item \textbf{Baseline local-only por cliente} sistematicamente
+          contrastado contra o modelo global federado, instrumentando o
+          \alert{limiar crítico} de viabilidade da federação
+          (responde à QP\textsubscript{2}).
+
+    \item \textbf{Caracterização quantitativa} das três dimensões de
+          heterogeneidade (\emph{label-, feature-} e \emph{quantity-skew})
+          via métricas-padrão da literatura (KL, Wasserstein-1, CoV),
+          revelando como os perfis emergem nos cenários reais e
+          sintéticos.
+
+    \item \textbf{Recomendações práticas} relacionando o perfil de
+          heterogeneidade do cenário ao algoritmo FL mais adequado
+          ou à decisão de treinar localmente.
+  \end{enumerate}
+
+  \vspace{0.3em}
+  \footnotesize \emph{Entregáveis transversais:} \emph{pipeline}
+  experimental reprodutível com camada model-agnostic dos 5 algoritmos
+  e guia de recomendações.
+\end{frame}

@@ -1,0 +1,30 @@
+\begin{frame}{Two partitioning regimes}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \begin{block}{Synthetic --- Dirichlet}\small
+      Draw class proportions $\boldsymbol{\pi}_c\sim\mathrm{Dir}(\alpha)$ and
+      deal images to clients.
+      \begin{itemize}
+        \item Controls \textbf{label-skew} only.
+        \item Visual domain stays \emph{shared}.
+        \item Standard in the FL literature.
+      \end{itemize}
+    \end{block}
+    \column{0.06\textwidth}\hfill
+    \column{0.47\textwidth}
+    \begin{block}{Natural --- per flight session}\small
+      \textbf{1 drone / 1 flight $=$ 1 client.}
+      \begin{itemize}
+        \item Heterogeneity emerges from the operation.
+        \item Each session: own altitude, geometry, illumination, scene, size.
+        \item Induces label $+$ \textbf{feature} $+$ quantity skew \emph{at once}.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{alertblock}{Contribution}\small
+    Contrast the two regimes with the same $K$, detector and algorithms
+    $\Rightarrow$ \textbf{isolate each algorithm's response to each kind of
+    heterogeneity}.
+  \end{alertblock}
+\end{frame}
