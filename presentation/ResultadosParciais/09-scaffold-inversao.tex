@@ -1,0 +1,32 @@
+\begin{frame}{AU-AIR VI}
+  \framesubtitle{Por que SCAFFOLD lidera o regime natural?}
+  \scriptsize
+  \textbf{Hipótese declarada na introdução:} sob particionamento natural por
+  sessão de voo, o SCAFFOLD apresentaria a maior vantagem sobre FedAvg, pois
+  o regime produz \emph{feature-skew} alto ($W_1 \approx 0{,}105$) e, em
+  consequência, dissimilaridade de gradiente alta entre clientes ---
+  o tipo de divergência que o algoritmo foi projetado para corrigir.
+
+  \vspace{0.3em}
+  \begin{enumerate}\tiny\setlength{\itemsep}{2pt}
+    \item \textbf{Mecanismo do SCAFFOLD} \citep{karimireddy2020scaffold}:
+      variáveis $c_k$ (cliente) e $c$ (global) aproximam o gradiente médio
+      e cancelam o \emph{drift} via $\langle c - c_k, w \rangle$; a vantagem
+      teórica cresce com a dissimilaridade entre gradientes locais.
+    \item \textbf{Regime natural produz esse drift}: cada sessão treina sobre
+      \emph{embeddings} próprios de iluminação, geometria e escala, gerando
+      direções de gradiente sistematicamente distintas (Figura t-SNE).
+    \item \textbf{Sob Dirichlet (label-skew puro)} o domínio visual é comum:
+      dissimilaridade menor, $c \to 0$, correção $-c_k+c$ encolhe.
+      \alert{Auto-desativação observada} ($\Delta$ vs FedAvg passa de
+      $-1{,}4$~pp em $r{=}2$ a $-0{,}5$~pp em $r{=}10$).
+  \end{enumerate}
+
+  \vspace{0.3em}
+  \begin{block}{Implicação}\tiny
+    A escolha de algoritmo de FL para \emph{multi-}VANT depende do
+    \alert{tipo de heterogeneidade dominante}: sob \emph{feature-skew} real
+    (sessões de voo), SCAFFOLD é a opção mais forte; sob \emph{label-skew}
+    puro, FedProx mantém pequena vantagem.
+  \end{block}
+\end{frame}

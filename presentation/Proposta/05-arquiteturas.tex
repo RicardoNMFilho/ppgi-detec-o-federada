@@ -1,0 +1,32 @@
+\begin{frame}{Proposta VI}
+  \framesubtitle{Arquiteturas de detecção avaliadas}
+  \footnotesize
+  \begin{table}[H]\centering
+    \caption{Arquiteturas de detecção de objetos avaliadas no estudo.}
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\textwidth}{|l|l|X|r|r|}
+      \hline
+      \textbf{Modelo} & \textbf{Paradigma} & \textbf{Motivação} & \textbf{Par.} & \textbf{GFLOPs} \\
+      \hline\hline
+      \alert{YOLOv8-n}\,\citep{jocher2023yolov8}      & \scriptsize 1-stage \emph{anchor-free}  & \scriptsize Detector principal: SWaP-friendly, \emph{edge-ready}             & 3{,}0M & 8{,}1  \\
+      \hline
+      YOLOv5s\,\citep{jocher2021yolov5}               & \scriptsize 1-stage \emph{anchor-based} & \scriptsize \emph{Baseline} consolidado em VisDrone-DET                       & 7{,}2M & 16{,}5 \\
+      \hline
+      Faster R-CNN\,\citep{ren2015fasterrcnn}         & \scriptsize 2-stage                     & \scriptsize \emph{Region proposal}, robusto a objetos pequenos                & 41M    & 134    \\
+      \hline
+      RT-DETR-l\,\citep{zhao2024rtdetr}               & \scriptsize \emph{Transformer} e2e      & \scriptsize Atenção global, cenas densas, sem NMS\textsuperscript{*}          & 32M    & 110    \\
+      \hline
+    \end{tabularx}
+  \end{table}
+
+  \vspace{0.4em}
+  \textbf{Justificativa do leque}: representar paradigmas \alert{distintos}
+  (\emph{one-stage} \emph{vs.}\ \emph{two-stage} \emph{vs.}\
+  \emph{transformer}; \emph{anchor-free} \emph{vs.}\ \emph{anchor-based})
+  permite isolar a interação entre arquitetura e padrão de \emph{skew}.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{NMS}: \emph{Non-Maximum Suppression};\quad
+    \textsuperscript{*}\textbf{SWaP}: \emph{Size, Weight and Power}.}
+\end{frame}

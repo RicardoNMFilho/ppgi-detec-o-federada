@@ -1,0 +1,70 @@
+\begin{frame}{Formalização IV}
+  \framesubtitle{O fenômeno do \emph{client-drift}}
+  \footnotesize
+  Quando cada UAV minimiza $F_k$ sobre $\mathcal{D}_k$ localmente, os
+  gradientes locais $\nabla F_k(w_t)$ \alert{apontam para regiões distintas
+  do espaço de pesos} --- e a média ponderada não cancela essa divergência.
+
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        every node/.style={font=\tiny, align=center, inner sep=2pt},
+        arr/.style={->, >=Latex, line width=1.0pt},
+        lbl/.style={font=\tiny, text=black!75}
+      ]
+      % Center origin (starting point w_t)
+      \fill[black] (0,0) circle (1.5pt);
+      \node[lbl, anchor=south east] at (-0.05, 0.05) {$w_t$};
+
+      % Three client gradients pointing different ways
+      \draw[arr, ufamblue!80]    (0,0) -- (1.7, 1.4);
+      \node[lbl, anchor=south west, ufamblue!85] at (1.7, 1.4) {$-\nabla F_1$ (rodovia)};
+      \draw[arr, Brown1!80!black] (0,0) -- (1.9, -0.4);
+      \node[lbl, anchor=west, Brown1!80!black] at (1.9, -0.4) {$-\nabla F_2$ (praça)};
+      \draw[arr, Green2!70!black] (0,0) -- (-0.6, 1.7);
+      \node[lbl, anchor=south, Green2!80!black] at (-0.6, 1.85) {$-\nabla F_3$ (rural)};
+
+      % Average gradient (centroid of the three)
+      \pgfmathsetmacro{\mx}{(1.7-0.6+1.9)/3}
+      \pgfmathsetmacro{\my}{(1.4+1.7-0.4)/3}
+      \draw[arr, tomato!85, dashed, line width=1.4pt] (0,0) -- (\mx, \my);
+      \node[lbl, anchor=west, tomato!85] at (\mx+0.05, \my-0.1) {$-\nabla F$ (média)};
+
+      % True global optimum direction (hypothetical "right answer")
+      \draw[arr, gray!60, line width=0.8pt, densely dotted] (0,0) -- (-0.2, -1.5);
+      \node[lbl, anchor=north, gray!60] at (-0.2, -1.55) {direção ótima\\hipotética};
+
+      % Axes hint
+      \draw[gray!30, line width=0.3pt] (-2.5, 0) -- (2.5, 0);
+      \draw[gray!30, line width=0.3pt] (0, -2) -- (0, 2.2);
+    \end{tikzpicture}
+
+    \scriptsize \emph{Gradientes locais divergem; a média não restaura
+    o ótimo global.}
+
+    \column{0.45\textwidth}
+    \textbf{Magnitude do drift}\\
+    \[
+      \mathrm{drift}_t \;=\;
+      \mathbb{E}_k\!\left[\,\bigl\|\nabla F_k(w_t) - \nabla F(w_t)\bigr\|^2\,\right]
+    \]
+    \scriptsize
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Drift $= 0$ no caso IID; cresce com a divergência $P_k$ vs $P$.
+      \item \textbf{Acumula com $E$}: cada \emph{epoch} adicional desloca
+            o cliente mais para seu próprio ótimo $w_k^{\star}$.
+      \item Análise de \citet{karimireddy2020scaffold}: erro de
+            convergência $\mathcal{O}(E \cdot \text{drift})$ para FedAvg.
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.2em}
+  \begin{alertblock}{Por isso surgem mecanismos de mitigação}\tiny
+    \textbf{FedProx} \citep{li2020fedprox}: termo proximal
+    $\tfrac{\mu}{2}\|w - w_t\|^2$ ancora $w_t^k$ perto de $w_t$.\\
+    \textbf{SCAFFOLD} \citep{karimireddy2020scaffold}: variáveis
+    de controle $c_k$ e $c$ cancelam o drift via $-\langle c - c_k, w \rangle$.
+  \end{alertblock}
+\end{frame}

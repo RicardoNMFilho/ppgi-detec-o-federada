@@ -1,0 +1,66 @@
+\begin{frame}{Formalização II}
+  \framesubtitle{Objetivo de aprendizagem federada}
+  \footnotesize
+  O treinamento federado, conforme formulado por
+  \citet{pmlr-v54-mcmahan17a}, busca os pesos $w^{\star}$ que minimizam
+  a perda global \alert{ponderada pelo tamanho local}:
+
+  \vspace{0.4em}
+  \begin{equation*}
+    w^{\star} \;=\; \arg\min_{w \in \mathbb{R}^d}\;
+    F(w), \qquad
+    F(w) \;=\; \sum_{k=1}^{K} \tfrac{n_k}{n}\, F_k(w),
+    \qquad
+    F_k(w) \;=\; \mathbb{E}_{(x,y) \sim P_k}\!\left[\ell\bigl(f_w(x),\, y\bigr)\right]
+  \end{equation*}
+
+  \vspace{0.2em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Sob dados IID\textsuperscript{*}} ($P_k = P$ $\forall k$):
+    \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+      \item $F_k(w) \approx F(w)$ para todo $k$.
+      \item Otimizar $F_k$ localmente \emph{ainda} otimiza $F$ globalmente.
+      \item A média dos pesos converge para $w^{\star}$ canônico.
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Sob heterogeneidade} ($P_k \neq P_j$):
+    \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+      \item Os ótimos locais $w_k^{\star} = \arg\min F_k$ \alert{divergem}
+            entre clientes.
+      \item Nenhum $w$ minimiza todos os $F_k$ simultaneamente.
+      \item A média dos pesos locais \alert{não é} $w^{\star}$ — apenas
+            uma aproximação enviesada.
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny, align=center, inner sep=2pt},
+    ]
+    \begin{axis}[
+        width=0.78\textwidth, height=2.6cm,
+        xlabel={\tiny parâmetro $w$}, ylabel={\tiny $F_k(w)$},
+        xmin=-3, xmax=3, ymin=0, ymax=10,
+        xtick=\empty, ytick=\empty,
+        legend style={font=\tiny, at={(0.98,0.97)}, anchor=north east, draw=gray!40},
+        every axis plot/.append style={line width=0.8pt, smooth, no markers},
+      ]
+      \addplot[ufamblue,    domain=-3:3] {0.6*(x+1)^2 + 1.5};
+      \addlegendentry{$F_A$ ($w_A^\star = -1$)}
+      \addplot[Brown1!80!black, domain=-3:3] {0.6*(x-1.2)^2 + 1.5};
+      \addlegendentry{$F_B$ ($w_B^\star = +1{,}2$)}
+      \addplot[tomato!80, dashed, domain=-3:3] {0.6*(x+1)^2 + 0.6*(x-1.2)^2/2 + 1.5/2 + 0.6};
+      \addlegendentry{$F$ ($w^\star \approx +0{,}1$) --- \alert{drift}}
+      \addplot[ufamblue, mark=*, only marks] coordinates {(-1, 1.5)};
+      \addplot[Brown1!80!black, mark=*, only marks] coordinates {(1.2, 1.5)};
+      \addplot[tomato!80, mark=*, only marks] coordinates {(0.1, 2.7)};
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{IID}: \emph{Independent and Identically Distributed}.}
+\end{frame}

@@ -1,0 +1,33 @@
+\begin{frame}{AU-AIR II}
+  \framesubtitle{Assinatura quantitativa de assimetria: Dirichlet $\times$ natural por voo}
+  \scriptsize
+  \begin{center}
+    \includegraphics[width=0.95\linewidth]{img/results/skew_map_K8.png}
+  \end{center}
+  \vspace{-0.6em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Dirichlet ($\alpha \in \{0{,}3,\,0{,}5\}$, 3 sementes):}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item Maximiza \emph{label-skew} (KL $\approx 0{,}45$\textendash$0{,}62$).
+      \item \emph{Feature-skew} desprezível ($W_1 \approx 0{,}018$).
+      \item Quantity-skew alto em $\alpha = 0{,}3$ (CoV $\approx 0{,}95$).
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Natural por sessão de voo ($K = 8$, determinístico):}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item \emph{Label-skew} baixo ($\sim 0{,}09$) --- cenas urbanas similares.
+      \item \alert{\emph{Feature-skew} $\sim 6\times$ maior} ($W_1 \approx 0{,}105$
+        sobre \emph{embeddings} YOLOv8n).
+      \item Quantity-skew moderado (CoV $\approx 0{,}55$).
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.3em}
+  \begin{block}{Mensagem central}\footnotesize
+    As duas famílias são \alert{quase ortogonais} no espaço de \emph{skew}.
+    Comparar FedAvg/FedProx/SCAFFOLD nas duas isola a resposta de cada
+    algoritmo a cada \emph{tipo} de heterogeneidade.
+  \end{block}
+\end{frame}

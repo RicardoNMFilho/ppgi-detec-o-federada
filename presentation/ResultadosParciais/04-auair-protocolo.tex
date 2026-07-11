@@ -1,0 +1,34 @@
+\begin{frame}{AU-AIR I}
+  \framesubtitle{Particionamento natural por sessão de voo (K$=$8) e \emph{baseline} Dirichlet}
+  \scriptsize
+  \textbf{Dataset:} 32\,823 \emph{frames} / 131\,977 \emph{boxes} em 8 classes,
+  Parrot Bebop 2 em \alert{8 sessões de voo distintas} ($1920{\times}1080$),
+  \emph{split} $70/15/15$ (semente 42) $=$ 22\,976 / 4\,923 / 4\,924.
+
+  \vspace{0.1em}
+  \begin{center}
+    \includegraphics[width=0.62\linewidth]{img/results/auair_sample.png}
+  \end{center}
+  \vspace{-0.4em}
+
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \textbf{Duas famílias de partição ($K=8$):}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item \alert{\emph{Natural por sessão de voo}}: 1 cliente $=$ 1 missão
+            completa (determinístico, $|\mathcal{D}_k| \in [535, 4\,902]$).
+      \item \emph{Dirichlet} $\alpha \in \{0{,}3,\, 0{,}5\}$, 3 sementes cada
+            ($s \in \{0,1,2\}$) $\Rightarrow$ 6 partições.
+    \end{itemize}
+
+    \column{0.50\textwidth}
+    \textbf{Métrica de assimetria adotada:}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item \emph{Label-skew}: KL média entre marginais de classe por cliente.
+      \item \alert{\emph{Feature-skew}: $W_1$ par-a-par sobre
+        \emph{embeddings} YOLOv8n} (PCA-32), alinhado a
+        \citet{kairouz2021advances}.
+      \item \emph{Quantity-skew}: CoV de $|\mathcal{D}_k|$.
+    \end{itemize}
+  \end{columns}
+\end{frame}

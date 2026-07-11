@@ -1,0 +1,76 @@
+\begin{frame}{Formalização V}
+  \framesubtitle{Particionamento natural por sessão de voo}
+  \footnotesize
+  Este trabalho adota um \alert{particionamento determinístico} alinhado
+  à unidade operacional natural de enxames de VANT: \textbf{cada UAV
+  contribui sua sessão completa de voo}, alinhando a fronteira dos
+  clientes federados à fronteira das missões reais
+  \citep{bozcan2020auair,kairouz2021advances}.
+
+  \vspace{0.4em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Formalização}
+    \[
+      \mathcal{D}_k \;=\; \bigl\{(x_i, y_i, s_i) \in \mathcal{D}_{\text{train}}
+                              : s_i = s_k\bigr\}
+    \]
+    \scriptsize
+    onde $s_i$ identifica a sessão de voo de $x_i$ (extraída do
+    \emph{timestamp} no nome do arquivo AU-AIR
+    \citep{bozcan2020auair}), e $K = |\mathcal{S}| = 8$ sessões
+    distintas.
+
+    \vspace{0.4em}
+    \textbf{Propriedades emergentes}
+    \begin{itemize}\tiny\setlength{\itemsep}{1pt}
+      \item Cada cliente $k$ vê uma \alert{distribuição de cena própria}
+            (\textit{label-skew}).
+      \item Altitude, ângulo e iluminação variam entre sessões
+            (\textit{feature-skew}).
+      \item Volumes desiguais por sessão (\textit{quantity-skew},
+            fator ${\sim}9\times$).
+      \item Os três \textit{skews} emergem \alert{simultaneamente} e
+            \alert{sem injeção sintética}.
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \centering
+    \textbf{Tamanho por cliente ($n_k$ no \emph{split} de treino)}
+    \vspace{0.3em}
+    \begin{tikzpicture}
+      \begin{axis}[
+          width=6.0cm, height=4.0cm,
+          ybar, bar width=0.40cm,
+          xlabel={\tiny cliente $k$ (sessão de voo)},
+          ylabel={\tiny $n_k$ (\emph{frames})},
+          xtick=data,
+          xticklabels={$k_3$,$k_6$,$k_0$,$k_5$,$k_4$,$k_1$,$k_2$,$k_7$},
+          xticklabel style={font=\tiny},
+          yticklabel style={font=\tiny},
+          ymin=0, ymax=5500,
+          grid=major, grid style={dashed, gray!25},
+          enlarge x limits=0.08,
+          axis line style={gray!60, line width=0.4pt},
+        ]
+        \addplot+[ufamblue!85, fill=ufamblue!50, draw=ufamblue!80]
+          coordinates {(1,535)(2,1089)(3,1858)(4,2042)(5,3719)(6,4020)(7,4811)(8,4902)};
+      \end{axis}
+    \end{tikzpicture}
+
+    \vspace{-0.2em}
+    \scriptsize
+    \emph{min} $= 535$ (k$_3$); \emph{max} $= 4\,902$ (k$_7$);
+    razão $\sim 9{:}1$.
+  \end{columns}
+
+  \vspace{0.4em}
+  \begin{alertblock}{Por que essa partição importa para o trabalho}\scriptsize
+    O particionamento natural por voo é \alert{quantitativamente ortogonal}
+    ao Dirichlet sintético no espaço de \emph{skew}
+    (caracterizado em Resultados Parciais via \emph{skew\_map}):
+    captura uma forma de heterogeneidade que a literatura sintética
+    dominada por Dirichlet não reproduz, e fundamenta diretamente as
+    \textbf{QP\textsubscript{1}} e \textbf{QP\textsubscript{2}}.
+  \end{alertblock}
+\end{frame}

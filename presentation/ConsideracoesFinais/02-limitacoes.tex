@@ -1,0 +1,29 @@
+\begin{frame}{Considerações Finais II}
+  \framesubtitle{Limitações de escopo}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{Federação puramente matemática (1 GPU):} avaliação da
+          \emph{estática numérica} da agregação; aspectos sistêmicos
+          (rede, latência, falhas, \emph{dropout} de cliente) ficam
+          fora do escopo.
+
+    \item \textbf{FL\textsuperscript{*} síncrono:} algoritmos assíncronos e
+          variantes \emph{cross-silo} ficam fora do escopo.
+
+    \item \textbf{Heterogeneidade estatística apenas (3 dimensões):}
+          \emph{label-, feature-} e \emph{quantity-skew}; a
+          heterogeneidade de \emph{sistemas} (poder computacional,
+          bateria) não é variável experimental.
+
+    \item \textbf{Privacidade diferencial e ataques adversariais:}
+          reconhecidos como problemas adjacentes, mas não tratados
+          experimentalmente.
+
+    \item \textbf{Escopo algorítmico:} quatro famílias canônicas
+          (FedAvg, FedProx, SCAFFOLD, FedNova e MOON); demais
+          estratégias (FedBN, FedDyn, FedAvgM, Ditto) não são
+          exploradas neste trabalho.
+  \end{itemize}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning}.}
+\end{frame}

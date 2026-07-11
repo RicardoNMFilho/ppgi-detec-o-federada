@@ -1,0 +1,43 @@
+\begin{frame}{Proposta VII}
+  \framesubtitle{Configuração do treinamento federado}
+  \footnotesize
+  \begin{table}\centering
+    \caption{Hiperparâmetros do treinamento federado e ambiente de execução.}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{|l|l|}
+      \hline
+      \textbf{Parâmetro} & \textbf{Valor} \\
+      \hline\hline
+      Número de clientes ($K$)         & 8 (AU-AIR natural por voo); por sequência em VisDrone \\
+      \hline
+      Fração por rodada                & $1{,}0$ (todos os clientes participam) \\
+      \hline
+      Rodadas de comunicação ($R$)     & 10 \\
+      \hline
+      Épocas locais ($E$)              & 15 \\
+      \hline
+      Tamanho do batch ($B$)           & 64 \\
+      \hline
+      Taxa de aprendizado ($\eta$)     & $0{,}01$ com cosine annealing ($\eta_f = 0{,}01\,\eta_0$) \\
+      \hline
+      Otimizador local                 & SGD (\emph{momentum} $0{,}937$, \emph{weight decay} $5\times10^{-4}$) \\
+      \hline
+      Resolução de entrada             & $640 \times 640$ pixels \\
+      \hline
+      Augmentação                      & Mosaic ($p{=}1{,}0$), \emph{flip} horizontal ($p{=}0{,}5$) \\
+      \hline
+      Sementes                         & \emph{split}: $42$; treino: $0$; por \emph{round} $t$: $\text{seed} + 1000 \cdot t$ \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.3em}
+  \footnotesize
+  Configuração alinhada com \citet{quemeneur2024fedpylot} (FedPylot):
+  $E \in \{5, 10, 15\}$ com $R$ proporcional, SGD com cosine annealing.
+
+  \vspace{0.2em}
+  \textbf{Ambiente:} Python $3{,}10$, PyTorch $2{,}3{,}1$+cu121, Ultralytics $8{,}4{,}53$,
+  Flower $1{,}30{,}0$ \quad\textbar\quad
+  \textbf{Hardware:} NVIDIA GTX 1080 Ti 11~GB, 8 CPUs, 62~GB RAM.
+\end{frame}

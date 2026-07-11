@@ -1,0 +1,36 @@
+\begin{frame}{Introdução VI}
+  \framesubtitle{Lacunas na literatura}
+  \footnotesize
+  Mesmo com os trabalhos pioneiros, surveys recentes apontam que a interseção
+  \alert{FL\textsuperscript{*} $+$ detecção $+$ UAV\textsuperscript{*} $+$ heterogeneidade}
+  permanece sub-explorada --- Al-Bataineh et al.\ (2025), 43 estudos;
+  Ye et al.\ (2024), heterogeneidade multinível:
+
+  \vspace{0.4em}
+  \begin{enumerate}\setlength{\itemsep}{4pt}
+    \item \textbf{Datasets genéricos.} Validação predominante em CIFAR-10 / MNIST,
+          que não reproduzem objetos minúsculos, \emph{motion blur} nem variação
+          de altitude.
+    \item \textbf{Skew isolado.} Foco quase exclusivo em \emph{label skew} via
+          partição de Dirichlet, ignorando \emph{feature} e \emph{quantity skew},
+          que são intrínsecos a UAVs heterogêneos operando em sessões de voo
+          distintas.
+    \item \textbf{Classificação $\neq$ detecção.} Praticamente todos os estudos avaliam
+          classificação de imagens; detecção --- a aplicação dominante em
+          monitoramento aéreo --- aparece pontualmente (FL-JSDDC, DroneFL,
+          ForestGuard) e em escopo restrito.
+    \item \textbf{Uma arquitetura por vez.} Quando detecção aparece, vê-se sempre
+          uma única família (YOLO), sem comparação entre paradigmas
+          (\emph{two-stage}, \emph{transformer}, \emph{anchor-free}).
+  \end{enumerate}
+
+  \vspace{0.4em}
+  \begin{center}
+    \alert{Múltiplos \emph{skews} simultâneos $+$ detecção $+$ múltiplas arquiteturas
+    $+$ dados reais de drone permanecem em aberto.}
+  \end{center}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning};\quad
+    \textsuperscript{*}\textbf{UAV}: Veículo Aéreo Não Tripulado.}
+\end{frame}

@@ -1,0 +1,26 @@
+\begin{frame}{Introdução IV}
+  \framesubtitle{O desafio: dados Non-IID\textsuperscript{*} em drones}
+  \textbf{FL pressupõe dados IID\textsuperscript{*}} --- premissa raramente válida em Multi-UAV.
+
+  \vspace{0.3em}
+  \begin{block}{Heterogeneidade inerente}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Sensores distintos} $\Rightarrow$ resoluções variáveis
+      \item \textbf{Altitudes e ângulos de captura} diferentes
+      \item \textbf{Regiões geográficas} distintas (urbano, rural, aquático)
+      \item \textbf{Condições ambientais} (iluminação, intempéries)
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.3em}
+  \begin{alertblock}{Impacto demonstrado}
+    Zhao et al.\ (2018): dados Non-IID causam degradação de até
+    \alert{55\% na acurácia} do modelo global --- fenômeno conhecido como
+    \emph{weight divergence}.
+  \end{alertblock}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{IID}: \emph{Independent and Identically Distributed};\quad
+    \textsuperscript{*}\textbf{Non-IID}: dados não-IID;\quad
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning}.}
+\end{frame}

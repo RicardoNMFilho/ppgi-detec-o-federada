@@ -1,0 +1,36 @@
+\begin{frame}{Síntese dos resultados parciais e submissão ENIAC 2026}
+  \scriptsize
+  \begin{block}{Conjunto submetido ao ENIAC 2026}\footnotesize
+    ``\emph{Aprendizado Federado com Particionamento Natural por Sessão de Voo
+    para Detecção de Objetos em Drones}'' --- revisão \emph{double-anonymous}.
+  \end{block}
+
+  \vspace{0.3em}
+  \textbf{Contribuição empírica:}
+  \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+    \item Particionamento natural por sessão de voo em AU-AIR ($K{=}8$),
+          alinhado à unidade operacional de um enxame.
+    \item \emph{Feature-skew} via $W_1$ sobre \emph{embeddings} YOLOv8n.
+    \item Quase-ortogonalidade Dirichlet $\times$ natural no espaço de
+          \emph{skew} ($\sim 6\times$ em \emph{feature}, $\sim 5\times$
+          menor em \emph{label}).
+  \end{itemize}
+
+  \vspace{0.3em}
+  \textbf{Achados experimentais:}
+  \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+    \item \alert{Hipótese confirmada}: SCAFFOLD lidera o regime natural,
+          $+2{,}16\!\pm\!0{,}23$~pp sobre FedAvg (3 sementes).
+    \item Ordenação muda: Dirichlet $=$ FedProx${>}$FedAvg${\approx}$SCAFFOLD;
+          natural $=$ SCAFFOLD${>}$FedAvg${\approx}$FedProx.
+    \item Perda Dirichlet $\to$ natural cai de $\sim 6{,}5$ para
+          $\sim 4$~pp com o algoritmo correto; \emph{gap} ao teto
+          centralizado $\sim 8$~pp.
+  \end{itemize}
+
+  \vspace{0.3em}
+  \begin{block}{Próximo passo natural}\tiny
+    Avaliar FedBN, MOON, FedDyn, FedNova sobre o mesmo protocolo;
+    estender a outros detectores e ao VisDrone-DET.
+  \end{block}
+\end{frame}

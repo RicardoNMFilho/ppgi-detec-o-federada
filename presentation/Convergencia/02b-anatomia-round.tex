@@ -1,0 +1,65 @@
+\begin{frame}{Formalização III}
+  \framesubtitle{Anatomia de um \emph{round} de comunicação $t$}
+  \footnotesize
+  O protocolo \texttt{FedAvg} \citep{pmlr-v54-mcmahan17a} estrutura cada
+  \emph{round} federado em três fases sequenciais entre servidor e
+  clientes, repetidas por $R$ rounds até a convergência:
+
+  \vspace{0.5em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\scriptsize, align=center, inner sep=2pt},
+      srv/.style={rectangle, rounded corners=3pt, draw=tomato!70!black,
+                  fill=tomato!22, minimum width=2.0cm, minimum height=0.7cm,
+                  font=\scriptsize\bfseries},
+      cli/.style={circle, draw=ufamblue!70!black, fill=ufamblue!18,
+                  minimum size=0.8cm, inner sep=0pt, font=\scriptsize\bfseries},
+      down/.style={->, >=Latex, ufamblue!85, line width=0.7pt},
+      up/.style={->, >=Latex, tomato!75, line width=0.7pt},
+      lbl/.style={font=\tiny\itshape, text=black!65},
+      step/.style={rectangle, rounded corners=2pt, draw=gray!50,
+                   fill=gray!8, minimum width=2.4cm, minimum height=0.85cm,
+                   text width=2.3cm, font=\tiny}
+    ]
+    % Server
+    \node[srv] (s) at (0, 2.3) {Servidor $\mathcal{C}$\\\scriptsize pesos $w_t$};
+
+    % Clients
+    \foreach \i/\x/\cid in {1/-2.5/$k_1$, 2/-0.85/$k_2$, 3/0.85/$k_3$, 4/2.5/$k_4$}{
+      \node[cli] (c\i) at (\x, -0.2) {\cid};
+    }
+
+    % Step (i) broadcast
+    \foreach \i in {1,2,3,4}{
+      \draw[down] (s.south) to[bend right=12] (c\i.north);
+    }
+    \node[lbl, anchor=east, ufamblue!85] at (-3.0, 1.1) {(i) $w_t$};
+
+    % Step (iii) aggregate (upload)
+    \foreach \i in {1,2,3,4}{
+      \draw[up] (c\i.north) to[bend left=14] (s.south);
+    }
+    \node[lbl, anchor=west, tomato!85] at (3.0, 1.1) {(iii) $w_t^k$};
+
+    % Step (ii) local training (loop indicator at each client)
+    \foreach \i in {1,2,3,4}{
+      \draw[->, >=Latex, Green2!80!black, line width=0.6pt]
+        (c\i.south) ..controls +(0,-0.4) and +(0,-0.4).. ([xshift=-2pt]c\i.south);
+    }
+    \node[lbl, anchor=north, Green2!80!black] at (0, -1.1)
+      {(ii) treino local $E$ \emph{epochs}: $w_t^k = w_t - \eta\,\nabla F_k$};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.2em}
+  \scriptsize
+  \textbf{(i)} Servidor envia $w_t$ aos $K$ clientes; \textbf{(ii)} cada
+  cliente faz $E$ \emph{epochs} de SGD sobre $\mathcal{D}_k$;
+  \textbf{(iii)} servidor agrega $w_{t+1} = \sum_k \tfrac{n_k}{n}\, w_t^k$.
+
+  \vspace{0.2em}
+  \textbf{Trade-off central} \citep{kairouz2021advances,wang2021fieldguide}:
+  $R$ alto, $E$ baixo $\Rightarrow$ comunicação frequente, pouco drift;
+  $R$ baixo, $E$ alto $\Rightarrow$ comunicação rara mas drift acumulado
+  prejudica a convergência.
+\end{frame}

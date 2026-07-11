@@ -1,0 +1,37 @@
+\begin{frame}{AU-AIR IV}
+  \framesubtitle{\emph{Baseline} centralizado YOLOv8n: teto não-federado e protocolo}
+  \scriptsize
+  \textbf{Setup}: YOLOv8n (3,0\,M parâmetros) \emph{pretrained} COCO,
+  \emph{split} $70/15/15$ (semente 42), resolução $640{\times}640$, batch 64,
+  SGD lr$\,=\,0{,}01$, \emph{momentum} 0{,}937, 50 \emph{epochs} com
+  \emph{early stopping} (\emph{patience} 100).
+
+  \vspace{0.2em}
+  \begin{center}
+    \includegraphics[width=0.72\linewidth]{img/results/auair_baseline_curves.png}
+  \end{center}
+
+  \vspace{-0.2em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Teto centralizado (\emph{test split}):}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item \alert{mAP@$0{,}5 = 0{,}365$} (referência para o \emph{gap}
+            federado).
+      \item mAP@$0{,}5{:}0{,}95 = 0{,}189$.
+      \item AU-AIR é \emph{naturalmente desbalanceado}: classe \emph{car}
+            concentra $\sim 78\%$ das instâncias.
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Protocolo federado adotado:}
+    \begin{itemize}\tiny\setlength{\itemsep}{0pt}
+      \item $K=8$, $R=10$ \emph{rounds}, $E=15$ \emph{epochs} locais.
+      \item Mesma config local que o centralizado (SGD, batch 64, $640$).
+      \item $w_0$: \emph{head} adaptado de 80 para 8 classes em 1
+            \emph{epoch}, reusado por todos.
+      \item Alinhado a FedPylot \citep{quemeneur2024fedpylot} e
+            FL-JSDDC \citep{yu2026fljsddc}.
+    \end{itemize}
+  \end{columns}
+\end{frame}

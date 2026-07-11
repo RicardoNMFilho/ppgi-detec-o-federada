@@ -1,0 +1,33 @@
+\begin{frame}{Proposta V}
+  \framesubtitle{Algoritmos federados avaliados}
+  \footnotesize
+  \begin{table}\centering
+    \caption{Algoritmos de otimização federada avaliados no estudo, agrupados
+    por família de mitigação.}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+      \hline
+      \textbf{Algoritmo} & \textbf{Família} & \textbf{Mecanismo} \\
+      \hline\hline
+      FedAvg \citep{pmlr-v54-mcmahan17a}    & Baseline              & Média ponderada dos pesos: $w_{t+1} = \sum_k (n_k/n)\,w_t^k$ \\
+      \hline
+      FedProx \citep{li2020fedprox}         & Regularização         & Termo proximal $\tfrac{\mu}{2}\|w - w_t\|^2$ na perda local ($\mu = 0{,}01$) \\
+      \hline
+      SCAFFOLD \citep{karimireddy2020scaffold} & Correção de gradiente & Variáveis de controle $c_k$ (cliente) e $c$ (servidor) cancelam o \emph{drift} via $\langle c - c_k, w \rangle$ \\
+      \hline
+    \end{tabularx}
+  \end{table}
+
+  \vspace{0.4em}
+  \textbf{Três famílias de mitigação canônicas} cobrem o espectro de
+  estratégias propostas para combater o \emph{client-drift}:
+
+  \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+    \item \textbf{Baseline} (FedAvg) — referência sem qualquer mitigação;
+          mede o impacto direto da heterogeneidade.
+    \item \textbf{Regularização} (FedProx) — termo proximal ancora o
+          treino local perto dos pesos globais.
+    \item \textbf{Correção de gradiente} (SCAFFOLD) — variáveis de
+          controle estimam e cancelam o \emph{drift} a cada \emph{round}.
+  \end{itemize}
+\end{frame}
