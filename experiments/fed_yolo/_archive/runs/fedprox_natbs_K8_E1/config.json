@@ -1,0 +1,13 @@
+{
+  "exp": "natural_bysession_K8",
+  "rounds": 50,
+  "local_epochs": 1,
+  "batch": 64,
+  "imgsz": 640,
+  "base_model": "/home/ricardo.filho/workspace/ppgi-detec-o-federada/Experimentos/fed_yolo/yolov8n_auair_init.pt",
+  "eval_on": "val",
+  "seed": 0,
+  "n_clients": 8,
+  "algorithm": "fedprox",
+  "mu": 0.01
+}

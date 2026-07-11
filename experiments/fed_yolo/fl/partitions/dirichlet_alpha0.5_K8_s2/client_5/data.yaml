@@ -1,0 +1,15 @@
+# Cliente 5 — dirichlet_alpha0.5_K8_s2
+# Regenerado após reorganização: train.txt agora em experiments/data/auair/partitions/
+path: /home/ricardo.filho/workspace/ppgi-detec-o-federada/experiments/data/auair/partitions/dirichlet_alpha0.5_K8_s2/client_5
+train: /home/ricardo.filho/workspace/ppgi-detec-o-federada/experiments/data/auair/partitions/dirichlet_alpha0.5_K8_s2/client_5/train.txt
+val:   /home/ricardo.filho/workspace/ppgi-detec-o-federada/experiments/data/auair/val.txt
+test:  /home/ricardo.filho/workspace/ppgi-detec-o-federada/experiments/data/auair/test.txt
+names:
+  0: Human
+  1: Car
+  2: Truck
+  3: Van
+  4: Motorbike
+  5: Bicycle
+  6: Bus
+  7: Trailer

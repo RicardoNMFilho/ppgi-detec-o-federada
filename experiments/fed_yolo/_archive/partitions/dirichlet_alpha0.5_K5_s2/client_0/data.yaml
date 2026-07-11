@@ -1,0 +1,14 @@
+# Cliente 0 — dirichlet_alpha0.5_K5_s2
+path: /home/ricardo/Documents/ppgi/experiments/fed_yolo/fl/partitions/dirichlet_alpha0.5_K5_s2/client_0
+train: /home/ricardo/Documents/ppgi/experiments/fed_yolo/fl/partitions/dirichlet_alpha0.5_K5_s2/client_0/train.txt
+val:   /home/ricardo/Documents/ppgi/experiments/fed_yolo/data/auair/val.txt
+test:  /home/ricardo/Documents/ppgi/experiments/fed_yolo/data/auair/test.txt
+names:
+  0: Human
+  1: Car
+  2: Truck
+  3: Van
+  4: Motorbike
+  5: Bicycle
+  6: Bus
+  7: Trailer
