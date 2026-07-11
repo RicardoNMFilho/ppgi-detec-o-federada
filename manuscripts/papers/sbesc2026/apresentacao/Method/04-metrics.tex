@@ -1,0 +1,21 @@
+\begin{frame}{Metrics}
+  \begin{block}{Three skew dimensions (per partition)}\small
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Label-skew} --- mean KL between each client's class marginal
+        and the global one:
+        $\displaystyle \frac{1}{K}\sum_k D_{\mathrm{KL}}\!\big(P_k(y)\,\|\,P(y)\big)$.
+      \item \textbf{Feature-skew} --- mean pairwise Wasserstein-1 ($W_1$)
+        between clients' image-embedding distributions (YOLOv8-nano backbone,
+        PCA to 32 dimensions).
+      \item \textbf{Quantity-skew} --- coefficient of variation of client sizes:
+        $\mathrm{CoV}=\sigma(|\mathcal{D}_k|)\,/\,\mu(|\mathcal{D}_k|)$.
+    \end{itemize}
+  \end{block}
+  \vspace{0.3em}
+  \begin{block}{Detection performance}\small
+    \textbf{mAP@0.5} across rounds (peak, final); precision / recall; all
+    against the \textbf{centralized ceiling} (mAP@0.5 $=0.365$).
+  \end{block}
+  \acrofoot{*KL: Kullback--Leibler; \; *$W_1$: Wasserstein-1;
+    \; *CoV: coefficient of variation; \; *mAP: mean Average Precision.}
+\end{frame}

@@ -1,0 +1,19 @@
+\begin{frame}{Dataset --- AU-AIR}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{itemize}\small\setlength{\itemsep}{3pt}
+      \item \textbf{AU-AIR}: real aerial drone dataset, top-view urban traffic.
+      \item $32{,}823$ frames, $1920\times1080$, \textbf{8 classes}, with
+        synchronous \textbf{GPS/IMU/altitude} telemetry.
+      \item Converted to YOLO, split \textbf{70/15/15} (seed 42):
+        $22{,}976 / 4{,}923 / 4{,}924$ frames.
+      \item \textbf{8 flight sessions} --- the basis for the natural
+        partition (1 session = 1 client).
+      \item Per-client sizes $535$--$4{,}902$ frames ($\approx 9\times$).
+    \end{itemize}
+    \column{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{auair_dataset}\\
+    {\tiny AU-AIR frame with ground-truth boxes: dozens of small vehicles.}
+  \end{columns}
+\end{frame}

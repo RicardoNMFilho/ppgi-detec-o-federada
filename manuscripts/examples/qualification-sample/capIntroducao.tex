@@ -1,0 +1,232 @@
+\chapter{Introduction}\label{cap:intro}
+
+The Traveling Salesman Problem (TSP) is a well-known combinatorial optimization problem that
+ seeks to determine the shortest possible route to visit a given set of cities exactly
+  once and 
+ return to the origin city \citep{cook2011traveling,junger1995traveling}. A relative new 
+ variation of this problem is the Traveling Salesman Problem with release dates (TSP-rd) \citep{archetti2015complexity}.
+ In this problem we name an origin city as depot. Each city has an associated release date, which is the earliest time that
+  the tour containing this city can begin. From this constraint, it is possible that the solution could be composed by several
+   tours beginning and ending at depot.
+   
+  The goal is to find tours with minimum cost that respects the release dates of each city, ensuring that 
+  the salesman does not depart to any city before its release date, and pass throw all cities. The TSP-rd adds a layer of 
+  complexity to the classic
+   TSP by incorporating temporal constraints, making it significantly more challenging to solve. 
+   
+   For example, if we want to minimize the total time to complete all the visitations. It might be better to split into two 
+   routes and visit a set of cities further away that are available quickly and
+    then visit nearby cities that will only be available to visit some time later. It can be better than wait until all cities
+     become
+     available. So, the problem is not only to find the shortest tour but also to schedule the visits in a way that aligns
+      with the release dates. 
+   
+   Both the TSP and the TSP-rd are NP-Hard problems where TSP are special case of TSP-rd when the release
+    dates of all cities are equal.  
+ 
+ 
+Usually, the TSP is modeled as a graph $G = (V,E)$, where each city is represented by a vertex $v \in V$ and each edge
+ $\{u,v\}$ represents a road between cities $u$ and $v$. Each edge has a length $d_{uv}$, which is the distance between cities.
+ Then, the graph problem is to determine the Hamiltonian Cycle with minimum cost.
+
+ Although two cities may not have a direct road connecting them, if the input graph $G = (V,E)$ is not a complete
+  one, the normal approach in the literature is transforming it in a complete graph $K = (V,E')$
+on the same vertex set, where each edge $\{u,v\} \in E'$  has the cost the shortest path from $u$ to $v$ in the original 
+graph $G$ \citep{hargrave1962relation}. 
+
+
+Then, it is possible to transform any graph into a complete graph and then solve the TSP 
+using metaheuristics or exact methods (as several proposed in literature), however such transformation can discard potentially 
+polynomial-time solutions inherent to the original graph structure. This loss is 
+  particularly significant when the original graph has characteristics that allow for easier or faster solutions.
+
+  Solving the TSP and its variants for specific classes of graphs has significant practical 
+  implications mainly in routing systems.  
+  In grid graphs (e.g., Manhattan-like city layouts), it models delivery routes in urban grids. 
+  The same for cycle graphs (e.g., circular road systems).  Other examples can be Caterpillar graphs,
+   with a central path and branches, applied to road networks with side streets, such as highways 
+   with exits. It can also be seen as a path if it is not necessary to enter the exits.
+   The Figure~\ref{fig:urban_patterns} illustrate the examples.
+ 
+   \begin{figure}[h!]
+     \centering
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=0.7\textwidth,height=4cm]{fig/bejin_cycle.png}
+         \caption{Beijing Cycle}
+         \label{fig:bejin_cycle}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=0.9\textwidth,height=4cm]{fig/barcelona-grid.jpeg}
+         \caption{Barcelona Grid}
+         \label{fig:barcelona_grid}
+     \end{subfigure}
+     
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=\textwidth,height=4cm]{fig/mpu_caterpillar.png}
+         \caption{Caterpillar (or even a Path) graph formed on road in Amazon rainforest}
+         \label{fig:mpu_caterpillar}
+     \end{subfigure}
+     \caption{Examples of possible GTSP applications in specific graph classes.}
+     \label{fig:urban_patterns}
+ \end{figure}
+
+
+The approach of solving the TSP directly on the original graph, without converting it into a complete one,
+ is referred to as the Graphical Traveling Salesman Problem (GTSP) in order to differentiate from classical TSP.
+ Some works have already used this approach, is the case of \citet{cornuejols1983halin} and \citet{ratliff1983order}.
+
+
+In this dissertation, we address the Graphical Traveling Salesman Problem with release dates (GTSP-rd), which is a variation of TSP-rd 
+where the problem is solved directly on the given graph, just like GTSP. Following the approach taken by previous works on GTSP,
+ a natural question arises for GTSP-rd: for which classes of graphs does the GTSP-rd admit a polynomial-time solution?
+
+Without explicitly naming the problem as GTSP-rd, \citet{archetti2015complexity} and \citet{reyes2018complexity} have already 
+proposed polynomial-time algorithms for this problem in the graph classes of paths and stars. These two works form the starting 
+point of our research. With the paths already solved in polynomial-time, we are interested in graph classes whose we can build
+with paths as main structural components. Here, we refer to
+ these graphs as \textbf{Path-like graphs}. Examples of such graphs include paths, cycles (closed paths), trees like 
+ caterpillars and lobsters (where the central structure of the graph is a path), and subdivided stars (trees with a central 
+ vertex from which multiple paths emanate).
+
+ 
+\section{Research Question and Goals}
+ 
+ The central \textbf{research question} is: \textbf{Can better asymptotic upper bounds be achieved for the GTSP-rd in Path-like graphs?}
+ 
+ The \textbf{principal goal} of this research is to \textbf{propose algorithms with lower asymptotic computational complexity for solving the Graphical 
+ Traveling
+  Salesman Problem with Release Dates (GTSP-rd) on Path-like graphs}. This includes both cases where 
+  polynomial-time algorithms are known and cases where the problem remains computationally intractable. The \textbf{secondary goals} are:
+ 
+ 
+ \begin{itemize}  
+   \item Investigate and characterize the structural properties of Path-like graphs that enable the development of polynomial-time 
+   algorithms for GTSP-rd.  
+   \item Provide formal proofs of optimality for the proposed algorithms, ensuring their correctness and exactness in solving GTSP-rd.
+   \item Provide complexity analysis for the proposed algorithms, giving its respective asymptotic upper bound in big-O notation. 
+ \end{itemize}  
+
+
+\section{Methodology} 
+
+
+This work is a theoretical study in Computer Science, focusing on algorithm design, computational complexity, and graph theory, with 
+applications to routing and scheduling problems. It is a \textbf{basic research}, as it aims to advance fundamental
+ knowledge by exploring the underlying principles of computational complexity and algorithm design for the Graphical Traveling Salesman 
+ Problem with release dates (GTSP-rd). 
+
+In terms of its objective, the research is \textbf{explanatory}, 
+ as it seeks to explain why certain structural properties of Path-like graphs influence the computational complexity of GTSP-rd. By 
+ providing insights into the relationships between graph structures and algorithmic complexity.
+ 
+In terms of its approach, the research adopts a \textbf{qualitative approach}, involving the development of mathematical formalization, 
+modeling, and algorithms that are evaluated using the asymptotic time complexity, and classifying the algorithms in 
+categories.
+
+ The tools employed in this research are primarily theoretical, including graph theory, recursion, recurrence relations, and dynamic 
+ programming for developing the algorithms. For the analysis, big-O notation, complexity theory, and formal proof systems were also 
+ utilized. Additionally, LaTeX was used for documenting the findings.
+
+
+
+
+% \subsection{Methodological Procedures}
+
+The methodological procedures of this work were defined to achieve the main and secondary objectives. 
+The methodological steps adopted are described below:
+       
+\begin{itemize}
+        
+    \item \textbf{Literature Review}: realize a comprehensive review of published
+        research on the GTSP-rd, GTSP, and related problems. The objective is to
+    identify existing algorithms, analyze their complexities, and explore the
+        approaches employed in previous works. 
+    
+    \item \textbf{Analysis of GTSP-rd Properties}: study of properties as scheduling, density, connectivity, and explore how they can impact on 
+    the hardness of GTSP-rd. It involves analyze particular cases and graph classes.
+    
+    \item \textbf{Analysis and Improvement of Existing Algorithms}: review 
+    existing algorithms to GTSP-rd, analyze its asymptotic complexities, 
+    approaches and limitations.
+    Propose improvements to algorithms, providing better lower bounds to graph 
+    classes already addressed in literature.      
+    
+    \item \textbf{Selection of Graph Classes}: explore different graph classes like path, cycle, star, subdivided star, tree, and verify if its structural properties
+    such that connectivity, cycles and subgraphs can be used to solve the GTSP-rd.
+    The objective is identifying graph classes which the GTSP-rd could be solved in 
+    polynomial time.
+
+    \item \textbf{Proofs for the Proposed Algorithms}: provide proofs of complexity and correctness for the algorithms 
+    proposed to solve the GTSP-rd in any investigated graph class.   
+
+    \item \textbf{Elaboration of Articles and Participation in Scientific Events}: prepare and submit research articles about the research results.
+     Participate in relevant scientific events, workshops, and conferences to present findings, exchange ideas with other researchers, and gather feedback to refine the work.
+    
+     \item \textbf{Documentation and Writing}: document all the research process, 
+    the algorithms, proofs, and analysis. Write the dissertation text, 
+    and articles to disseminate the results.
+
+\end{itemize}
+
+
+% \subsection{Schedule}
+
+
+The following schedule (Table \ref{table:sche}) shows the plans to conclude this research work until the dissertation defense in the time of
+ approximately 4 months: 
+
+\vspace{-0.5em}
+
+\begin{table}[H]
+ 
+        \caption{Research activity schedule.}\label{table:sche}
+        \hspace*{-4em} 
+        \begin{tabular}{|l|cc|cccc|ccc|}
+            \hline
+            \multicolumn{1}{|c|}{\multirow{2}{*}{\textbf{Activities}}}     & \multicolumn{2}{c|}{\textbf{2023}}             & \multicolumn{4}{c|}{\textbf{2024}}                                                                                                        & \multicolumn{3}{c|}{\textbf{2025}}                                  \\ \cline{2-10} 
+            \multicolumn{1}{|c|}{}                                         & \multicolumn{1}{c|}{\textbf{Q3}*} & \textbf{Q4} & \multicolumn{1}{c|}{\textbf{Q1}} & \multicolumn{1}{l|}{\textbf{Q2}} & \multicolumn{1}{l|}{\textbf{Q3}} & \multicolumn{1}{l|}{\textbf{Q4}} & \multicolumn{1}{l|}{\textbf{Q1}} & \multicolumn{1}{l|}{\textbf{Q2}} & \multicolumn{1}{l|}{\textbf{Q3}*} \\ \hline
+            Complete Mandatory and Optional Subjects                       & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{}}   & \textbf{}                        & \multicolumn{1}{c|}{\textbf{}}   & \multicolumn{1}{c|}{\textbf{}} & \textbf{}                        \\ \hline
+            Periodic Meeting with Supervisor                               & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{\textbf{X}}}   &  \textbf{X}                        & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}} & \textbf{}                        \\ \hline
+            Literature Review                                              & \multicolumn{1}{c|}{\textbf{}}   & \textbf{X}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{}}   & \textbf{}                        & \multicolumn{1}{c|}{\textbf{}}   & \multicolumn{1}{c|}{\textbf{}}      & \textbf{}                  \\ \hline
+            Analysis of Structural Properties of GTSP-rd                   & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{X}}   & \textbf{X}                       & \multicolumn{1}{c|}{\textbf{X}}  &  \multicolumn{1}{c|}{\textbf{X}}         & \textbf{}        \\ \hline
+            Analysis and Improvement of Existing Algorithms                & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}  &                                  & \multicolumn{1}{c|}{}            &    \multicolumn{1}{c|}{\textbf{}}      & \textbf{} \\ \hline
+            Selection of Graph Classes     & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}                       & \multicolumn{1}{c|}{}            &             \multicolumn{1}{c|}{\textbf{}}                    & \textbf{} \\ \hline
+            Preparation of Articles and Participation in Events & \multicolumn{1}{c|}{}            &        \textbf{X}    & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}}  & \textbf{X}                       & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}} & \textbf{X}                       \\ \hline
+            Dissertation Writing                                           & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{\textbf{}}            & \multicolumn{1}{c|}{\textbf{X}}            &     \textbf{X}                             & \multicolumn{1}{c|}{\textbf{X}}  & \multicolumn{1}{c|}{\textbf{X}}& \textbf{X}                       \\ \hline
+            Qualification Exam and Dissertation Presentation               & \multicolumn{1}{c|}{}            &             & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            & \multicolumn{1}{c|}{}            &                                  & \multicolumn{1}{c|}{\textbf{X}}   & \multicolumn{1}{c|}{\textbf{X}}             & \textbf{X}          \\ \hline
+            \end{tabular}
+
+  
+\end{table}
+
+\vspace{-2em}
+
+{\footnotesize\textbf{*} The beginning of this master work was in the August 2023, and final prevision is in August 2025.}
+
+\section{Partial Results and Text Organization}
+
+As part of the master dissertation's \textbf{partial results}, we:
+
+\begin{itemize}
+  \item Compiled the results on the Graphical Traveling Salesman Problem and formalized the variant of the Graphical Traveling Salesman Problem with Release Dates (GTSP-rd).
+  \item Presented improvements to existing dynamic programming algorithms for GTSP-rd when the objective is to minimize the total completion time, including an \( O(n) \) solution for paths with the depot at the extremity and an \( O(n^2) \) solution for paths with the depot located arbitrarily at any vertex.
+  \item Improved algorithms for GTSP-rd when the objective is to minimize the total distance traveled, proposing an \( O(n \log n) \) solution for paths with the depot at an extremity and an \( O(n^2 \log n) \) solution for arbitrary paths.
+\end{itemize}
+
+
+
+
+
+The remainder of this dissertation is organized as follows: Chapter \ref{cap:fundamentos} introduces the foundational concepts used
+ throughout the text. Chapter \ref{cap:definition} provides a formal definition of the Graphical Traveling Salesman Problem 
+ with release dates (GTSP-rd) and review previous works on this topic. 
+Chapter \ref{cap:results} presents the partial results obtained. 
+  Finally, Chapter \ref{cap:next_steps} outlines the concluding remarks.
+
+
+
+

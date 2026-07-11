@@ -1,0 +1,23 @@
+\chapter{Considerações Finais}\label{cap:conclusion}
+
+Este documento apresentou a proposta de pesquisa para a dissertação de mestrado. O objetivo é analisar o impacto da heterogeneidade estatística composta sobre a convergência de algoritmos de Aprendizado Federado aplicados à detecção de objetos em sistemas Multi-UAV, identificando combinações que mitigam \emph{client drift} e estabelecendo critérios quantitativos para decidir entre federação e treinamento local por cliente. As contribuições esperadas, a partir das lacunas identificadas na Seção~\ref{sec:related_work} e dos objetivos da Seção~\ref{cap:intro}, são:
+
+\begin{enumerate}[(i)]
+    \item uma \textbf{avaliação comparativa de FedAvg, FedProx e SCAFFOLD} sobre dados reais de UAV (AU-AIR e VisDrone) com YOLOv8-nano, contrastando particionamento Dirichlet sintético e natural por sessão de voo;
+    \item uma estratégia de \textbf{particionamento natural por sessão de voo} (1 drone por cliente), ortogonal ao Dirichlet sintético no espaço de assimetria (Seção~\ref{sec:res_auair_part});
+    \item um \textbf{baseline de treinamento local por cliente} (sem agregação federada) sistematicamente contrastado contra o modelo global. Esse contraste identifica o limiar a partir do qual o Aprendizado Federado deixa de superar o treinamento local, ponto principal da \textbf{QP2};
+    \item uma \textbf{caracterização quantitativa} das três dimensões de heterogeneidade (assimetrias de rótulos, características e quantidade) com métricas alinhadas à literatura federada: KL para distribuições marginais de classe, Wasserstein-1 sobre \textit{embeddings} do \textit{backbone} para características, e CoV para quantidade; e
+    \item \textbf{recomendações práticas} relacionando o perfil de heterogeneidade do cenário ao algoritmo federado mais adequado ou à decisão de treinar localmente.
+\end{enumerate}
+
+A pesquisa delimita-se à análise algorítmica e de dados no contexto federado, abstraindo o comportamento físico e cinemático dos drones, os efeitos de latência e perda de pacotes na comunicação real e a heterogeneidade de modelos. Todos os clientes usam a mesma arquitetura por execução experimental. Essas dimensões constituem direções promissoras para trabalhos futuros.
+
+A bateria 3-via (FedAvg/FedProx/SCAFFOLD) \textit{cross-regime} sobre AU-AIR ($K=8$, partição natural por voo e Dirichlet $\alpha=0{,}5$) foi concluída e submetida ao ENIAC 2026 em 28 de maio de 2026 (Seção~\ref{sec:res_auair}). As atividades seguintes à qualificação compreendem (i)~avaliação de algoritmos do estado da arte para \textit{feature-skew} (FedBN, MOON, FedDyn, FedNova) sobre o mesmo protocolo \textit{cross-regime}; (ii)~execução do \textit{baseline} \textit{local-only} por cliente para responder à \textbf{QP2}; (iii)~execução dos cenários sobre AU-AIR e VisDrone nos regimes Dirichlet e natural, conforme o Capítulo~\ref{cap:proposal}; (iv)~integração e bateria com YOLOv5s, Faster R-CNN e RT-DETR; (v)~análise da correlação entre as três dimensões de assimetria e a degradação observada; e (vi)~redação da dissertação final.
+
+Ao término dessas atividades, espera-se demonstrar empiricamente que a escolha do algoritmo de agregação federada deve ser guiada pelo perfil de heterogeneidade do cenário, e não transferida diretamente de bancadas sintéticas de classificação, além de oferecer um critério objetivo para decidir entre federar e treinar localmente em sistemas Multi-UAV.
+
+\section*{Agradecimentos}
+
+Esta pesquisa foi parcialmente financiada pela Coordenação de Aperfeiçoamento de Pessoal de Nível Superior -- Brasil (CAPES-PROEX) -- Código de Financiamento 001, pelo Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq) e pela Fundação de Amparo à Pesquisa do Estado do Amazonas (FAPEAM), por meio do projeto POSGRAD 2024--2025.
+
+Os autores fazem parte do grupo de pesquisa Algoritmos, Otimização e Complexidade Computacional (ALGOX) do CNPq, vinculado ao Programa de Pós-Graduação em Informática (PPGI), IComp/UFAM.

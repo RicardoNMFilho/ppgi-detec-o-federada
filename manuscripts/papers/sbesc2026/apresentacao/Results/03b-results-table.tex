@@ -1,0 +1,37 @@
+\begin{frame}{Result 2 --- full comparison}
+  \centering
+  {\small Mean $\pm$ std over 3 seeds ($K=8$, $R=10$, $E=15$).
+  \textbf{Bold = best per row.}}
+  \vspace{0.5em}
+
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Metric} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD}\\
+    \midrule
+    \multicolumn{4}{@{}l}{\cellcolor[gray]{0.9}\textit{Natural by flight session}}\\
+    Peak mAP@.5  & $.256\pm.002$ & $.257\pm.004$ & $\mathbf{.278\pm.005}$\\
+    Final mAP@.5 & $.255\pm.002$ & $.254\pm.002$ & $\mathbf{.277\pm.003}$\\
+    Prec./Recall & $.281/.372$   & $\mathbf{.299}/.371$ & $.295/\mathbf{.411}$\\
+    \midrule
+    \multicolumn{4}{@{}l}{\cellcolor[gray]{0.9}\textit{Dirichlet $\alpha=0.5$}}\\
+    Peak mAP@.5  & $.324\pm.002$ & $\mathbf{.326\pm.003}$ & $.318\pm.005$\\
+    Final mAP@.5 & $.320\pm.001$ & $\mathbf{.323\pm.003}$ & $.317\pm.006$\\
+    Prec./Recall & $.369/.401$   & $.373/\mathbf{.408}$ & $\mathbf{.378}/.399$\\
+    \midrule
+    \multicolumn{4}{@{}l}{\cellcolor[gray]{0.9}\textit{Dirichlet $\alpha=0.3$}}\\
+    Peak mAP@.5  & $\mathbf{.330\pm.003}$ & $.327\pm.007$ & $.300\pm.017$\\
+    Final mAP@.5 & $.323\pm.005$ & $\mathbf{.323\pm.005}$ & $.281\pm.035$\\
+    Prec./Recall & $.381/\mathbf{.404}$ & $\mathbf{.385}/.397$ & $.333/.368$\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  \begin{itemize}\footnotesize
+    \item SCAFFOLD leads \textbf{natural} ($+2.16\pm0.23$~pp over FedAvg),
+      matches FedAvg at \textbf{Dir.\,0.5}, and \textbf{degrades} at
+      \textbf{Dir.\,0.3} (final $.281$, seed std $\sim6\times$ larger).
+  \end{itemize}
+\end{frame}

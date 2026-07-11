@@ -1,0 +1,40 @@
+\begin{frame}{Related work --- how this differs}
+  \small
+  Prior FL work treats heterogeneity mostly as \textbf{synthetic label-skew},
+  and federated detection stays on \textbf{ground vehicles}.
+  \vspace{0.5em}
+  \begin{center}\scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{|l|l|l|c|}
+      \hline
+      \textbf{Work} & \textbf{Skew} & \textbf{Dataset} & \textbf{Real drone}\\
+      \hline\hline
+      \multicolumn{4}{|l|}{\textit{Federated classification (synthetic)}}\\
+      \hline
+      Li et al. & Dirichlet & CIFAR-10 & No\\
+      \hline
+      Tang et al. & Dirichlet & Synthetic (UAV) & No\\
+      \hline
+      Yang et al. & Dirichlet & Synthetic (UAV) & No\\
+      \hline\hline
+      \multicolumn{4}{|l|}{\textit{Federated detection (ground)}}\\
+      \hline
+      FedVision & --- & Own (smart city) & No\\
+      \hline
+      FedPylot & Dir.+natural & KITTI, nuImages & No\\
+      \hline
+      Cherukuri et al. & Dirichlet & KITTI, BDD & No\\
+      \hline\hline
+      \multicolumn{4}{|l|}{\textit{Federated detection (aerial / drone)}}\\
+      \hline
+      FL-JSDDC & Label & VisDrone & Yes\\
+      \hline
+      \rowcolor{ufamblue!15}\textbf{This work} & \textbf{Dir.+natural} & \textbf{AU-AIR} & \textbf{Yes}\\
+      \hline
+    \end{tabular}
+  \end{center}
+  \vspace{0.3em}
+  \centering\textbf{Gap:} real drone data, natural per-flight heterogeneity,
+  and SCAFFOLD --- none of the prior works cover all three.
+\end{frame}

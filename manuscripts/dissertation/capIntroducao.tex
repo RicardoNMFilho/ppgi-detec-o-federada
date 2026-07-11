@@ -1,0 +1,65 @@
+\chapter{Introdução}\label{cap:intro}
+
+Os Veículos Aéreos Não Tripulados (UAVs), ou drones, deixaram de ser plataformas experimentais e hoje operam em agricultura de precisão, monitoramento ambiental, logística, segurança pública e resposta a desastres \citep{Gupta2016}. Operados em rede, formam sistemas Multi-UAV que cobrem áreas extensas e executam missões em paralelo \citep{Bekmezci2013}, conectados por uma \textit{Flying Ad-Hoc Network} (FANET) de banda escassa e conectividade intermitente. Cada drone embarca sensores ópticos e poder computacional próprio, sob restrições de Tamanho, Peso e Potência (\textit{Size, Weight and Power}, SWaP) \citep{lim2020flmobileedge}.
+
+A forma padrão de treinar detectores nesse contexto seria centralizar todo o vídeo capturado em um servidor externo, como no aprendizado profundo convencional. Esse regime, porém, não acompanha a operação de uma frota. A banda em FANETs raramente ultrapassa $50$~Mbps \citep{Bekmezci2013}, enquanto uma única missão produz dezenas de gigabytes de vídeo, e a conectividade é intermitente, comprometida por mobilidade e obstrução de linha de visada. O conteúdo capturado é, em muitos casos, sensível do ponto de vista regulatório (vigilância urbana, fiscalização ambiental) ou de soberania (operações militares, monitoramento de fronteiras), o que restringe o compartilhamento direto. Parte das missões ainda ocorre em regiões remotas, onde a conexão com servidores externos é cara, instável ou inexistente.
+
+Diante desse regime, o Aprendizado Federado (\textit{Federated Learning}, FL), introduzido por \citet{pmlr-v54-mcmahan17a}, surge como a alternativa viável: cada cliente treina localmente sobre os próprios dados e envia ao servidor apenas as atualizações do modelo, agregadas sem que as imagens brutas sejam acessadas \citep{kairouz2021advances}. Em Multi-UAV, o FL capitaliza a experiência coletiva da frota dentro do orçamento de comunicação disponível. Sua eficácia, contudo, depende de uma condição raramente satisfeita em enxames de drones: a homogeneidade dos dados entre clientes \citep{li2020flchallenges}.
+
+A heterogeneidade entre drones não é eventual, é estrutural. Drones de fabricantes e gerações distintas (por exemplo, DJI Mavic, Parrot Bebop) capturam sob resoluções, geometrias e perfis fotométricos diferentes; cada sessão de voo cobre rotas, altitudes e horários particulares, e cada drone observa uma fração não representativa do mundo. Essa violação da premissa de dados independentes e identicamente distribuídos (IID) degrada a convergência da otimização federada: \citet{zhao2018noniid} mostram, em redes convencionais, queda de até $55\%$ na acurácia do modelo global, fenômeno conhecido como \textit{weight divergence}.
+
+A literatura federada responde a essa degradação com algoritmos que contêm a divergência entre clientes, mas por dois caminhos que não se encontram. De um lado, os algoritmos canônicos (FedAvg, FedProx, SCAFFOLD, entre outros) foram concebidos e validados sobre classificação em datasets sintéticos (CIFAR-10, MNIST), quase sempre sob um único tipo de assimetria por vez. De outro, os poucos \textit{frameworks} de detecção federada existentes evitam o problema da heterogeneidade ou tratam apenas a assimetria de rótulos, em domínios veiculares terrestres. A combinação que de fato importa em Multi-UAV, a detecção sob assimetrias de rótulos, características e quantidade atuando simultaneamente e com dados nativos de drones, permanece sem avaliação sistemática; o Capítulo~\ref{cap:definition} detalha esses dois caminhos e posiciona o trabalho na lacuna que eles deixam. Resta, assim, a pergunta que motiva este trabalho: sob a heterogeneidade que uma frota real produz, o Aprendizado Federado ainda compensa o custo de coordenação, e que algoritmo de agregação sustenta essa vantagem?
+
+\section{Motivação e Justificativa}
+
+A heterogeneidade em Multi-UAV manifesta-se em duas frentes. Uma é a heterogeneidade de sistemas: variações em bateria, processamento (por exemplo, NVIDIA Jetson Nano \emph{vs.} Orin) e largura de banda disponível para transmissão dos pesos do modelo. A outra é a heterogeneidade de dados (estatística): sensores ópticos distintos, altitudes de voo, ângulos de captura e condições ambientais produzem distribuições não-IID entre clientes. Este trabalho concentra-se na segunda, por ser ela a fonte direta da perda de convergência observada nos algoritmos federados.
+
+A heterogeneidade estatística contraria a premissa de que os dados locais são amostras representativas da distribuição global. Em Multi-UAV essa violação ocorre simultaneamente em três dimensões: um drone que monitora uma rodovia captura predominantemente veículos (assimetria de rótulos); um drone em zona rural observa texturas e fundos distintos dos urbanos (assimetria de características); missões de duração e taxa de amostragem distintas produzem volumes desiguais de dados (assimetria de quantidade). Apesar de essa coexistência ser a regra, a literatura federada raramente a avalia em conjunto, e revisões sistemáticas recentes \citep{Al-Bataineh2025-ec, ye2024heterogeneousfl, zhang2024fluavswarms} identificam três lacunas persistentes:
+
+\begin{enumerate}
+    \item \textbf{Datasets genéricos:} predominam validações sobre CIFAR-10 e MNIST, que não reproduzem nuances visuais de drones como objetos minúsculos, oclusão, \textit{motion blur} e variação de altitude.
+
+    \item \textbf{Assimetria isolada:} a heterogeneidade é avaliada quase sempre como assimetria de rótulos, ignorando características e quantidade, intrínsecos a UAVs operando em sessões de voo distintas.
+
+    \item \textbf{Classificação em vez de detecção:} a tarefa avaliada é, em geral, classificação, e não detecção, que combina classificação com regressão espacial e é a aplicação dominante em vigilância aérea.
+\end{enumerate}
+
+Este trabalho propõe uma investigação sistemática do Aprendizado Federado sob os três padrões de assimetria atuando simultaneamente, com foco no impacto combinado sobre a convergência e o desempenho de detectores treinados federadamente. Para preservar fidelidade aos cenários operacionais reais, são adotados os datasets aéreos AU-AIR \citep{bozcan2020auair} e VisDrone \citep{zhu2021detection} no lugar de simulações sintéticas. A contribuição metodológica do trabalho é o particionamento natural por sessão de voo: cada cliente federado corresponde a um drone que contribui sua sessão completa de captura.
+
+Os resultados parciais (Seção~\ref{sec:res_auair_part}) mostram que essa partição é ortogonal ao Dirichlet sintético: o Dirichlet maximiza assimetria de rótulos com assimetria de características desprezível, e a partição natural inverte o padrão, atingindo Wasserstein-1 no espaço de \textit{embeddings} cerca de $6\times$ maior. Esse contraste captura a forma de heterogeneidade que a literatura sintética dominante não reproduz. O escopo limita-se à análise algorítmica e de dados no contexto federado, abstraindo o comportamento físico e cinemático dos drones, para isolar o efeito da heterogeneidade visual sobre a convergência. Esse recorte define o que a pesquisa pode responder e enquadra as questões formuladas a seguir.
+
+\section{Questão de Pesquisa e Objetivos}
+
+A lacuna identificada traduz-se em uma \textbf{questão de pesquisa central}:
+
+\begin{quote}
+\textit{O Aprendizado Federado é uma estratégia de treinamento vantajosa para a detecção de objetos em sistemas Multi-UAV quando a heterogeneidade dos dados emerge de sessões de voo reais, e não de partições sintéticas?}
+\end{quote}
+
+A questão envolve duas decisões distintas, que algoritmo de agregação empregar e se federar de fato compensa, e por isso desdobra-se em duas \textbf{questões específicas (QP)}. Ambas ancoram-se no particionamento natural por sessão de voo, em que cada cliente é um drone que contribui com sua sessão completa de captura, e no contraste com o treinamento local isolado como referência de viabilidade:
+
+\begin{itemize}
+    \item[\textbf{QP1:}] \textit{No particionamento natural por sessão de voo, os algoritmos de agregação especializados em heterogeneidade (FedProx, SCAFFOLD) mantêm sobre o FedAvg a vantagem de convergência e de acurácia que exibem no particionamento Dirichlet sintético?}
+
+    \item[\textbf{QP2:}] \textit{Sob essa mesma heterogeneidade, o ganho de acurácia do modelo federado sobre o melhor detector treinado localmente por cliente justifica o custo de coordenação da federação?}
+\end{itemize}
+
+O \textbf{objetivo geral} é analisar o impacto da heterogeneidade composta (assimetrias de rótulos, características e quantidade) sobre a convergência e o desempenho de algoritmos de Aprendizado Federado aplicados à detecção de objetos em sistemas Multi-UAV, identificando combinações adequadas entre algoritmos de agregação e arquiteturas de detecção e estabelecendo critérios quantitativos para decidir entre federação e treinamento local por cliente.
+
+Os \textbf{objetivos específicos} são:
+
+\begin{enumerate}[(1)]
+    \item \textbf{Avaliar comparativamente} FedAvg, FedProx e SCAFFOLD com YOLOv8-nano sobre AU-AIR (referência primária) e VisDrone (validação cruzada), contrastando particionamento Dirichlet sintético e natural por sessão de voo. Métricas: (a) mAP@$0{,}5$ e mAP@$0{,}5{:}0{,}95$, (b) precisão e \emph{recall} agregados e por classe, (c) número de \emph{rounds} até estabilização, (d) variância pico--final como proxy de instabilidade. Respondendo à \textbf{QP1}.
+
+    \item \textbf{Identificar limiares de viabilidade federada} comparando, em cada cenário, o desempenho do modelo global federado contra o desempenho de modelos treinados localmente por cliente sem agregação. Esse contraste estabelece a condição operacional sob a qual o Aprendizado Federado supera o treinamento local em Multi-UAV para detecção, respondendo à \textbf{QP2}.
+
+    \item \textbf{Caracterizar quantitativamente} as três dimensões de assimetria (\textit{label}, \textit{feature}, \textit{quantity}) em cada cenário, com métricas alinhadas à literatura federada (KL para distribuições marginais de classe, $W_1$ sobre \textit{embeddings} do \emph{backbone} para características, CoV para quantidade), evidenciando como os perfis emergem nos regimes Dirichlet sintético e natural por voo.
+
+    \item \textbf{Propor recomendações práticas} relacionando o perfil de heterogeneidade dos clientes ao algoritmo federado mais adequado ou à decisão de treinar localmente, a partir da correlação observada entre as três dimensões de assimetria e a magnitude do ganho federado nos cenários executados.
+\end{enumerate}
+
+\section{Estrutura do Documento}
+
+O Capítulo~\ref{cap:fundamentos} apresenta a fundamentação teórica sobre sistemas Multi-UAV, heterogeneidade de dados, detecção de objetos e Aprendizado Federado, base conceitual das três dimensões de assimetria investigadas. O Capítulo~\ref{cap:definition} formaliza o problema, descreve suas aplicações e revisa os trabalhos relacionados, consolidando a lacuna que a questão de pesquisa central endereça. O Capítulo~\ref{cap:proposal} detalha a metodologia experimental (datasets, cenários, configuração e cronograma) que operacionaliza os objetivos (1) a (4).
+
+O Capítulo~\ref{cap:partial_results} apresenta os resultados parciais já obtidos sobre a partição natural por sessão de voo no AU-AIR, primeiras evidências relativas à \textbf{QP1} e à caracterização de assimetria do objetivo (3). O Capítulo~\ref{cap:conclusion} traz as considerações finais e as contribuições esperadas, retomando as respostas previstas para \textbf{QP1} e \textbf{QP2} ao término da pesquisa.

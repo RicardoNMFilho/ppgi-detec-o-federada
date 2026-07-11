@@ -1,0 +1,579 @@
+% KDMiLe 2026 — Symposium on Knowledge Discovery, Mining and Learning
+% Template: kdmile.cls (single-column A4). The class is NOT redistributed
+% here; obtain kdmile.cls and kdmile.bst from the official Overleaf template
+% and drop them in this folder, or paste this content into that project:
+%   https://www.overleaf.com/latex/templates/kdmile-symposium-on-knowledge-discovery-mining-and-learning/qjvchvfvsykz
+% KDMiLe rules: <= 8 pages; single-blind (authors visible); title, abstract
+% and keywords in English (body may be English or Portuguese).
+\documentclass[kdmile,a4paper]{kdmile}
+
+\usepackage{graphicx,url}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{float}      % [H] to pin floats
+\usepackage{placeins}   % \FloatBarrier
+
+\sloppy
+
+\markboth{R. N. M. Filho and R. de Freitas}%
+         {Federated Learning with Natural Per-Flight-Session Partitioning}
+
+\title{Federated Learning with Natural Per-Flight-Session Partitioning
+  for Object Detection on Drones}
+
+% Single-blind submission (KDMiLe): authors and institution are visible.
+\author{Ricardo N. M. Filho\inst{1}, Rosiane de Freitas\inst{1}}
+
+\institute{Institute of Computing, Federal University of Amazonas (UFAM)
+  \\ Manaus, AM, Brazil
+  \\ \email{ricardo.filho@icomp.ufam.edu.br, rosiane@icomp.ufam.edu.br}}
+
+\begin{abstract}
+  Federated learning (FL) algorithm choice for object detection on
+  UAV swarms today relies on evaluation under synthetic Dirichlet
+  label-skew, a regime that does not reflect the composite
+  heterogeneity between drones flying distinct sessions. This work
+  reports an empirical characterization of how the three canonical
+  baselines (FedAvg, FedProx, SCAFFOLD) behave on AU-AIR ($K=8$,
+  YOLOv8-nano) under two heterogeneity regimes: synthetic Dirichlet
+  label-skew and natural by-session partitioning, where each client
+  is one flight session. The two regimes are nearly orthogonal in
+  skew space (feature-skew $\sim 6\times$ higher under natural;
+  label-skew $5\times$ lower). The relative ordering of the three
+  baselines depends on the regime: across three seeds per
+  configuration, SCAFFOLD leads under the natural partition
+  ($+2.16 \pm 0.23$~pp over FedAvg) and is matched by FedAvg under
+  Dirichlet $\alpha = 0.5$, where FedProx keeps a small consistent
+  gain ($+0.2$ to $+0.3$~pp). Under stronger label-skew
+  ($\alpha = 0.3$) SCAFFOLD degrades further, falling $\sim 3$~pp
+  below FedAvg with high seed variance. The finding indicates that
+  algorithm recommendations derived from Dirichlet benchmarks do not
+  transfer directly to multi-UAV deployment.
+\end{abstract}
+
+% CCS + keywords (KDMiLe requires English keywords). Remove the \ccsdesc
+% lines if your kdmile.cls version does not provide the command.
+\ccsdesc[500]{Computing methodologies~Object detection}
+\ccsdesc[300]{Computing methodologies~Distributed algorithms}
+
+\keywords{Federated learning; object detection; data heterogeneity;
+  unmanned aerial vehicles; YOLO}
+
+\begin{document}
+
+\begin{bottomstuff}
+  Work partially funded by CNPq, CAPES (Financing Code 001), and FAPEAM
+  through the POSGRAD project.
+\end{bottomstuff}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}
+
+Real-time object detection is a core capability for swarms of
+Unmanned Aerial Vehicles (UAVs), as discussed by Bekmezci et al.\
+(2013) and Bozcan and Kayacan (2020), in applications such as
+surveillance, environmental monitoring, and disaster response.
+Modern single-stage detectors (for example, YOLO) have made this task
+tractable even on embedded hardware, enabling inference directly
+aboard the drone.
+
+Training these models, however, is still predominantly centralized:
+the images captured in flight are transferred to a server where the
+model is trained and later sent back to the devices. This flow is
+infeasible under the typical constraints of the aerial operating
+regime (limited bandwidth, restricted energy, privacy requirements,
+and operation in environments without a stable Internet connection).
+
+Federated Learning (FL), introduced by McMahan et al.\ (2017),
+presents itself as a natural alternative to this scenario: the model
+travels, the data stays local. The federated literature, however, has
+characterized heterogeneity between clients predominantly as label
+skew. Each client receives an uneven proportion of classes via
+Dirichlet partitioning, as described by Hsu et al.\ (2019) and Li
+et al.\ (2022), and federated algorithms are compared by their ability
+to mitigate the degradation induced by this skew.
+
+In multi-UAV systems, this characterization is \emph{insufficient}:
+two drones operating in distinct flight sessions differ not only in
+label distributions, but in feature distributions (object scale, scene
+density, parallax, illumination) and in the amount of data recorded.
+Treating all heterogeneity as label skew omits the most relevant
+components of the aerial operating regime.
+
+This work answers two practical questions. First: what is the
+difference, in terms of the three classical skew dimensions, between
+inducing heterogeneity between clients via synthetic Dirichlet and
+doing so via a drone's flight session (the natural operational unit of
+a swarm). Second: under each of these two regimes, how do the three
+canonical FL baselines (FedAvg, FedProx, SCAFFOLD) behave on detection
+with a modern detector (YOLOv8-nano) over AU-AIR.
+
+The initial hypothesis was that SCAFFOLD would show the largest gain
+over FedAvg under natural partitioning: each flight session produces
+high feature-skew and thus high gradient dissimilarity between clients,
+exactly the divergence that SCAFFOLD's control variables were designed
+to correct, and whose theoretical advantage over FedAvg grows with that
+dissimilarity (Karimireddy et al., 2020). Under synthetic Dirichlet, by
+contrast, pure label-skew keeps the visual domain shared and reduces
+gradient dissimilarity, so SCAFFOLD was expected to bring no material
+gain.
+
+The contribution of this article is empirical. Two observations are
+reported: the two partitioning regimes occupy nearly orthogonal
+regions of skew space (Dirichlet dominates label-skew, flight session
+dominates feature-skew); and the relative ordering of the three
+baselines changes between them in a direction consistent with the
+hypothesis, with SCAFFOLD winning under the natural partition and
+matching FedAvg under Dirichlet. Variants specialized in feature-skew
+(FedBN, MOON, FedDyn) and in objective inconsistency (FedNova) fall
+outside the scope of this report and are mentioned only as a natural
+continuation.
+
+% ============================================================================
+\section{Related Work}\label{sec:related}
+
+Table~\ref{tab:related} consolidates the related work along four
+discriminating dimensions: skew type, dataset, application domain, and
+use of real drone data. The works appear grouped by task
+(classification \emph{vs.}\ detection) and ordered chronologically.
+
+\nocite{li2022noniidsilos,tang2024multiuavfl,yang2025uavswarmfl,
+        quemeneur2024fedpylot,anon2025fodcav,
+        karimireddy2020scaffold,baumgart2024notall,li2023partialvr,
+        li2020fedprox,wang2021fieldguide,kairouz2021advances,
+        hsu2019fedavgm,pmlr-v54-mcmahan17a,Bekmezci2013,
+        bozcan2020auair,jocher2023yolov8,beutel2020flower,
+        vandermaaten2008tsne,
+        li2021fedbn,li2021moon,acar2021feddyn,wang2020fednova}
+
+\FloatBarrier
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{|l|l|l|l|c|}
+    \hline
+    \textbf{Work} & \textbf{Skew type} & \textbf{\emph{Dataset}} & \textbf{Domain} & \textbf{Real drone} \\
+    \hline\hline
+    \multicolumn{5}{|l|}{\textit{Federated classification under synthetic heterogeneity}} \\
+    \hline
+    Li et al.\ (2022)              & Dirichlet              & CIFAR-10                  & Generic   & No \\
+    \hline
+    Tang et al.\ (2024)            & Dirichlet              & Synthetic                 & UAV       & No \\
+    \hline
+    Yang et al.\ (2025)            & Dirichlet              & Synthetic                 & UAV       & No \\
+    \hline\hline
+    \multicolumn{5}{|l|}{\textit{Federated object detection}} \\
+    \hline
+    Quéméneur \& Cherkaoui (2024)  & Dirichlet + natural    & KITTI, nuImages           & Vehicular & No \\
+    \hline
+    Cherukuri et al.\ (2025)       & Dirichlet              & KITTI, BDD, nuScenes      & Vehicular & No \\
+    \hline
+    \textbf{This work}             & \textbf{Telemetry + Dirichlet} & \textbf{AU-AIR}  & \textbf{Drone} & \textbf{Yes} \\
+    \hline
+  \end{tabular}
+  \caption{Related work, grouped by task and ordered chronologically.}
+  \label{tab:related}
+\end{table}
+\FloatBarrier
+
+In federated classification under synthetic heterogeneity, the
+NIID-Bench of Li et al.\ (2022) is the consolidated reference,
+organizing partitioning into quantity, label (via Dirichlet), and
+feature skew (the latter induced by synthetic transformations); the
+broader taxonomies of Kairouz et al.\ (2021) and Wang et al.\ (2021)
+add quality and composite scenarios. In all of them the feature skew
+is artificial, not derived from an operational variable. In the same
+group, Tang et al.\ (2024) and Yang et al.\ (2025) apply FL to UAV
+swarms (client selection, hierarchical aggregation, fault tolerance),
+but restrict the evaluation to classification over synthetic datasets
+with Dirichlet partitioning.
+
+In federated detection, the FedPylot of Quéméneur and Cherkaoui (2024)
+trains a federated YOLOv7 over KITTI/nuImages with natural per-sequence
+partitioning, and Cherukuri et al.\ (2025) extend it to YOLOv5/v8/v11
+on KITTI/BDD100K/nuScenes, reporting marginal FedProx gains ($+0.1$ to
+$+0.5$~pp). Both evaluate vehicular (side-view) cameras, not aerial
+images, and neither includes SCAFFOLD; FedPylot's natural partitioning
+also mixes the four skew types inseparably, preventing attribution of
+the degradation to a specific source.
+
+Cutting across both groups, Karimireddy et al.\ (2020) introduce
+SCAFFOLD with control variables that approximate the clients' mean
+gradient, with a theoretical advantage that grows with gradient
+dissimilarity. This gain is not uniform: Baumgart et al.\ (2024) report
+that SCAFFOLD surpasses FedAvg only in the IID scenario over CIFAR with
+Dirichlet, and Li et al.\ (2023) show that full variance reduction is
+harmful in over-parameterized models. This evidence motivates the
+cross-regime comparison presented here, since the canonical observation
+under Dirichlet may not capture the regime in which SCAFFOLD shows its
+largest advantage.
+
+In parallel, a family of methods targets non-label heterogeneity: FedBN
+(Li et al., 2021), MOON (Li et al., 2021), FedDyn (Acar et al., 2021),
+and FedNova (Wang et al., 2020); their evaluation is almost entirely on
+CIFAR/MNIST classification. This work keeps its scope on the three
+canonical baselines, aiming to characterize the effect of the
+heterogeneity regime on the canonical ordering rather than to contest
+the algorithmic state of the art; the comparison with those variants is
+the natural next step.
+
+% ============================================================================
+\section{Experimental Design}\label{sec:design}
+
+The experimental design is split into two sequential blocks with
+distinct purposes. The first characterizes the heterogeneity induced
+by synthetic Dirichlet partitioning \emph{vs.}\ natural per-flight-session
+partitioning, along the three classical skew dimensions (labels,
+features, quantity). The second runs the 3-way
+FedAvg/FedProx/SCAFFOLD evaluation over AU-AIR under both partitioning
+regimes.
+
+\subsection{Dataset and Partitioning between Clients}
+\label{sec:partitioning}
+
+The adopted aerial benchmark was AU-AIR of Bozcan and Kayacan (2020),
+with $32\,823$ frames ($1920 \times 1080$, $8$ classes, synchronous
+telemetry of GPS, IMU, and altitude). The COCO-like annotations were
+converted to YOLO, discarding $54$ boxes outside the domain $[0,1]$
+due to a defect in the original dataset (leaving $131\,977$ boxes),
+and split into train/validation/test $70/15/15\%$ (seed $42$), with
+$22\,976/4\,923/4\,924$ frames.
+
+In natural per-flight-session partitioning, let
+$\mathcal{D}_{\text{train}} = \{(x_i, y_i, s_i)\}_{i=1}^{22\,976}$
+be the training set, where $s_i \in \mathcal{S}$ is the flight-session
+identifier of $x_i$, recovered from the timestamp
+$\langle \mathrm{YYYYMMDDhhmmss} \rangle$ encoded in the file name
+(\texttt{frame\_$\langle \cdot \rangle$\_x\_$\langle$num$\rangle$.jpg}).
+AU-AIR contains $|\mathcal{S}| = 8$ distinct sessions, captured on
+2019-08-29, 2019-09-05 (6 sessions), and 2019-09-06. The natural
+partition assigns $K = |\mathcal{S}| = 8$ clients, one per session:
+%
+\begin{equation}
+  \mathcal{D}_k = \{(x_i, y_i, s_i) \in \mathcal{D}_{\text{train}}
+                   : s_i = s_k\}, \quad k = 0, \dots, K-1.
+  \label{eq:partition}
+\end{equation}
+%
+This partitioning aligns the federated client boundary with the
+operational unit of the multi-UAV regime: each drone contributes one
+coherent session (same illumination conditions, altitude range, scene,
+sensor). Heterogeneity emerges \emph{de novo}, without sampling,
+simultaneously inducing label-, feature-, and quantity-skew
+(Section~\ref{sec:skewmap}). Per-client sizes range from $535$ to
+$4\,902$ frames (factor $\approx 9\times$).
+
+For comparison, a canonical Dirichlet baseline of Hsu et al.\ (2019)
+and Li et al.\ (2022) was generated: for each class $c$, one draws
+$\boldsymbol{\pi}_c \sim \text{Dir}(\alpha \cdot \mathbf{1}_K)$ and
+assigns to the $K$ clients, according to $\boldsymbol{\pi}_c$, the
+images dominated by $c$. We adopted $K=8$, $\alpha \in \{0.3, 0.5\}$,
+and seeds $\{0, 1, 2\}$ per $\alpha$ configuration.
+
+Under natural partitioning, all clients exhibit similar class
+distributions (car dominates $75$--$85\%$ of the boxes), because the
+sessions cover comparable urban scenarios; under Dirichlet
+$\alpha = 0.5$, the distributions are deliberately divergent, with
+minority classes concentrated in a few nodes. The quantitative
+characterization of the two regimes along the three classical skew
+dimensions is presented in Section~\ref{sec:skewmap}.
+
+\subsection{Experimental Protocol}
+\label{sec:pipeline}\label{sec:hyperparams}
+
+The detector is the YOLOv8-nano of Jocher et al.\ (2023) ($3.0$~M
+parameters), trained with Ultralytics 8.4.53. The initial weights
+$w_0$ are derived from the official COCO checkpoint by adapting the
+head from 80 to 8 classes, and reused by all clients as a common
+starting point. Federated orchestration uses Flower 1.30.0 of Beutel
+et al.\ (2020) in simulation mode, with $K$ sequential clients on a
+single GPU.
+
+At each round $t = 1, \dots, R$, the server broadcasts $w_t$; each
+client $k$ trains over $\mathcal{D}_k$ for $E$ epochs of SGD-momentum;
+and the server aggregates by weighted mean,
+$w_{t+1} = \sum_k (|\mathcal{D}_k| / N)\, w_t^k$, with
+$N = \sum_k |\mathcal{D}_k| = 22\,976$. FedProx (Li et al., 2020) adds
+the proximal term $\tfrac{\mu}{2}\|w - w_t\|_2^2$ to the local loss
+($\mu = 0.01$). SCAFFOLD (Karimireddy et al., 2020) keeps per-client
+control variables $c_k$ and a global $c$, adds
+$\langle c - c_k, w \rangle$ to the local loss, and updates $c_k$ via
+Option~II, with a control update rate of $0.01$.
+
+The configuration adopts $R = 10$ rounds, $E = 15$ local epochs, batch
+$B = 64$, input $640 \times 640$, SGD with $\eta_0 = 0.01$, momentum
+$0.937$, weight decay $5 \times 10^{-4}$, and the Ultralytics default
+augmentation, following the FedPylot of Quéméneur and Cherkaoui (2024)
+and the FL-JSDDC of Yu et al.\ (2026). The split seed is $42$; for the
+Dirichlet baseline, three partition seeds $\{0,1,2\}$ are used. All
+runs execute on a single NVIDIA GTX 1080 Ti (PyTorch 2.3.1+cu121).
+After each round, the aggregated model is evaluated on the global
+validation split, reporting mAP@$0.5$ across rounds and four
+end-of-training aggregates (peak, final, mean of the last 5 rounds,
+peak-to-final drift). As a ceiling, a centralized model trained over
+the same splits reaches mAP@$0.5 = 0.365$ on the test set.
+
+% ============================================================================
+\section{Results}\label{sec:results}\label{sec:skewmap}\label{sec:results_3way}
+
+Figure~\ref{fig:skewmap} presents the quantitative heterogeneity
+signature of the two partitioning families over AU-AIR ($K=8$),
+measured in three classical dimensions of the federated literature
+(Kairouz et al., 2021; Li et al., 2022). The label-skew is the mean KL
+of the per-client class marginal distributions; the feature-skew is
+the mean pairwise Wasserstein-1 between the clients' image embedding
+distributions (YOLOv8-nano backbone pre-trained on COCO, truncated
+after the SPPF, with PCA to 32 dimensions); the quantity-skew is the
+coefficient of variation of $|\mathcal{D}_k|$. For Dirichlet, the mean
+$\pm$ deviation over 3 seeds is reported; the natural partitioning is
+deterministic.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/skew_map_K8.png}
+  \caption{Heterogeneity signature by partitioning strategy over
+  AU-AIR ($K=8$).}
+  \label{fig:skewmap}
+\end{figure}
+\FloatBarrier
+
+The three panels reveal \emph{nearly orthogonal} signatures in skew
+space. In the label-skew panel, Dirichlet dominates
+(KL $\approx 0.45$ for $\alpha = 0.5$ and $0.62$ for $\alpha = 0.3$),
+while the natural partition shows KL of only $0.09$, since each flight
+session covers similar urban regions.
+
+In the feature-skew panel, the pattern inverts: the natural partition
+reaches $W_1 \approx 0.105$ between sessions, about $6\times$ the value
+induced by Dirichlet ($\sim 0.018$). Each flight session exhibits its
+own distributions of illumination, geometry, scale, and scene, and
+per-flight partitioning inherits these differences without explicit
+modeling.
+
+Quantity-skew is present in both families, more aggressive in
+Dirichlet $\alpha = 0.3$ (CoV $\approx 0.95$, with clients containing
+from $\sim 100$ to $\sim 11\,000$ frames) than in the natural
+partition (CoV $\approx 0.55$). In short, natural per-flight
+partitioning is not a ``more severe'' version of Dirichlet, but a
+qualitatively different form of heterogeneity, aligned with the
+operational unit of a UAV swarm.
+
+Figure~\ref{fig:feattsne} makes the feature-skew metric directly
+visible: the same 2D t-SNE projection of the YOLOv8-nano embeddings is
+colored by client in each of the two regimes. Under natural
+partitioning, the clients occupy distinct regions of the feature
+manifold, reflecting the conditions specific to each flight session.
+Under Dirichlet $\alpha = 0.5$, the clients share the same global
+manifold, consistent with the $\sim 6\times$ smaller $W_1$ reported in
+Figure~\ref{fig:skewmap}.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\linewidth]{fig/feat_tsne.png}
+  \caption{2D t-SNE projection of the YOLOv8-nano embeddings over
+  AU-AIR ($\sim 4\,000$ sampled images), with points colored by
+  client.}
+  \label{fig:feattsne}
+\end{figure}
+\FloatBarrier
+
+The 3-way evaluation of the FedAvg, FedProx ($\mu = 0.01$), and
+SCAFFOLD algorithms was conducted under both partitioning regimes with
+$K=8$, under the configuration described in
+Section~\ref{sec:hyperparams}. Figure~\ref{fig:fl3way} overlays the
+convergence curves in the two regimes side by side.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/fl_3way_crossregime.png}
+  \caption{3-way convergence over AU-AIR ($K=8$): natural per-flight
+  partition (left) and Dirichlet $\alpha = 0.5$ (right).}
+  \label{fig:fl3way}
+\end{figure}
+\FloatBarrier
+
+Table~\ref{tab:fl3way} consolidates the aggregates of the 3-way runs
+across the three partitioning regimes (natural, Dirichlet
+$\alpha = 0.5$, and Dirichlet $\alpha = 0.3$), each cell as mean $\pm$
+standard deviation over three seeds. For each algorithm $\times$
+regime combination, the peak mAP@$0.5$, the final value at $r{=}10$,
+the mean of the last five rounds, and the precision/recall pair at the
+terminal round are reported.
+
+\FloatBarrier
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Metric} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Natural by flight session ($K=8$, 3 seeds)}} \\
+    \hline
+    Peak mAP@$0.5$         & $0.256 \pm 0.002$ & $0.257 \pm 0.004$ & $\mathbf{0.278 \pm 0.005}$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.255 \pm 0.002$ & $0.254 \pm 0.002$ & $\mathbf{0.277 \pm 0.003}$ \\
+    \hline
+    Mean of last 5 rounds & $0.254 \pm 0.002$ & $0.255 \pm 0.002$ & $\mathbf{0.273 \pm 0.003}$ \\
+    \hline
+    Precision / Recall (r10) & $0.281 / 0.372$ & $\mathbf{0.299} / 0.371$ & $0.295 / \mathbf{0.411}$ \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Dirichlet $\alpha = 0.5$ ($K=8$, 3 seeds)}} \\
+    \hline
+    Peak mAP@$0.5$         & $0.324 \pm 0.002$ & $\mathbf{0.326 \pm 0.003}$ & $0.318 \pm 0.005$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.320 \pm 0.001$ & $\mathbf{0.323 \pm 0.003}$ & $0.317 \pm 0.006$ \\
+    \hline
+    Mean of last 5 rounds & $0.321 \pm 0.002$ & $\mathbf{0.323 \pm 0.003}$ & $0.316 \pm 0.006$ \\
+    \hline
+    Precision / Recall (r10) & $0.369 / 0.401$ & $0.373 / \mathbf{0.408}$ & $\mathbf{0.378} / 0.399$ \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Dirichlet $\alpha = 0.3$ ($K=8$, 3 seeds)}} \\
+    \hline
+    Peak mAP@$0.5$         & $\mathbf{0.330 \pm 0.003}$ & $0.327 \pm 0.007$ & $0.300 \pm 0.017$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.323 \pm 0.005$ & $\mathbf{0.323 \pm 0.005}$ & $0.281 \pm 0.035$ \\
+    \hline
+    Mean of last 5 rounds & $\mathbf{0.325 \pm 0.004}$ & $0.324 \pm 0.006$ & $0.285 \pm 0.033$ \\
+    \hline
+    Precision / Recall (r10) & $0.381 / \mathbf{0.404}$ & $\mathbf{0.385} / 0.397$ & $0.333 / 0.368$ \\
+    \hline
+  \end{tabular}
+  \caption{3-way comparison over AU-AIR under the partitioning regimes
+  ($K=8$, $R=10$, $E=15$). All cells reported as mean $\pm$ standard
+  deviation over 3 seeds (natural: training seeds; Dirichlet: partition
+  seeds). In bold, the best value per row.}
+  \label{tab:fl3way}
+\end{table}
+\FloatBarrier
+
+Each heterogeneity-mitigation algorithm dominates the regime for which
+its math was designed, and the relative ordering changes between the
+partition regimes. Under Dirichlet $\alpha = 0.5$
+($\text{FedProx} > \text{FedAvg} > \text{SCAFFOLD}$, FedProx peak
+$0.326 \pm 0.003$), FedProx keeps a small and consistent advantage of
+$+0.2$ to $+0.3$~pp over FedAvg, while SCAFFOLD stays $\sim 0.6$~pp
+below. When the label-skew is intensified to $\alpha = 0.3$, SCAFFOLD
+degrades markedly (peak $0.300 \pm 0.017$, final $0.281 \pm 0.035$),
+falling $\sim 3$~pp below FedAvg/FedProx and with a seed deviation
+$\sim 6\times$ larger than that of the other two, whereas FedAvg and
+FedProx remain around $0.33$. In the natural partition the order
+inverts to $\text{SCAFFOLD} > \text{FedAvg} \approx \text{FedProx}$:
+over three training seeds, SCAFFOLD delivers a final mAP@$0.5$ of
+$0.277 \pm 0.003$, against $0.255 \pm 0.002$ for FedAvg and
+$0.254 \pm 0.002$ for FedProx. SCAFFOLD's advantage over FedAvg is
+$+2.16 \pm 0.23$~pp (minimum variation across seeds $+1.90$~pp;
+maximum $+2.31$~pp), and $+2.28 \pm 0.19$~pp over FedProx, in both
+cases with a variation range that does not cross zero.
+
+The three algorithms lose $\sim 4$~pp when migrating from Dirichlet
+($\sim 0.32$) to natural ($\sim 0.28$, with SCAFFOLD), indicating that
+the feature-skew dominant in the natural partition is harder to
+mitigate than the pure label-skew of this Dirichlet regime. The
+magnitude of the drop is half of what was observed under the canonical
+ordering ($\sim 6.5$~pp): the right algorithm for the right regime
+recovers part of the difference that seemed inherent to the real
+heterogeneity.
+
+The precision/recall trade-off at the end of training reveals a
+pattern not visible through the aggregate mAP. In the natural
+partition, SCAFFOLD obtains the highest mean recall ($0.411 \pm
+0.010$) with moderate precision ($0.295$), while FedAvg ($0.372$) and
+FedProx ($0.371$) are tied in recall but with slightly lower precision
+(FedAvg $0.281$, FedProx $0.299$). Under Dirichlet $\alpha = 0.5$ the
+trade-off is flatter (P $\in [0.37, 0.38]$, R $\in [0.40, 0.41]$), in
+line with the greater homogeneity in the class distribution; under
+$\alpha = 0.3$ SCAFFOLD's precision drops to $0.333$, tracking its mAP
+degradation.
+
+This confirms the hypothesis of Section~1. Karimireddy et al.\ (2020)
+show that the control variables $c_k$ correct the client drift caused
+by gradient dissimilarity, and the natural regime produces exactly this
+drift, with each session training over embeddings specific to its
+illumination, geometry, and scale. Under moderate label-skew
+(Dirichlet $\alpha = 0.5$) the dissimilarity is smaller (clients share
+the visual domain), the global control $c$ converges close to zero, and
+the correction loses magnitude, bringing SCAFFOLD close to FedAvg
+(final $0.317$ against $0.320$) at no extra cost. Under stronger
+label-skew ($\alpha = 0.3$) variance reduction becomes
+counterproductive: SCAFFOLD loses $\sim 3$~pp and its seed deviation
+grows to $\pm 0.035$, coherent with Baumgart et al.\ (2024) and Li
+et al.\ (2023), which report SCAFFOLD instability under Dirichlet.
+
+The practical choice of FL algorithm for multi-UAV detection thus
+depends on the dominant heterogeneity regime. Under high feature-skew
+(distinct flight sessions), SCAFFOLD is the strongest option; under
+pure label-skew (synthetic Dirichlet), FedProx keeps a small advantage
+at lower communication cost. The recommendation derived from Dirichlet
+classification benchmarks ($\text{FedProx} > \text{SCAFFOLD} >
+\text{FedAvg}$) needs to be refined by explicit characterization of
+the regime before transfer to aerial deployment.
+
+The aggregate loss between regimes keeps the federated performance
+$\sim 8$~pp from the centralized ceiling ($0.365$), delimiting a
+difference that algorithms specialized in feature-skew (FedBN, MOON,
+FedDyn) or in objective inconsistency (FedNova) can help reduce. The
+comparison of these variants under the same experimental configuration
+is the natural next step of this work.
+
+% ============================================================================
+\section{Final Remarks}\label{sec:final}
+
+This work reports an empirical characterization of the effect of the
+partitioning regime on the ordering of the three canonical FL baselines
+applied to detection on drone images. The two compared regimes occupy
+nearly orthogonal regions of skew space: the natural per-flight
+partition reaches feature-skew $\sim 6\times$ higher in the image
+embeddings, while Dirichlet maximizes label-skew
+($\text{KL} \approx 0.45$). Across three seeds per configuration, the
+relative ordering changes between regimes: under Dirichlet
+$\alpha = 0.5$ FedProx leads by a small margin, and SCAFFOLD degrades
+at $\alpha = 0.3$ (falling $\sim 3$~pp below the other two, with
+$\sim 6\times$ larger seed variance), whereas under the natural
+partition the order inverts and SCAFFOLD wins ($+2.16 \pm 0.23$~pp over
+FedAvg, the same sign across all seeds).
+
+The observation matches the hypothesis and the analysis of Karimireddy
+et al.\ (2020): SCAFFOLD corrects the gradient dissimilarity between
+clients, which is high under the feature-skew of distinct flight
+sessions and small under moderate label-skew, where its correction is
+neutral (and harmful when the label-skew is severe). The practical
+implication is direct: algorithm recommendations obtained on synthetic
+Dirichlet benchmarks do not transfer automatically to the regime of
+real flight sessions. The $\sim 4$~pp loss between regimes, added to
+the $\sim 8$~pp gap to the centralized ceiling ($0.365$), locates the
+bottleneck in feature-skew.
+
+The scope is limited: AU-AIR covers 8 urban flight sessions, a single
+detector (YOLOv8-nano), $K=8$ clients, and $R=10$ rounds, so the
+observations may not extend to other operational domains, larger $K$,
+or two-stage detectors without further evaluation. As a natural
+continuation, we plan to add specialized variants (FedBN, MOON, FedDyn,
+FedNova) and to extend the comparison to other detectors (YOLOv5s,
+RT-DETR, Faster R-CNN) and to VisDrone-DET.
+
+% Acknowledgments omitted for the double-anonymous review version.
+% \section*{Acknowledgments}
+% Work partially funded by CNPq, CAPES (Financing Code 001), and
+% FAPEAM through the POSGRAD project.
+
+% ----------------------------------------------------------------------------
+\bibliographystyle{kdmile}
+\bibliography{references}
+
+\begin{received}
+\end{received}
+
+\end{document}

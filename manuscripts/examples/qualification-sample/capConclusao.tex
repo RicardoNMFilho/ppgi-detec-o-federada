@@ -1,0 +1,38 @@
+\chapter{Concluding Remarks}\label{cap:next_steps} 
+
+In this dissertation, we defined and addressed the Graphical Traveling Salesman Problem with release dates (GTSP-rd),
+ introducing temporal constraints to the Graphical Traveling Salesman Problem (GTSP). While recent works on the
+  TSP-rd does not mention GTSP, we revisited and extended the GTSP adapting it to handle release dates.
+
+We conducted a literature review, exploring previous works on both GTSP and GTSP-rd, and analyzed the 
+graph classes and algorithmic approaches used to address these problems. Based on algorithms proposed by 
+\citet{archetti2015complexity} and \citet{reyes2018complexity} for solving the GTSP-rd on paths, we introduced 
+improvements for both variants of the problem: GTSP-rd (time) and GTSP-rd (distance). Our results demonstrate that 
+GTSP-rd (time) can now be solved in \( O(n^2) \), and GTSP-rd (distance) in \( O(n^2 \log \log n) \) for any path.
+
+While \citet{archetti2015complexity} explored GTSP-rd in stars, their study only considered cases with the depot at
+the center of star. The question whether a star with depot located anywhere can be solved in polynomial time remains open.
+
+We also introduced the concept of Path-like graphs, characterized by a path as a central structural element. They are paths,
+ cycles, stars, caterpillars, lobsters and subdivided stars. Our ongoing work aims to identify which
+ instances within these graph classes can be solved in polynomial time. 
+ Future research will focus on developing algorithms for Path-like graphs, 
+ supported by rigorous proofs of correctness and complexity analyzes. 
+ Additionally, we aim to investigate the graph properties that influence the computational hardness of GTSP-rd.
+
+ Some of the results discussed in Chapter~\ref{cap:results} were previously presented at the 
+ \textit{IX Encontro de Teoria da Computação}~\citep{etceu} and the 11th Latin American Workshop on Cliques in Graphs. 
+ Additionally, a preprint of an article on GTSP-rd in paths, submitted to the \textit{European Journal of Operational Research}, 
+ is available at \citet{clementino2025improving}.
+ 
+
+ This research was partially supported by the Coordination for the Improvement
+ of Higher Education Personnel - Brazil (CAPES-PROEX) - Funding Code 001, the National
+ Council for Scientific and Technological Development (CNPq), and the Amazonas State Research
+ Support Foundation - FAPEAM - through the POSGRAD 2024-2025 project. Also, under Brazilian
+ Federal Law No. 8,387/1991, Motorola Mobility partially sponsored this research through the
+ SWPERFI Research, Development, and Technological Innovation Project on intelligent software
+ performance and through agreement No. 004/2021, signed with UFAM. The authors are part of the
+ Algorithms, Optimization, and Computational Complexity (ALGOX) CNPq research group from
+ the Postgraduate Program in Computer Science (PPGI), IComp/UFAM.
+

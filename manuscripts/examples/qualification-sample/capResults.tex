@@ -1,0 +1,865 @@
+\chapter{Partial Results}\label{cap:results}
+
+In this chapter, we present the initial results of our research, focusing on improvements to existing algorithms for solving
+the GTSP-rd on paths. In Section \ref{sec:improve_n}, we introduce a linear-time algorithm for solving the GTSP-rd (time) on
+a path with the depot located at an extremity. In Section \ref{sec:improve_nlog}, we describe an $O(n \log \log n)$ algorithm 
+for
+solving the GTSP-rd (distance) on a path with the depot located at an extremity. Finally, 
+Section \ref{subsec:path_depot_anywhere} 
+extends both versions to a general path where the depot can be located anywhere. For the GTSP-rd (time), we propose an $O(n^2)$ 
+algorithm, and for the GTSP-rd (distance), we propose an $O(n^2 \log \log n)$ algorithm.
+
+
+\section{GTSP-rd in Paths with Depot at Extremity}
+
+
+\subsection{Proposed Solution for GTSP-rd (time) in \(O(n)\)}\label{sec:improve_n}
+
+
+Here we demonstrate how to modify the Equation \ref{eq:reyes} and compute $c(n)$ in \( O(n) \). For this, we need to show that
+ the function \( c(i) \) is non-decreasing.
+
+\vspace{1em}
+
+\begin{lemma}\label{lema:cresc}
+    The function $c(i)$ is non-decreasing.
+\end{lemma}
+
+\begin{proof}
+    By contradiction, let's suppose that exist a $k \in N$ that $c(k) > c(k+1)$. In general case, this is equivalent to:
+
+    \vspace{-2em}
+    \begin{equation*}
+        \min_{ 0 \leq j < k} \{\max\{c(j),r_k\} + 2\tau_{j+1}\} > \min_{ 0 \leq j < k+1} \{\max\{c(j),r_{k+1}\} + 2\tau_{j+1}\}
+    \end{equation*}
+
+    We can rewrite the right side of the inequality in the way we explicit the expression when $j = k$.
+    
+    \vspace{-2em}
+    \begin{align*}
+        \min_{ 0 \leq j < k} \{\max\{c(j),r_k\} + 2\tau_{j+1}\} > \min\{  &
+            \min_{ 0 \leq j < k}\{\max\{c(j),r_{k+1}\} + 2\tau_{j+1}\}, \\ 
+            & \max\{c(k),r_{k+1}\} + 2\tau_{k+1}
+        \}
+    \end{align*}
+
+    If this is true, then the two inequalities bellow are also true:
+    
+    \vspace{-2em}
+
+    \begin{align*}
+        \min_{ 0 \leq j < k} \{\max\{c(j),r_k\} + 2\tau_{j+1}\} > \min_{ 0 \leq j < k}\{\max\{c(j),r_{k+1}\} + 2\tau_{j+1}\} \quad \quad (I)
+    \end{align*}
+
+    \vspace{-4em}
+
+    \begin{align*}
+        \min_{ 0 \leq j < k} \{\max\{c(j),r_k\} + 2\tau_{j+1}\} > \max\{c(k),r_{k+1}\} + 2\tau_{k+1} \quad \quad (II)
+    \end{align*}
+
+    For the Inequality I: (i) when $c(j) \geq r_{k+1}$ (consequently $c(j) \geq r_k$) the inequality is false because two sides are equal;
+    (ii) when $c(j) < r_k$ (consequently $c(j) < r_{k+1}$), the inequality is false because we are considering that $r_k \leq r_{k+1}$, and the right 
+    side is greater or equal to left side; (iii) when $c(j) \geq r_k$ and $c(j) < r_{k+1}$, the inequality is false 
+    because $r_k \leq c(j) < r_{k+1}$, and the right side is greater; (iv)
+    The case when $c(j) < r_k$ and $c(j) \geq r_{k+1}$ is impossible, because $c(j) < r_k \leq r_{k+1} \leq c(j)$ is a
+     contradiction.
+    
+    \vspace{1em}
+
+    For the Inequality II, by definition of $c(k)$, we can rewrite as:
+   
+     \vspace{-2em}
+
+    \begin{align*}
+        c(k) > \max\{c(k),r_{k+1}\} + 2\tau_{k+1}
+    \end{align*}
+
+    It's trivial to see that this inequality is false. When $c(k) > r_{k+1}$ or $c(k) < r_{k+1}$ the right side has the greater value of inequality.  
+    
+    Given that both inequalities are false, it follows that the inequality $c(k) > c(k+1)$ is also false for any $k \in N$.
+     Consequently, since such a $k$ does not exist, it follows that the function $c(i)$ is non-decreasing.   
+\end{proof}
+
+     
+As $c(i)$ is a non-decreasing function (Lemma~\ref{lema:cresc}), we can divide the general case of
+Equation~\ref{eq:reyes} into two parts. For a fixed $i$, the first term of the 
+sum $\max\{c(j),r_i\} + 2\tau_{j+1}$ will be $r_i$ as long as the inequality $c(j) \leq r_i$ holds true. 
+Otherwise, $c(j)$ will be the first term of the sum.
+Let's define $k$ as the last value of $j$ such that  $c(j) \leq r_i$. Formally,
+$k = max_{0\leq j \leq n}\{j \text{ }|\text{ } c(j) \leq r_i\}$. So, the base case remain the same $c(0)=0$, 
+but the general case of the Equation~\ref{eq:reyes} can be written in the following way: 
+
+
+\begin{equation}\label{eq:f_div}
+   c(i) = \min_{ 0 \leq j < i}
+   \begin{cases}
+   r_i + 2\tau_{j+1}, \quad \text{if } j \leq k\\
+   c(j) + 2\tau_{j+1}, \quad \text{otherwise }
+   \end{cases}
+\end{equation}
+
+It means that we have two sets of routes we can add customer $i$. If $j \leq k$, then the previous constructed route has already finished, and 
+the earliest possible dispatch time is $r_i$. Otherwise, the previous route will finish after the $i$ release, and the earliest possible 
+dispatch time is $c(j)$.
+
+T    The Equation~\ref{eq:f_div} can be rewritten as follows: 
+    
+\begin{equation} \label{eq:e1}
+    c(i) = \min \{
+        \min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\},
+        \min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}
+    \}
+\end{equation}
+
+Given Equation~\ref{eq:e1}, we will demonstrate that $c(n)$ can be computed in $O(n)$.
+To achieve this, we must establish that $k$ (Lemma~\ref{lema:lk}), 
+ $\min_{0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ (Lemma~\ref{lema:l2}), and $\min_{k < j < i}\{ c(j) + 2\tau_{j+1}\}$ (Lemma~\ref{lema:l3}) can be
+  determined in constant time ($O(1)$).
+
+  \vspace{1em}
+
+\begin{lemma}\label{lema:lk}
+    $k = max_{0\leq j \leq n}\{j \text{ } | \text{ } c(j) \leq r_i\}$ is calculated in $O(1)$ for some $i \in [1\dots n]$.
+\end{lemma}
+
+\begin{proof}
+
+    Let's demonstrate the process of computing $k$ for each $i \in [1 \dots n]$. We start by initializing $k=0$ for the first iteration when $i=0$. For all subsequent iterations, we denote $k'$ as 
+     the value of $k$ from the previous step. The process involves iterates over $j$, beginning at $k'$, while $c(j) \leq r_i$.
+     The iteration stops when this condition is no longer true, and the new value of $k$ is set to the last $j$ such that $c(j) \leq r_i$. Since $c(j)$
+      and the release dates $r_i$ are sorted, there is no need to consider values of $j \leq k'$. This follows   
+     from the fact $c(j) \leq c(k')$, and $c(k') \leq r_{i-1} \leq r_i$. The search for new $k$ start at $k'$, which avoids
+     unnecessary computations. Over the entire process, the variable $j$ ranged sequentially from $0$ to $n-1$ in the worst case. Hence, the total time
+     complexity for computing $k$ for all $i \in [1 \dots n]$ is $O(n)$. Furthermore, each update of $k$ for a specific $i$ is
+     performed in constant time $O(1)$.
+ \end{proof}
+
+
+ Once we have calculated the $k$, the Lemma~\ref{lema:l2} shows that $\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ can be transformed into a constant sum.
+   
+\vspace{1em}
+
+ \begin{lemma}\label{lema:l2}
+     $\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ is calculated in $O(1)$ for some $i \in [1 \dots n]$.
+ \end{lemma}
+
+ \begin{proof}
+    As showed in Proposition~\ref{prop:p3}, we work only with instances were for some pair $i,j$, $i<j \Rightarrow  \tau_i \geq \tau_j$. It ensures 
+    that the distance array $\tau$ is ordered in non-increasing way. Hence, $\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\} = r_i + 2\tau_{k+1}$.
+     It is valid because $r_i$ is constant for each $i \in [1 \dots n]$ and $\tau_{k+1} \leq \tau_j$ for each $j \in [1 \dots k]$. Therefore,
+      $\min_{ 0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$
+     can be substituted by $r_i + 2\tau_{k+1}$ and calculated in $O(1)$ time for some $i \in [1 \dots n]$ and in $O(n)$ to calculate 
+     for all $i \in [1 \dots n]$.
+     
+ \end{proof}
+
+ As demonstrated in Lemma~\ref{lema:l2}, $\min_{0 \leq j \leq k}\{ r_i + 2\tau_{j+1}\}$ simplifies to $r_i + 2\tau_{k+1}$. This occurs because all 
+ customers $j$ where $0 \leq j \leq k$ have completion times $c(j)$ smaller than $r_i$, allowing us to insert customer $i$ into a route with customers
+  $j+1, \dots, i-1$. Among these routes, the best route to minimize completion time is the one closest to the depot. Consequently,
+   we choose the route with customers $k+1, \dots, i-1$ to include customer $i$ in the same route. We can rewrite recurrence of Equation~\ref{eq:e1} as:
+
+\begin{equation}\label{eq:e2}
+  c(i) = \min \{
+      r_i + 2\tau_{k+1},
+      \min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}
+  \}
+\end{equation}
+ 
+Equation~\ref{eq:e1} is now expressed as a minimization of a sum, combined with a larger minimization over 
+the interval $[k+1,i-1]$. The Lemma~\ref{lema:l3} show how to compute this efficiently. 
+
+\vspace{1em}
+
+\begin{lemma} \label{lema:l3}
+    $\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ is calculated in $O(1)$ for some $i \in [1 \dots n]$.
+\end{lemma}
+
+\begin{proof}
+
+    We show that $\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ can be calculated in $O(n)$ to all $i \in [1 \dots n]$ and consequently in 
+    a constant time for some $i \in [1 \dots n]$. 
+
+    Firstly, we define $a_j = c(j) + 2\tau_{j+1}$, and the objective is to find the minimum value of $a_j$ such 
+    that $k < j <i$. To achieve this, we can use a structure called \texttt{minqueue}, which is nothing but 
+    a queue with a \texttt{find\_min} operation, besides the operations of \texttt{enqueue(x)} and \texttt{dequeue(x)}. These operations
+    could be implemented in amortized $O(1)$ time complexity \citep{brass2008advanced}, or $O(1)$ in the worst case \citep{sundar1989worst}. 
+
+    As demonstrated in Lemma~\ref{lema:lk}, for each $i$, we efficiently generate a corresponding $k$ in $O(1)$ time,
+     where $k < i$. With each iteration of $i$, we insert the element $a_{i-1}$ into the \texttt{minqueue} (\texttt{enqueue($a_{i-1}$)}) 
+     and subsequently remove all $a_j$ (\texttt{dequeue($a_{j}$)}) for $j \in [k'+1, k]$, where $k'$ represents the value of $k$ from the 
+     previous iteration.
+
+    Thus, we show that $O(n)$ insertion operations and $O(n)$ removal operations will be performed. We can thus conclude 
+    that computing $\min_{ k < j < i}\{ c(j) + 2\tau_{j+1}\}$ for each $i \in [1,n]$ is performed in constant time $O(1)$.
+    
+\end{proof}
+
+\begin{theorem}
+    The time complexity to calculate \(c(n)\) using Equation~\ref{eq:e2} is \(O(n)\).
+  \end{theorem}
+  
+  
+\begin{proof}
+Lemmas \ref{lema:lk}, \ref{lema:l2}, and \ref{lema:l3} demonstrate that the two terms in the recurrence relation of 
+Equation~\ref{eq:e2} can be computed in constant time for each $i \in [1 \dots n]$. As the operation to determine the
+ minimum of two values has constant cost, \(c(n)\) can be calculated in \(O(n)\).
+\end{proof}
+
+
+The Algorithm~\ref{alg} calculates $c(n)$ with following the Lemmas \ref{lema:lk}, \ref{lema:l2}, and \ref{lema:l3} 
+and its operations.
+%$i \in [1,n]$ 
+\begin{algorithm}[]
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{Input}
+    \SetKwInOut{Output}{Output}
+
+    \Input{$n$: number of vertices, $r_i$: release dates, $\tau_i$: travel time from $i$ to depot, $i \in [1, n]$.}
+    \Output{$c[i]$: completion time for each node $i \in [1, n]$.}
+
+
+        $Q \gets minqueue()$ \;
+        $k \gets 0$ \;
+       $c[0] \gets 0$ \;       
+        $c[i] \gets \infty \quad \forall i \in [1,n] $ \;
+
+        \;
+        \For{$i \leftarrow 1$ \KwTo $n$}{
+
+            \While{$k < n$ \textbf{and} $c(k+1) \leq r_i$}{
+                $k \gets k + 1$ \;
+                Q.\texttt{dequeue($a_{k}$)} \;
+            }   
+
+           \;
+
+           
+            $\min_{ki} \gets $  $Q$.\texttt{find\_min()} \;
+            $c[i] \gets min(r_i + 2\tau_{k+1},\min_{ki} )$\;
+            $a_i \gets c[i] + 2\tau_{i+1}$ \;
+
+            \;
+            Q.\texttt{enqueue($a_{i-1}$)}\; 
+        }
+
+    \caption{GTSP-rd(time) MinQueue in path with depot at the extremity}\label{alg}
+\end{algorithm}
+
+
+\subsection{Proposed Solution for GTSP-rd (distance) in $O(n \log \log n)$}\label{sec:improve_nlog}
+
+
+In this section we describe how to modify the Equation~\ref{eq:reyes2} to calculate it in $O(n \log \log n)$.
+   
+We can rewrite the feasibility inequality $\lambda(j) - 2\tau_i \geq r_{j-1}$ as $\lambda(j) - r_{j-1} \geq 2\tau_i$. 
+Hence, the general case of Equation \ref{eq:reyes2} can be rewrite as:
+
+\begin{equation}\label{eq:dist}
+    \lambda(i) = \max_{j > i} \{ \lambda(j) \mid \lambda(j) - r_{j-1} \geq 2\tau_i \} - 2\tau_i
+\end{equation}
+
+
+The base case remains the same, $\lambda(n+1) = D$. The Equation~\ref{eq:dist} can be calculated in $O(n \log \log n)$ 
+using auxiliary heaps \citep{thorup2000ram,williams1964algorithm}. The Lemma \ref{theom:dist_1} show how to calculate 
+ the Equation~\ref{eq:dist} in $O(n \log \log n)$.
+
+ \vspace{2em}
+
+\begin{theorem}\label{theom:dist_1}
+    The complexity to calculate $\lambda(1)$ through Equation~\ref{eq:dist} is  $O(n \log \log n)$.
+\end{theorem}
+
+\begin{proof}
+    Here, we will utilize the heap structure introduced by \citet{thorup2000ram}, which supports the operations 
+    \texttt{insert}, \texttt{remove}, and \texttt{find\_min} (\texttt{find\_max}) with the following computational costs: 
+    $O(\log \log n)$ for \texttt{insert}, amortized $O(\log \log n)$ for \texttt{remove}, and $O(1)$ for \texttt{find\_min} (\texttt{find\_max}).
+    
+    If we didn't have the feasibility inequality, it would suffice to find the largest value of $\lambda(j)$ for all $j > i$. However, some $j$'s
+    don't respect the inequality and should not be considered in maximization. 
+    
+    To calculate $\lambda_{max} = \max_{j > i} \{ \lambda(j) \mid \lambda(j) - r_{j-1} \geq 2\tau_i \}$ we maintain 
+    a max-heap $H_1$ containing only the values of $\lambda(j)$ that the inequality are true. 
+    
+    As the computation of $\lambda(i)$ depends on all $j > i$, then we compute it from $n$ to $1$. Then, 
+    $\forall i \in \{n, n-1, \ldots, 1\}$ we use the operation \texttt{find\_max} in $H_1$,
+    $\lambda(i) = \lambda_{max} - 2\tau_i$. After it, we use the operation  \texttt{insert($\lambda(i)$)} into
+     $H_1$ to be used in the next iterations of $i$. 
+    
+    We must guarantee that for the actual iteration $i$, $H_1$ has only elements $\lambda(j)$ that $\lambda(j) - r_{j-1} \geq 2\tau_i$.
+    Given that $h_1$ are the set of elements in $H_1$ in the current iteration $i$ and $h_1'$ are the elements
+    in $H_1$ in the next iteration $i-1$, then $h_1' \setminus \{\lambda(i)\} \subseteq h_1$. 
+    
+    It will follow from the fact that between two iterations, two operations must be done. First, 
+    insert $\lambda(i)$. Proposition~\ref{prop:p3} establishes that $2\tau_{i} \leq 2\tau_{i-1}$, and no new 
+    element will be inserted. On the second operation, the elements where $ 2\tau_{i-1} > \lambda(j) - r_{j-1} \geq 2\tau_{i}$ 
+    will be removed from $H_1$.
+    
+    A quick and efficient way to perform this removal is by using an auxiliary min-heap $H_2$. It will maintain the
+     items $a_j = \lambda(j) - r_{j-1}$. Each element $a_i$ will be inserted in $H_2$ together when $\lambda(i)$ 
+     is inserted in $H_1$. To know the items $\lambda(k)$ that will be removed 
+     from $H_1$ we get the minimum $a_{k} \in H_2$ and 
+     remove if $2\tau_{i-1} > a_{k}$ and also remove $a_k$ from $H_2$. It will continue until no more elements violate 
+     the inequality.
+     
+     As max-heap $H_1$ and min-heap $H_2$ takes $n$ operations of insertion and in the worst case $n-1$ operations of
+      removal. The complexity to calculate $\lambda(1)$ is $O(n \log \log n)$. 
+ \end{proof}
+
+  A drawback from use Thorup's heap is that space cost, which is $O(n2^{\epsilon \omega})$, where $\epsilon$ is 
+ any positive constant and $\omega$ is the number of bits used to represent the greater number in heap. Also, there is 
+ a randomized implementation giving $O(\log \log n)$ expected time and $O(n)$ space. 
+
+ Algorithm~\ref{alg:dist_1} implements Equation~\ref{eq:dist} using the structures described in Theorem~\ref{theom:dist_1}.  
+ Its complexity depends on the choice of the auxiliary heap \citep{brodal2013survey}. If binary heaps \citep{williams1964algorithm} are used, 
+ the time complexity becomes \( O(n \log n) \).
+
+ 
+ \begin{algorithm}[]
+     \DontPrintSemicolon
+
+     \SetKwInOut{Input}{Input}
+     \SetKwInOut{Output}{Output}
+
+     \Input{$n$: number of vertices, $r_i$: release dates, $\tau_i$: travel time from $i$ to depot, $i \in [1, n]$.}
+     \Output{$\lambda[i]$:  latest time to dispatch customer $i$ in order to serve customers $\{i \cdots n\}$
+     with non-interlacing routes.}
+
+         $H_1 \gets maxHeap()$ \;
+         $H_2 \gets minHeap()$ \;
+
+         \;
+
+         $\lambda[n+1] \gets D$ \;
+         $H_1$.\texttt{insert}($\lambda[n+1]$) \;
+         $H_2$.\texttt{insert}($\lambda[n+1] - r_{n}$) \;   
+
+         \;
+
+         \For{$i \gets n$ \textbf{downto} $1$}{
+ 
+             \While{$H_2$.\texttt{find\_min}() < $2\tau_i$}{
+
+                $ k \gets H_2$.\texttt{minIndex}() \;
+
+                $H_1$.\texttt{remove}($\lambda[k]$)\;
+                $H_2$.\texttt{remove}($H_2$.\texttt{find\_min}())\;
+             }   
+             \;
+
+             $\lambda[i] \gets H_1.\texttt{find\_max}() - 2\tau_i$\;
+
+             $H_1$.\texttt{insert}($\lambda[i]$) \;
+             $H_2$.\texttt{insert}($\lambda[i] - r_{i-1}$) \;     
+         }
+ 
+     \caption{GTSP-rd(distance) Heap in path with depot at the extremity}\label{alg:dist_1}
+ \end{algorithm}
+ 
+
+
+\section{GTSP-rd in Paths with Depot located anywhere}\label{subsec:path_depot_anywhere}
+ 
+In the general case where the depot can be located anywhere along the path, not just at the extremities, 
+if we remove the depot from path it divides the original path into two disconnected paths.
+Without loss of generality, we denote the set of vertices for these two paths as the \textit{left vertices} $N_l$ 
+and the \textit{right vertices} $N_r$, such that $N = N_l \cup N_r$. Additionally, let $n_l = |N_l|$, $n_r = |N_r|$, and $n_r + n_l = n$.
+
+It's easy to see that a route in a path $P$ with customers belonging to both sets $N_r$ and $N_l$ can be transformed
+ into two disjointed routes. Each of these routes exclusively contains customers from one side, maintaining equivalent
+  costs. Consequently, we can formulate an optimal solution consisting exclusively of routes 
+ comprising customers from the same side.
+
+We use the following notation in this section. To the vertices in $N_l$, release dates and distance are 
+denoted by $r_i^{l}$ and $\tau_{i}^{l}$ respectively. The same are valid to vertices in $N_r$, which are 
+denoted as $r_i^{r}$ and $\tau_{i}^{r}$. As we are only treating two sides separately to build the routes,
+ the Proposition \ref{prop:p3} and Lemmas \ref{prop:p1} and \ref{prop:p2} still holds for
+ each side separately. Without loss of generality and we relabel the indices of vertices of
+  $N_l$ and $N_r$ to $\{1, 2, \ldots, n_l\}$  and $\{1, 2, \ldots, n_r\}$ in such way that $r_i^{l} \leq r_{i+1}^{l}$ 
+  for $i \in N_l$ and $r_i^{r} \leq r_{i+1}^{r}$ for $i \in N_r$. 
+ Based on Proposition \ref{prop:p3}, to the left (right) side, $i<j \Rightarrow \tau_{i}^{l} \geq \tau_{i}^{l}$ ($\tau_{i}^{r} \geq \tau_{i}^{r}$). 
+ Then we have an instance like Figure \ref{fig:p_instance}.
+
+\begin{figure}[h]
+   \begin{center}
+      \begin{tikzpicture}
+           \draw 
+           (-6, 0) node[circle, draw] (l1){1}
+           (-4.5, 0) node[circle, draw] (l2){2}
+           (-3, 0) node (ldot){$\cdots$}
+           (-1.5, 0) node[circle, draw](ln){$n_l$}
+           (0, 0) node[draw](0){0}
+           (1.5, 0) node[circle, draw](rn){$n_r$}
+           (3, 0) node (dot){$\cdots$}
+           (4.5, 0) node[circle, draw] (2){2}
+           (6, 0) node[circle, draw](1){1};
+       
+           \path[-] (0) edge [bend left=0] node[above, font=\tiny] {} (rn);
+           \path[-] (0) edge [bend left=0] node[above, font=\tiny] {} (ln);
+           \path[-] (rn) edge [bend left=0] node[above, font=\tiny] {} (dot);
+           \path[-] (dot) edge [bend left=0] node[above, font=\tiny] {} (2);
+           \path[-] (1) edge [bend left=0] node[above, font=\tiny] {} (2);
+           \path[-] (ln) edge [bend left=0] node[above, font=\tiny] {} (ldot);
+           \path[-] (ldot) edge [bend left=0] node[above, font=\tiny] {} (l2);
+           \path[-] (l1) edge [bend left=0] node[above, font=\tiny] {} (l2);
+           
+       \end{tikzpicture}
+   \end{center}
+   \caption{An arbitrary Path instance with the depot in an arbitrary vertex\label{fig:p_instance}.}
+\end{figure}   
+
+\subsection{Solution $O(n^2)$ for GTSP-rd (time)}
+
+It can be verified that Lemma~\ref{prop:p1} remains valid for each side of the depot along the general
+case of path. This means we can proceed with our 
+solution construction, employing only non-interlacing routes within the sets $N_l$ and $N_r$ independently.
+Extending the recurrence of Equation~\ref{eq:e2}, 
+we define $c(i,j)$ as the minimum completion time to attend the customers $\{1,\dots,i\} \subseteq N_l$ and $\{1,\dots,j\} \subseteq N_r$. 
+To compute $c(i,j)$, we select the optimal choice between incorporating customer $j$ into a non-interlacing route to the right of depot $R(i,j)$ or 
+including customer $i$ into a non-interlacing route to the left of depot $L(i,j)$.
+
+\begin{equation}\label{eq:rr2}
+    c(i,j) = 
+    \begin{cases}
+        0, \quad \text{if } i = j = 0\\
+        \min\{L(i,j),R(i,j)\}, \quad \text{otherwise }
+    \end{cases}
+\end{equation}
+
+
+As the recurrence relations $L(i,j)$ and $R(i,j)$ for each $i,j$ with $i \in N_l$ and $j \in N_r$ calculate the best choice for each side only containing customers of this side, 
+they are very similar to recurrence relation of Equation \ref{eq:e2}. The function $L(i,j)$ includes a variable analogous
+to $k$, in Equation \ref{eq:e2}.
+The goal is to mark the set of customers that can or can not depart at $r_i^{l}$. 
+But here, for each $i$ we have $n_r$ possible $j$'s then 
+we define $k_j^l = max\{w \in n_l \text{ } | \text{ } c(w,j) \leq  r_i^{l}\}$ for each $j \in n_r$. Similarly, for $R(i,j)$, we define
+$k_i^r = max\{w \in n_r \text{ } | \text{ } c(i,w) \leq  r_j^{r}\}$ for each $i \in n_l$. The functions $L$ and $R$ are defined below:
+
+\begin{equation}\label{eq:rr2_L}
+    L(i,j) = \min \{
+        r_i^{l} + 2\tau_{k_j^l+1}^{l},
+        \min_{k_j^l < w < i}\{ c(w,j) + 2\tau_{w+1}^{l} \}
+    \}
+\end{equation}
+
+\vspace{-1em}
+
+\begin{equation}\label{eq:rr2_R}
+    R(i,j) = \min \{
+        r_j^{r} + 2\tau_{k_i^r+1}^{r},
+        \min_{k_i^r < w < j}\{ c(i,w) + 2\tau_{w+1}^{r} \}
+    \}
+\end{equation}
+
+On the left, customer $i$ can be integrated into a route along with customers $k_j^l+1,\dots, i-1$ 
+where $k_j^l$ represents the closest customer to on left of depot such that the minimum completion time is less
+ than $r_i$. The cost in this case is $r_i^{l} + 2\tau_{k_j^l+1}^{l}$. 
+
+Customer $i$ can also be incorporated into a route alongside customers $w+1,\dots, i-1$ when $w \leq i-2$, or it can form a new route comprising 
+only itself 
+when $w = i-1$. In both cases, the cost is determined by the shortest possible dispatch time for this 
+route, denoted as $c(w,j)$, added to the travel cost of $2\tau_{w+1}^{l}$. From all these possibles ways to
+ add $i$ in a route, we chose the one that return the minimum cost.
+Similarly, the same principle applies to customers on the right, including customer $j$.
+
+To solve the recurrence relation using dynamic programming, we evaluate the function $c(i,j)$ for all $n_r \cdot n_l$ 
+possible states, where each computation requires constant time. As a result, the value of $c(n_l, n_r)$ can be determined in $O(n^2)$ time complexity. 
+The following lemmas provide a more detailed explanation of this process.
+
+
+\begin{lemma}\label{lemma:subp}
+    The number of subproblems of $c(n_l,n_r)$ in Equation~\ref{eq:rr2} are the order of $O(n^2)$.
+\end{lemma}
+
+\begin{proof}
+   For any given values of $i$ and $j$ where $i,j \geq 0$, the function $c(i,j)$ is determined by two 
+   functions: $L(i,j)$ and $R(i,j)$. The function $L(i,j)$ considers at most the previous $i$ customers 
+   from the left when it calculates $c(w,j)$, where $w \in [k_j^l+1,i-1]$. Similarly, the function
+    $R(i,j)$ considers at most the preceding $j$ customers from the right when it computes $c(i,w)$, where
+     $w \in [k_i^r+1, j-1]$.
+
+   To determine $c(n_l,n_r)$, we must compute $c(i,j)$ for all $i \in [0,n_l-1]$ and $j \in [0,n_r-1]$, as well as $c(i,n_r)$ for all $i \in [0,n_l-1]$, 
+   and $c(n_l,j)$ for all $j \in [0,n_r-1]$. This entails performing a total of $(n_r \cdot n_l) + n_r + n_l = O(n^2)$ computations in advance, 
+   constituting
+   the subproblems necessary to solve $c(n_l,n_r)$.
+\end{proof}
+
+\begin{lemma}\label{lemma:constant}
+    Given the Equation~\ref{eq:rr2}, for each $i \in N_l$ and $j \in N_r$, $c(i,j)$ can be computed in $O(1)$.
+\end{lemma}
+
+\begin{proof}
+   To show that $c(i,j)$ is computed in constant time, we need to show that $L(i,j)$ and $R(i,j)$ are computed in $O(1)$.
+   In function $L(i,j)$, we have a minimum calculation between two terms: $r_i^{l} + 2\tau_{k_j^l+1}^{l}$ and  
+   $\min_{k_j^l < w < i}\{ c(w,j) + 2\tau_{w+1}^{l} \}$. As in the specific case when the depot is 
+   located in an extremity, we need to show that these two terms are computed in $O(1)$. Similarly, to the $R(i.j)$ function.
+    Since both terms depends on the variables $k^l$ ($k^r$ for $R$) we also need to show that they can be computed in
+     $O(1)$. 
+
+   \begin{itemize}
+       \item  Given a $j \in N_r$, let's show how to compute $k_j^l$ for each $i \in [1, n_l]$.
+       Let $k_j^{l'}$ denote the value of $k_j^l$ from the previous iteration (when $i$ was $i-1$). Additionally, for the initial 
+       iteration where $i=0$, we set $k_j^l=0$. So, for each $i \in [1,n_l]$, we iterate $w$ starting from $k_j^{l'}$ until $c(w,j) \leq r_i^l$ is no 
+       longer true. So, the new value of $k_j^l$ is equal to the last value of $w$ where the inequality is true.
+       Upon completing these operations for all $i \in [1,n_l]$, the variable $w$ will have ranged from $0$ to $n_l-1$ in the worst-case. 
+       Overall, for a given $j$, the process requires $O(n_l)$ time to execute entirely, with each choice of $k_j^l$ for $i \in [1,n_l]$ accomplished
+        in constant time, $O(1)$.
+
+
+       Given a $i \in N_l$, the $k_i^r$ can be computed similarly for each $j \in [1,n_r]$.
+       That is, $O(n_r)$ to execute the entire process and $O(1)$ to execute the choice of $k_i^r$ for each $j \in [1, n_r]$ for a given $i$.
+       
+      When computing \( c(n_l, n_r) \), we require \( n_r \) variables \( k_j^l \) and \( n_l \) variables \( k_i^r \). The cost
+        of computing them is given by $n_r \cdot O(n_l) + n_l \cdot O(n_r) = O(n_l \cdot n_r) + O(n_l \cdot n_r) = O(2 n_l \cdot n_r) = O(n^2)$.
+        Thus, the amortized cost per calculation in a single iteration is \( O(1) \).
+
+       
+       \item Given that $k_j^l$ can also be calculated in $O(1)$, $r_i^{l} + 2\tau_{k_j^l+1}^{l}$ is just a sum and can be calculated in $O(1)$ time.
+        Analogous to 
+       $r_j^{r} + 2\tau_{k_i^r+1}^{r}$.
+         
+         
+       
+       \item To compute the term \( \min_{k_j^l < w < i} \{ c(w,j) + 2\tau_{w+1}^{l} \} \) in \( O(1) \), we use  
+         the same \texttt{minqueue} from \citet{sundar1989worst}, as discussed in Lemma~\ref{lema:l3}.  
+         However, this time we require more than one. Since the minimization operation iterates only over $w$,  
+          we can use a separate \texttt{minqueue} for each \( j \in N_l \) to efficiently compute the minimum,  
+          as the values of \( c(w,j) \) vary for different \( j \).  
+          
+       Let's define, for a given $j$, $a_{ij}^l = c(i,j) + 2\tau_{i+1}^l$. Our current objective is to identify the 
+       smallest value $a_{wj}^l$ such that $w \in [k_j^l+1,i-1]$. For each $j \in N_r$, we maintain a \texttt{minqueue}
+        with a cost of $O(n_l)$ for each queue. This process mirrors the operation described in Lemma \ref{lema:l3}. 
+        
+        Similarly, to compute the function $R$, for each $i \in N_l$, we maintain a queue with a cost of $O(n_r)$.
+       Then, we have $n_r$ queues with the final cost $O(n_l)$ and $n_l$ queues with the final cost $O(n_r)$ which is
+        equivalent to $n_r \cdot O(n_l) + n_l \cdot O(n_r) = O(n_l \cdot n_r)+O(n_l\cdot n_r) = 2\cdot O(n_l\cdot n_r) = O(n^2)$. 
+        Therefore, in amortized time, each calculation in one iteration requires $O(1)$ time.
+
+   \end{itemize}
+\end{proof}
+
+\begin{theorem}\label{theorem:n_squared}
+    The recurrence relation \( c(n_l, n_r) \), given by Equation~\ref{eq:rr2}, can be computed in \( O(n^2) \).
+\end{theorem}
+
+\begin{proof}
+    As shown in Lemma~\ref{lemma:subp}, the number of subproblems in computing \( c(n_l, n_r) \) is \( O(n^2) \).  
+    Furthermore, by Lemma~\ref{lemma:constant}, each subproblem can be solved in amortized constant time, \( O(1) \).  
+    Since both statements hold, we conclude that Equation~\ref{eq:rr2} can be computed via dynamic programming in \( O(n^2) \).
+\end{proof}
+
+The Algorithm~\ref{alg2} presents the dynamic programming approach to solve the Equation~\ref{eq:rr2} utilizing the
+ operations delineated in Lemma~\ref{lemma:constant}. The minqueues $QL_j$ for $j \in \{1,\dots,n_r\}$ represent the 
+ queues used to compute the equation $L$. The Figure~\ref{example_minques} exemplifies why we need more than one \texttt{minqueue} to calculate $L$.
+An analogous process for $QR_i$ for $i \in \{1,\dots,n_l\}$ and the equation $R$.
+
+ \begin{figure}[h]
+    \begin{center}
+        \includegraphics[width=\textwidth]{fig/example.png}
+    
+        \caption{\label{example_minques} Example of \texttt{minqueue} usage to calculate $L(i,j)$ to some $i \in N_l$.}           
+        
+    \end{center}
+
+\end{figure}    
+
+\begin{algorithm}
+    \footnotesize
+    \DontPrintSemicolon
+
+    \SetKwInOut{Input}{Input}
+    \SetKwInOut{Output}{Output}
+
+    \Input{$n_l$: number of left vertices, $n_l$: number of right vertices, $r$: release dates, $\tau$: travel time from depot.}
+    \Output{$c[i,j]$: the minimum completion time to attend the customers $\{1,\dots,i\} \subseteq N_l$ and $\{1,\dots,j\} \subseteq N_r$}
+
+
+       $c[i,j] \gets \infty \quad \forall i \in [0,n_l], \forall j \in [0,n_r] $\;
+       $k_j^l \gets 0 \quad \forall j \in [0,n_r] $ \;
+       $k_i^r \gets 0 \quad \forall i \in [0,n_l] $ \;
+       $QL_j \gets minqueue() \quad \forall j \in [0,n_r]$ \;
+       $QR_i \gets minqueue() \quad \forall i \in [0,n_l]$ \;
+
+       \;
+
+       \For{$i \leftarrow 0$ \KwTo $n_l$}{
+        \For{$j \leftarrow 0$ \KwTo $n_r$}{
+               
+               \If{$i = 0$ \textbf{and} $j = 0$}{
+                   $c[i,j] \gets 0$ \;
+               }
+
+
+               \;
+               \While{$c[k_j^l,j] \leq r_i^l$}{
+                   $QL_j$.\texttt{remove}($a_{k_j^lj}^l$) \;
+                   $k_j^l \gets k_j^l + 1$ \;
+               } 
+
+               \While{$c[i,k_i^r] \leq r_j^r$}{
+                   $QR_i$.\texttt{remove}($a_{ik_i^r}^r$) \;
+                   $k_i^r \gets k_i^r + 1$ \;
+               }
+               
+               \;
+
+               $L \gets \min(r_i^{l} + 2\tau_{k_j^l}^{l} , QL_j.\texttt{find\-min()})$\;
+               $R \gets \min(r_j^{r} + 2\tau_{k_i^r}^{r} , QR_i.\texttt{find\-min()})$\;
+               $c[i,j] \gets \min(L,R)$ \;
+               
+               \;
+
+               $a_{ij}^l \gets c[i,j] + 2\tau_{i+1}^l$\;
+               $QL_j$.\texttt{insert}($a_{ij}^l$)\;
+               $a_{ij}^r \gets c[i,j] + 2\tau_{j+1}^r$\;    
+               $QR_i$.\texttt{insert}($a_{ij}^r$)\;
+           }
+       }
+    \caption{GTSP-rd(time) MinQueue in path}\label{alg2}
+\end{algorithm}
+
+
+\subsection{Solution $O(n^2 \log \log n)$ for GTSP-rd (distance)}
+
+As in GTSP-rd (time), where the optimal solution consists of routes containing customers from only one side of the depot,  
+we define a recurrence relation similar to Equation~\ref{eq:rr2}.
+
+
+Given that $\lambda(i,j)$ represents the latest time to dispatch a route that attend $i \in N_l$ or $j \in N_r$, such that we still have to attend
+ the customers
+$\{i \cdots n_l\} \in N_l$ and $\{j\cdots n_r\} \in N_r$. To compute $\lambda(i,j)$, we select the optimal choice between incorporating customer $j$
+ into a non-interlacing route to the right of depot $R(i,j)$ or 
+including customer $i$ in a non-interlacing route to the left of depot $L(i,j)$. This is expressed by the following recurrence:
+
+\begin{equation}\label{eq:rr2:dist}
+   \lambda(i,j) = 
+   \begin{cases}
+       D, \quad \text{if } i = n_l, j = n_r\\
+       \max\{L(i,j),R(i,j)\}, \quad \text{otherwise }
+   \end{cases}
+\end{equation}
+
+The operations of $L$ and $R$ closely resemble Equation~\ref{eq:dist}. In $L$,
+we examine all feasible non-interlacing routes that could involve customer $i$ 
+as the farthest customer from the depot, similarly to $R$.
+
+\begin{equation}\label{eq:rr2_L:dist}
+   L(i,j) = \max_{w > i} \{ \lambda(w,j) \mid \lambda(w,j) - r_{w-1}^l \geq 2\tau_i^l \} - 2\tau_i^l
+\end{equation}
+
+\vspace{-1em}
+
+\begin{equation}\label{eq:rr2_R:dist}
+   R(i,j) = \max_{w > j} \{ \lambda(i,w) \mid \lambda(i,w) - r_{w-1}^r \geq 2\tau_j^r \} - 2\tau_j^r
+\end{equation}
+
+Just like in the solution presented to compute Equation~\ref{eq:dist} in $O(n \log \log n)$,
+we utilize two heaps to calculate the functions $L$ and $R$ in $O(\log \log n)$ time
+at each iteration. 
+
+  To compute the function \( L \), we employ \( n_r \) min-heaps storing \( \lambda(w,j) - r_{w-1}^l \) and \( n_r \) max-heaps  
+storing \( \lambda(w,j) \), one for each \( j \in N_r \). These heaps perform the same operations outlined in the proof of  
+Theorem~\ref{theom:dist_1}, independently for each \( j \). A similar process is used to compute \( R \).
+
+\vspace{1em}
+
+\begin{theorem}
+    The recurrence relation $\lambda(1,1)$, given by Equation~\ref{eq:rr2:dist}, can be computed in $O(n^2 \log \log n)$.
+\end{theorem}
+
+\begin{proof}
+   
+Since each state of $L$ and $R$ can be computed through heaps described in \citet{thorup2000ram} with time 
+complexity of $O(\log \log n)$, and we have $n_r \cdot n_l$ states, the complexity of this solution amounts to
+$O(n^2 \log \log n)$. A similar proof to that seen in Theorem~\ref{theorem:n_squared} can be
+ conducted in this scenario as well, but is omitted here for brevity.
+\end{proof}
+
+Analogous commented in the Section~\ref{sec:improve_nlog}, the complexity depends on the choice of the auxiliary heap. If we use 
+a binary heap, which is easier to implement, the complexity becomes $O(n^2\log n)$.
+
+\section{Discussion of Results}
+
+Based on results showed in Section \ref{sec:related_works}, the GTSP-rd is already polynomial solvable
+ for Paths in both objective functions. Our partial results shows contributions to this special case it include 
+ the development of algorithms that improve the existing solutions. For paths with depots at the extremities, we have presented 
+ an \(O(n)\) solution for the GTSP-rd (time) and an \(O(n \log n)\) solution for the GTSP-rd (distance).
+Additionally, for general path where depots can be located anywhere, we have introduced an
+ \(O(n^2)\) solution for GTSP-rd (time) and an \(O(n^2 \log n)\) solution for GTSP-rd (distance).
+
+ Table \ref{tbl1} can be updated to reflect the new results presented in Table \ref{table:update_path}.
+
+
+ \begin{table}[H]
+    \caption{Update results for GTSP-rd in paths.} \label{table:update_path}
+          \begin{center}
+      \begin{tabular}{|c|c|c|c|}
+          
+          \hline
+          \textbf{Paper}                          & \textbf{Path}      & \textbf{time}     & \textbf{distance} \\ \hline
+      \multirow{2}{*}{\cite{archetti2015complexity}} & Depot at extremity & -                       & -                       \\ \cline{2-4}
+                                              & General case       & $O(n^3)$ & $O(n^3)$ \\ \hline 
+      \multirow{2}{*}{\cite{reyes2018complexity}}    & Depot at extremity & $O(n^2)$ & $O(n^2)$ \\ \cline{2-4}
+                                              & General case       & -                       & -                       \\ \hline
+     \multirow{2}{*}{This work}    & Depot at extremity & $O(n)$ & $O(n \log n)$ \\ \cline{2-4}
+                                              & General case       &  $O(n^2)$     & $O(n^2 \log n)$     \\ \hline
+      \end{tabular}
+  \end{center}
+\end{table} 
+
+
+A natural extension of these results is the development of an algorithm to solve the GTSP-rd for subdivided stars. The two 
+known polynomial-time solvable classes for the GTSP-rd, paths and stars, are subclasses of subdivided stars. A path can be 
+viewed as a special case where only two paths emerge from the central vertex, while a star is the case where \(n-1\) paths 
+emanate from the central vertex (Figure \ref{fig:subdivided_stars_cases}).
+
+    \begin{figure}[h]
+     \centering
+     \begin{subfigure}[t]{0.17\textwidth}
+         \hfill
+         \begin{tikzpicture}
+             \tikzset{
+                 vertex/.style={
+                     draw,
+                     minimum size=5mm,
+                     font=\bfseries\large,
+                     line width=0.2mm
+                     }
+                     }
+                     
+                     \node[vertex, circle] (l2) at (0,-3) {};
+                     \node[] (ldots) at (0,-2) {$\cdots$};
+                     \node[vertex, circle] (ln) at (0,-1) {};
+                     \node[vertex] (0) at (0,0) {};
+                     
+              \draw (l2) -- (ldots);  
+              \draw (ldots) -- (ln);
+              \draw (ln) -- (0);
+              
+              
+             \end{tikzpicture}
+             % \caption{}
+         \end{subfigure}
+         \hfill
+         \begin{subfigure}[t]{0.5\textwidth}
+             \centering
+             \resizebox{0.8\textwidth}{!}{
+                 \begin{tikzpicture}
+                     \tikzset{
+                         vertex/.style={
+                             draw,
+                             minimum size=5mm,
+                             line width=0.2mm
+                             }
+                             }
+                             
+                             \node[vertex] (0) at (0,0) {};
+                             \node[vertex, circle] (d1) at (1,0) {};
+                             \node[vertex, draw=none] (1) at (2,0) {$\ldots$};
+                             \node[vertex, circle] (11) at (3,0) {};
+                             
+                             \node[vertex, circle] (d2) at (-1,0) {};
+                             \node[vertex, draw=none] (2) at (-2,0) {$\ldots$};
+                             \node[vertex, circle] (22) at (-3,0) {};
+                             
+                             \node[vertex, circle] (d3) at (0,-1) {};
+                             \node[vertex, draw=none] (3) at (0,-2) {$\ldots$};
+                             \node[vertex, circle] (33) at (0,-3) {};
+                             
+                             \node[vertex, circle] (d4) at (0.8,0.8) {};
+                             \node[vertex, draw=none] (4) at (1.5,1.5) {$\ldots$};
+                             \node[vertex, circle] (44) at (2.1,2.1) {};
+                             
+                             \node[vertex, circle] (d5) at (0.8,-0.8) {};
+                             \node[vertex, draw=none] (5) at (1.5,-1.5) {$\ldots$};
+                             \node[vertex, circle] (55) at (2.1,-2.1) {};
+                             
+                             \node[vertex, circle] (d6) at (-0.8,0.8) {};
+                             \node[vertex, draw=none] (6) at (-1.5,1.5) {$\ldots$};
+                             \node[vertex, circle] (66) at (-2.1,2.1) {};
+                             
+           \node[vertex, circle] (d7) at (-0.8,-0.8) {};
+           \node[vertex, draw=none] (7) at (-1.5,-1.5) {$\ldots$};
+           \node[vertex, circle] (77) at (-2.1,-2.1) {};
+           
+           
+           
+           \node[vertex, circle,draw=none] (dd) at (0,1) {\textbf{$\ldots$}};
+           
+           \foreach \i in {1, 2, ..., 7} {
+               \draw (d\i) -- (0);
+               \draw (d\i) -- (\i);
+               \draw (\i) -- (\i\i);
+               }
+             \end{tikzpicture}}
+             % \caption{}
+         \end{subfigure}
+         \hfill
+         \begin{subfigure}[t]{0.2\textwidth}
+             % \centering
+             
+             % \hspace{-2em}
+             
+             % \resizebox{0.8\textwidth}{!}{
+                 \begin{tikzpicture}
+                     \tikzset{
+                         vertex/.style={
+                             draw,
+                             minimum size=5mm,
+                             line width=0.2mm
+                             }
+                             }
+                             
+                             \node[vertex] (0) at (0,0) {};
+                             \node[vertex, circle] (1) at (1.5,0) {};
+                             \node[vertex, circle,draw=none] (2) at (0,1) {\textbf{$\ldots$}};
+                             \node[vertex, circle] (3) at (0,-1.5) {};
+                             \node[vertex, circle] (4) at (-1.5,0) {};
+                             
+                             \node[vertex, circle] (5) at (-1.1,-1.1) {};
+                             \node[vertex, circle] (6) at (1.1,-1.1) {};
+                             \node[vertex, circle] (7) at (-1.1,1.1) {};
+                             \node[vertex, circle] (8) at (1.1,1.1) {};
+                             
+                             \draw (1) -- (0);
+                             % \draw (2) -- (0);
+                             \draw (3) -- (0);
+                             \draw (4) -- (0);
+                             \draw (5) -- (0);
+                             \draw (6) -- (0);
+           \draw (7) -- (0);
+           \draw (8) -- (0);
+         \end{tikzpicture}
+    
+         % \caption{}
+     \end{subfigure}
+     \caption{ GTSP-rd has polynomial solutions to star and path, but not to subdivided star.
+      \label{fig:subdivided_stars_cases} 
+     }
+    \end{figure}
+
+
+Despite the fact that the paths and the star with center as depot can be solved in polynomial time, the general subdivided star still remains 
+computationally challenging, with an exponential-time solution. By extending the recurrence relation used for paths,
+ we can generalize the solution to the subdivided star, with a complexity that depends on the number \(k\) of paths emanating
+  from the central vertex. For the GTSP-rd (time), this results in a complexity of \(O(n^k)\), and for the GTSP-rd (distance),
+   the complexity is \(O(n^k \log n)\).
+
+The current challenge is to determine whether we can improve upon these results for subdivided stars,
+ understanding what aspects turn the problem hard in this context. Investigating more efficient 
+ algorithms for this graph class is crucial. 
+
+The first step may still address the star with the depot located at a leaf instead of the center.
+ This can provide insights into other graph classes, as it represents the simplest case where a 
+ fork exists in the path between the depot and any other vertex in the graph.
+
+%  Additionally, other graph structures, such as cycles and caterpillars, are promising candidates that may yield 
+%  polynomial-time solutions.
+
+Once we have established efficient solutions for paths, we can take advantage of the solutions and knowledge 
+from this graph classes to begin the next phase of this research that can involve
+ exploring graph classes whose primary structural components consist of paths. 
+ We refer to these graphs as \textbf{Path-like graphs}, as they are promising candidates for yielding
+  polynomial-time solutions.
+
+
+

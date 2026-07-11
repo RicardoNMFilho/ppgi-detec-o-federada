@@ -1,0 +1,20 @@
+\begin{frame}{Heterogeneity is more than labels}
+  \begin{itemize}\small\setlength{\itemsep}{3pt}
+    \item \textbf{Federated Learning (FL):} the model travels, the data
+      stays on each drone.
+    \item The FL literature characterizes client heterogeneity almost only
+      as \textbf{label skew} (synthetic Dirichlet partitioning).
+    \item In a real swarm this is \textbf{insufficient}: two drones flying
+      distinct sessions differ in
+      \begin{itemize}\small
+        \item label distribution (which classes),
+        \item \textbf{feature distribution} (scale, density, illumination,
+          parallax),
+        \item amount of data.
+      \end{itemize}
+  \end{itemize}
+  \begin{alertblock}{Deployment question}\small
+    Which FL aggregation algorithm should we ship on a real swarm?
+  \end{alertblock}
+  \acrofoot{*FL: Federated Learning; \; *SWaP: Size, Weight and Power.}
+\end{frame}

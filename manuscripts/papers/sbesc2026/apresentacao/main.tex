@@ -1,0 +1,140 @@
+% SBESC 2026 --- talk slides. Follows the qualification-defense template
+% (../../../../apresentacao): Madrid + infolines + circles, UFAM-blue,
+% section dividers, per-section \input structure. English.
+\documentclass[11pt,aspectratio=43]{beamer}
+
+% ----- Encoding and language -----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% babel omitted: English is the LaTeX default and this TeX install ships
+% only the Portuguese babel.
+\usepackage{lmodern}
+
+% ----- Theme (same as the defense deck) -----
+\usetheme{Madrid}
+\usecolortheme{default}
+\useinnertheme{circles}
+\useoutertheme{infolines}
+
+% Institutional colors (academic blue)
+\definecolor{ufamblue}{RGB}{0,40,100}
+\definecolor{ufamgray}{RGB}{90,90,90}
+\definecolor{azul}{rgb}{0.45,0.55,0.85}
+\definecolor{Green2}{RGB}{60,179,113}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{tomato}{RGB}{255,99,71}
+\setbeamercolor{structure}{fg=ufamblue}
+\setbeamercolor{title}{fg=white,bg=ufamblue}
+\setbeamercolor{frametitle}{fg=white,bg=ufamblue}
+\setbeamercolor{block title}{fg=white,bg=ufamblue}
+\setbeamercolor{block body}{bg=ufamblue!8}
+\setbeamercolor{alerted text}{fg=ufamblue!90!black}
+
+% ----- Packages -----
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\graphicspath{{img/}{../fig/}}
+
+% ----- Slide numbering -----
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle continuation}[roman]
+
+% ----- Custom footline: presenter | short title | page -----
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.55\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.25ex,dp=1ex,right]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertframenumber/\inserttotalframenumber\hspace*{1.5ex}%
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% ----- Acronym glossary at the slide footer -----
+\newcommand{\acrofoot}[1]{%
+  \par\vfill\noindent\rule{\linewidth}{0.3pt}\par
+  \smallskip{\tiny #1}%
+}
+
+% ----- Section divider slide -----
+\AtBeginSection[]{
+  \begin{frame}[plain,noframenumbering]
+    \centering
+    \vfill
+    {\setlength{\fboxsep}{1.8em}%
+     \colorbox{ufamblue}{%
+       \parbox{0.70\paperwidth}{\centering
+         \color{white}\Large\bfseries\insertsectionhead}}}%
+    \vfill
+  \end{frame}
+}
+
+% ----- Metadata -----
+\title[FL for On-Board UAV Detection]{Federated Learning with Natural
+Per-Flight Partitioning\\ for On-Board Object Detection on UAV Swarms}
+\author[Ricardo N. M. Filho]{Ricardo N. M. Filho\inst{1} \and
+  Rosiane de Freitas Rodrigues\inst{1}}
+\institute[PPGI/UFAM]{\inst{1}Institute of Computing --- Federal University of Amazonas (UFAM)}
+\date{SBESC 2026 --- Embedded Artificial Intelligence}
+
+% =========================================================================
+\begin{document}
+
+% ---------- Opening (cover + outline) ----------
+\input{Opening/01-title}
+\input{Opening/02-outline}
+
+% ---------- Introduction ----------
+\section{Introduction}
+\input{Introduction/01-context}
+\input{Introduction/02-problem}
+\input{Introduction/03-questions}
+
+% ---------- Related Work ----------
+\section{Related Work}
+\input{RelatedWork/01-comparison}
+
+% ---------- Experimental Design ----------
+\section{Experimental Design}
+\input{Method/01-dataset}
+\input{Method/01a-dataset-stats}
+\input{Method/01a2-variety}
+\input{Method/01b-detector}
+\input{Method/01c-protocol}
+\input{Method/02-regimes}
+\input{Method/03-algorithms}
+\input{Method/04-metrics}
+
+% ---------- Results ----------
+\section{Results}
+\input{Results/01-skew-space}
+\input{Results/01b-tsne}
+\input{Results/02-ordering}
+\input{Results/03-convergence}
+\input{Results/03b-results-table}
+\input{Results/04-detections}
+
+% ---------- Final Remarks ----------
+\section{Final Remarks}
+\input{Conclusion/01-takeaway}
+\input{Conclusion/02-future}
+
+% ---------- Closing ----------
+\input{Closing/01-thanks}
+
+\end{document}

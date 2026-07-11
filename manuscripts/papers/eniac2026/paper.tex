@@ -1,0 +1,771 @@
+% ENIAC 2026 — Encontro Nacional de Inteligência Artificial e Computacional
+% Template SBC (sbc-template.sty)
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}      % habilita [H] para fixar floats no ponto exato
+\usepackage{placeins}   % habilita \FloatBarrier para impedir migração entre seções
+
+% hyperref sobrescreve \@lbibitem do sbc-template e devolve os [rótulos] à
+% lista de referências. Reaplica o patch do sbc-template para mantê-los ocultos
+% (padrão SBC: bibliografia sem [...]).
+\makeatletter
+\def\@lbibitem[#1]#2{\item[]\if@filesw
+      {\let\protect\noexpand
+       \immediate
+       \write\@auxout{\string\bibcite{#2}{#1}}}\fi\ignorespaces}
+\makeatother
+
+\sloppy
+
+\title{Aprendizado Federado com Particionamento Natural por Sessão de Voo
+  para Detecção de Objetos em Drones}
+
+% Submissão double-anonymous: autores e instituição omitidos para revisão.
+\author{}
+
+\address{
+  \email{}
+}
+
+\begin{document}
+
+% Sobrescreve o \flushbottom do sbc-template para evitar gaps verticais
+% artificiais quando \section + figura/tabela [H] forçam quebra de página.
+\raggedbottom
+
+\maketitle
+
+% ----------------------------------------------------------------------------
+\begin{abstract}
+  Federated learning (FL) algorithm choice for object detection on
+  UAV swarms today relies on evaluation under synthetic Dirichlet
+  label-skew, a regime that does not reflect the composite
+  heterogeneity between drones flying distinct sessions. This work
+  reports an empirical characterization of how the three canonical
+  baselines (FedAvg, FedProx, SCAFFOLD) behave on AU-AIR ($K=8$,
+  YOLOv8-nano) under two heterogeneity regimes: synthetic Dirichlet
+  label-skew and natural by-session partitioning, where each client
+  is one flight session. The two regimes are nearly orthogonal in
+  skew space (feature-skew $\sim 6\times$ higher under natural;
+  label-skew $5\times$ lower). The relative ordering of the three
+  baselines depends on the regime: across three seeds per
+  configuration, SCAFFOLD leads under the natural partition
+  ($+2.16 \pm 0.23$~pp over FedAvg) and is matched by FedAvg under
+  Dirichlet $\alpha = 0.5$, where FedProx keeps a small consistent
+  gain ($+0.2$ to $+0.3$~pp). Under stronger label-skew
+  ($\alpha = 0.3$) SCAFFOLD degrades further, falling $\sim 3$~pp
+  below FedAvg with high seed variance. The finding indicates that
+  algorithm recommendations derived from Dirichlet benchmarks do not
+  transfer directly to multi-UAV deployment.
+\end{abstract}
+
+\begin{resumo}
+  A escolha de algoritmos de Aprendizado Federado (FL) para detecção
+  de objetos em enxames de VANT depende hoje de avaliação sob
+  \emph{label-skew} sintético via Dirichlet, regime que não reflete
+  a heterogeneidade composta entre \emph{drones} em sessões de voo
+  distintas. Este trabalho apresenta uma caracterização empírica
+  de como os três \emph{baselines} canônicos (FedAvg, FedProx,
+  SCAFFOLD) se comportam sobre AU-AIR ($K=8$, YOLOv8-nano) em
+  dois regimes de heterogeneidade: Dirichlet sintético e
+  particionamento natural por sessão de voo, no qual cada cliente
+  corresponde a uma sessão de captura. Os dois regimes são quase
+  ortogonais no espaço de \emph{skew} (\emph{feature-skew}
+  $\sim 6\times$ maior no natural; \emph{label-skew}
+  $5\times$ menor). A ordenação relativa dos três \emph{baselines}
+  depende do regime: em três sementes por configuração, o SCAFFOLD
+  lidera a partição natural ($+2.16 \pm 0.23$~pp sobre FedAvg) e
+  empata com FedAvg em Dirichlet $\alpha = 0.5$, onde o FedProx
+  mantém pequena vantagem consistente ($+0.2$ a $+0.3$~pp). Sob
+  \emph{label-skew} mais intenso ($\alpha = 0.3$), o SCAFFOLD piora,
+  ficando $\sim 3$~pp abaixo do FedAvg com alta variância entre
+  sementes. O achado indica que recomendações derivadas de
+  \emph{benchmark} Dirichlet não transferem diretamente para
+  \emph{deployment} em \emph{multi-}VANT.
+\end{resumo}
+
+% ============================================================================
+\section{Introdução}
+
+A detecção de objetos em tempo real é uma capacidade central para
+enxames de Veículos Aéreos Não Tripulados (VANTs), conforme discutido
+por Bekmezci et al.\ (2013) e Bozcan e Kayacan (2020), em aplicações
+como vigilância, monitoramento ambiental e resposta a desastres.
+Modernos detectores de uma passagem (e.g., YOLO) tornaram essa tarefa
+tratável mesmo em \emph{hardware} embarcado, viabilizando a inferência
+diretamente a bordo do \emph{drone}.
+
+O treinamento desses modelos, contudo, ainda é predominantemente
+centralizado: as imagens capturadas em voo são transferidas para um
+servidor onde o modelo é treinado e posteriormente devolvido aos
+dispositivos. Esse fluxo é inviável sob restrições típicas do regime
+operacional aéreo (banda limitada, energia restrita, requisitos
+de privacidade e operação em ambientes sem conexão estável com a
+\emph{Internet}).
+
+O Aprendizado Federado (\emph{Federated Learning}, FL), introduzido
+por McMahan et al.\ (2017), apresenta-se como alternativa natural a
+esse cenário: o modelo viaja, os dados permanecem locais. A
+literatura federada, entretanto, tem caracterizado a heterogeneidade
+entre clientes predominantemente como \emph{label skew} (assimetria
+de rótulos). Cada cliente recebe uma proporção desigual de classes
+via particionamento de Dirichlet, conforme descrito por Hsu et al.\
+(2019) e Li et al.\ (2022), e os algoritmos federados são comparados
+quanto à sua capacidade de mitigar a degradação induzida por essa
+assimetria.
+
+Em sistemas multi-VANT, essa caracterização é \emph{insuficiente}:
+dois \emph{drones} operando em sessões de voo distintas não diferem
+apenas nas distribuições de rótulos, mas em distribuições de
+\emph{features} (escala dos objetos, densidade de cena, paralaxe,
+iluminação) e na quantidade de dados gravados. Tratar toda a
+heterogeneidade como \emph{label skew} omite os componentes mais
+relevantes do regime operacional aéreo.
+
+Este trabalho responde a duas perguntas práticas. Primeira:
+qual a diferença, em termos das três dimensões clássicas de
+\emph{skew}, entre induzir heterogeneidade entre clientes via
+Dirichlet sintético e fazê-lo via a sessão de voo de um
+\emph{drone} (unidade operacional natural de um enxame). Segunda:
+sob cada um desses dois regimes, como se comportam os três
+\emph{baselines} canônicos do FL (FedAvg, FedProx, SCAFFOLD) em
+detecção com um detector moderno (YOLOv8-nano) sobre AU-AIR.
+
+A hipótese inicial era que o SCAFFOLD apresentaria a maior
+vantagem sobre o FedAvg sob particionamento natural por sessão de
+voo, por três razões. \emph{(i)}~Cada sessão de voo cobre
+condições próprias de iluminação, geometria, escala e cena, o que
+produz \emph{feature-skew} alto entre clientes e, em consequência,
+dissimilaridade de gradiente local elevada. \emph{(ii)}~O SCAFFOLD
+foi projetado para corrigir exatamente esse tipo de divergência,
+via variáveis de controle locais $c_k$ e globais $c$ que
+aproximam o gradiente médio dos clientes. \emph{(iii)}~A análise
+de Karimireddy et al.\ (2020) demonstra que a vantagem teórica do
+SCAFFOLD sobre o FedAvg cresce com a dissimilaridade entre
+gradientes locais. Sob Dirichlet sintético, em contraste, a
+expectativa era que o SCAFFOLD não trouxesse ganho material em
+relação ao FedAvg, porque o \emph{label-skew} puro mantém o
+domínio visual comum entre clientes e reduz a dissimilaridade de
+gradiente.
+
+A contribuição deste artigo é empírica. Reportam-se duas
+observações: os dois regimes de particionamento ocupam regiões
+quase ortogonais do espaço de \emph{skew} (Dirichlet domina
+\emph{label-skew}, sessão de voo domina \emph{feature-skew}); e a
+ordenação relativa dos três \emph{baselines} muda entre eles em
+direção compatível com a hipótese, com SCAFFOLD vencendo sob a
+partição natural e empatando com FedAvg sob Dirichlet. As
+variantes especializadas em \emph{feature-skew} (FedBN, MOON,
+FedDyn) e em inconsistência de objetivo (FedNova) ficam fora do
+escopo deste relato e são mencionadas apenas como continuação
+natural.
+
+Este trabalho está organizado da seguinte forma: a Seção~\ref{sec:related}
+discute os trabalhos relacionados; a Seção~\ref{sec:design} descreve o
+\emph{design} dos experimentos; a Seção~\ref{sec:results} apresenta e
+discute os resultados obtidos; e a Seção~\ref{sec:final} traz as
+considerações finais e próximos passos.
+
+% ============================================================================
+\section{Trabalhos Relacionados}\label{sec:related}
+
+A Tabela~\ref{tab:related} consolida os trabalhos relacionados ao
+longo de quatro dimensões discriminantes: tipo de assimetria,
+\emph{dataset}, domínio de aplicação e uso de dados reais de
+\emph{drone}. Os trabalhos aparecem agrupados por tarefa
+(classificação \emph{vs.}\ detecção) e ordenados cronologicamente.
+
+\nocite{li2022noniidsilos,tang2024multiuavfl,yang2025uavswarmfl,
+        quemeneur2024fedpylot,anon2025fodcav,
+        karimireddy2020scaffold,baumgart2024notall,li2023partialvr,
+        li2020fedprox,wang2021fieldguide,kairouz2021advances,
+        hsu2019fedavgm,pmlr-v54-mcmahan17a,Bekmezci2013,
+        bozcan2020auair,jocher2023yolov8,beutel2020flower,
+        vandermaaten2008tsne,
+        li2021fedbn,li2021moon,acar2021feddyn,wang2020fednova}
+
+\FloatBarrier
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{|l|l|l|l|c|}
+    \hline
+    \textbf{Trabalho} & \textbf{Assimetria} & \textbf{\emph{Dataset}} & \textbf{Domínio} & \textbf{\emph{Drone} real} \\
+    \hline\hline
+    \multicolumn{5}{|l|}{\textit{Classificação federada sob heterogeneidade sintética}} \\
+    \hline
+    Li et al.\ (2022)              & Dirichlet              & CIFAR-10                  & Genérico  & Não \\
+    \hline
+    Tang et al.\ (2024)            & Dirichlet              & Sintético                 & VANT      & Não \\
+    \hline
+    Yang et al.\ (2025)            & Dirichlet              & Sintético                 & VANT      & Não \\
+    \hline\hline
+    \multicolumn{5}{|l|}{\textit{Detecção federada de objetos}} \\
+    \hline
+    Quéméneur \& Cherkaoui (2024)  & Dirichlet + natural    & KITTI, nuImages           & Veicular  & Não \\
+    \hline
+    Cherukuri et al.\ (2025)       & Dirichlet              & KITTI, BDD, nuScenes      & Veicular  & Não \\
+    \hline
+    \textbf{Este trabalho}         & \textbf{Telemetria + Dirichlet} & \textbf{AU-AIR}  & \textbf{\emph{Drone}} & \textbf{Sim} \\
+    \hline
+  \end{tabular}
+  \caption{Trabalhos relacionados, agrupados por tarefa e ordenados
+  cronologicamente.}
+  \label{tab:related}
+\end{table}
+\FloatBarrier
+
+No grupo de classificação federada sob heterogeneidade sintética, o
+NIID-Bench de Li et al.\ (2022) é a referência consolidada,
+organizando o particionamento em três famílias: \emph{quantity},
+\emph{label} (via Dirichlet) e \emph{feature skew} (este último
+induzido por transformações sintéticas como ruído ou deslocamento
+de cores). As taxonomias mais amplas de Kairouz et al.\ (2021) e
+Wang et al.\ (2021) acrescentam \emph{quality skew} e cenários
+compostos. Em todos esses trabalhos, o \emph{feature skew} é
+artificial, não derivado de uma variável operacional do domínio.
+
+Ainda no mesmo grupo, na linha de FL aplicado a enxames de VANT,
+Tang et al.\ (2024) e Yang et al.\ (2025) discutem variantes que
+abordam aspectos como seleção de clientes em função de qualidade de
+enlace, agregação hierárquica e tolerância a falhas. Em ambos os
+casos, contudo, a avaliação experimental restringe-se a tarefas de
+classificação sobre \emph{datasets} sintéticos ou pré-existentes
+(CIFAR-10 e similares), e a heterogeneidade entre clientes é induzida
+por particionamento de Dirichlet, sem aproveitar variáveis
+operacionais reais do regime multi-VANT.
+
+No segundo grupo, o FedPylot de Quéméneur e Cherkaoui (2024) treina
+YOLOv7 federado sobre KITTI e nuImages com particionamento natural
+por sequência, e Cherukuri et al.\ (2025) estendem para YOLOv5/v8/v11
+em KITTI/BDD100K/nuScenes, reportando ganhos marginais de FedProx
+($+0.1$ a $+0.5$~pp em mAP). Ambos avaliam câmeras veiculares
+(perspectiva lateral), não imagens aéreas, e nenhum inclui SCAFFOLD.
+O particionamento natural do FedPylot, embora também derive de
+variável operacional, mistura indissociavelmente os quatro tipos de
+\emph{skew}, impedindo atribuição da degradação a uma fonte
+específica.
+
+Transversal a esses dois grupos está a literatura sobre o
+comportamento do SCAFFOLD em regimes distintos, relevante para
+contextualizar os resultados deste trabalho. Karimireddy et al.\
+(2020) introduzem o SCAFFOLD com variáveis de controle $c_k$ (por
+cliente) e $c$ (global) que aproximam o gradiente médio dos clientes
+e corrigem o \emph{drift} local. A análise teórica assume SGD local
+e mostra vantagem que cresce com a dissimilaridade de gradiente
+entre clientes.
+
+Trabalhos posteriores indicam que o ganho não é uniforme entre
+regimes de \emph{skew}. Baumgart et al.\ (2024) reportam, sobre
+CIFAR-10/100 com partições Dirichlet, que o SCAFFOLD supera o
+FedAvg apenas no cenário IID, com desvio-padrão entre sementes
+$2.5$--$4.3$~pp maior nas demais partições. Li et al.\ (2023)
+demonstram, em contexto CVPR, que a redução plena de variância é
+prejudicial em modelos sobre-parametrizados, propondo restrição às
+camadas finais. Essas evidências motivam a comparação
+\emph{cross-regime} aqui apresentada: a observação canônica em
+Dirichlet pode não capturar o regime em que o SCAFFOLD apresenta
+sua maior vantagem.
+
+Em paralelo aos três \emph{baselines} canônicos, há uma família de
+algoritmos contemporâneos voltada à heterogeneidade não-rotular que
+constitui o estado da arte de FL sob \emph{feature-skew}. FedBN
+(Li et al., 2021) preserva camadas de \emph{Batch Normalization}
+locais para conter \emph{drift} de estatísticas; MOON (Li et al.,
+2021) regulariza no espaço de representações via \emph{contrastive
+learning} entre \emph{embeddings} local e global; FedDyn (Acar
+et al., 2021) introduz penalização dinâmica corrigindo o desvio
+entre gradiente médio e gradiente local; e FedNova (Wang et al.,
+2020) normaliza pesos de agregação pelo número de passos locais
+por cliente.
+
+A avaliação destes métodos restringe-se quase inteiramente a
+classificação sobre CIFAR/MNIST, e o impacto deles sobre detecção
+aérea sob \emph{feature-skew} natural ainda não está caracterizado.
+Este trabalho mantém o escopo nos três \emph{baselines} canônicos
+porque o objetivo é caracterizar o efeito do regime de
+heterogeneidade sobre a ordenação canônica, não disputar o estado
+da arte algorítmico; a comparação cruzada com FedBN, MOON, FedDyn
+e FedNova é o passo seguinte natural deste trabalho.
+
+% ============================================================================
+\section{Design de Experimentos}\label{sec:design}
+
+O \emph{design} dos experimentos divide-se em dois blocos
+sequenciais com finalidades distintas. O primeiro caracteriza a
+heterogeneidade induzida por particionamento Dirichlet sintético
+\emph{vs.}\ natural por sessão de voo, ao longo das três dimensões
+clássicas de \emph{skew} (rótulos, \emph{features}, quantidade).
+O segundo executa a avaliação 3-via FedAvg/FedProx/SCAFFOLD sobre
+AU-AIR sob ambos os regimes de particionamento.
+
+\subsection{Dataset e Particionamento entre Clientes}
+\label{sec:partitioning}
+
+O \emph{benchmark} aéreo adotado foi o AU-AIR de Bozcan e Kayacan
+(2020), com $32\,823$ \emph{frames} ($1920 \times 1080$, $8$ classes,
+telemetria síncrona de GPS, IMU e altitude). As anotações
+\emph{COCO-like} foram convertidas para YOLO, descartando $54$ caixas
+fora do domínio $[0,1]$ por defeito do \emph{dataset} original
+(restaram $131\,977$ caixas), e divididas em treino/validação/teste
+$70/15/15\%$ (semente $42$), com $22\,976/4\,923/4\,924$
+\emph{frames}. A Figura~\ref{fig:auair_sample} ilustra uma instância
+típica do conjunto.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\linewidth]{fig/auair_sample.png}
+  \caption{Exemplo de \emph{frame} do AU-AIR com as caixas
+  delimitadoras sobrepostas.}
+  \label{fig:auair_sample}
+\end{figure}
+\FloatBarrier
+
+No particionamento natural por sessão de voo, seja
+$\mathcal{D}_{\text{train}} = \{(x_i, y_i, s_i)\}_{i=1}^{22\,976}$
+o conjunto de treino, onde $s_i \in \mathcal{S}$ é o identificador
+da sessão de voo de $x_i$, recuperado do \emph{timestamp}
+$\langle \mathrm{YYYYMMDDhhmmss} \rangle$ codificado no nome do
+arquivo (\texttt{frame\_$\langle \cdot \rangle$\_x\_$\langle$num$\rangle$.jpg}).
+O AU-AIR contém $|\mathcal{S}| = 8$ sessões distintas, capturadas
+nos dias 2019-08-29, 2019-09-05 (6 sessões) e 2019-09-06. A partição
+natural atribui $K = |\mathcal{S}| = 8$ clientes, um por sessão:
+%
+\begin{equation}
+  \mathcal{D}_k = \{(x_i, y_i, s_i) \in \mathcal{D}_{\text{train}}
+                   : s_i = s_k\}, \quad k = 0, \dots, K-1.
+  \label{eq:partition}
+\end{equation}
+%
+Esse particionamento alinha a fronteira dos clientes federados à
+unidade operacional do regime multi-VANT: cada \emph{drone} contribui
+uma sessão coerente (mesmas condições de iluminação, faixa de
+altitude, cena, sensor). A heterogeneidade emerge \emph{de novo}, sem
+amostragem, induzindo simultaneamente \emph{label-}, \emph{feature-}
+e \emph{quantity-skew} (Seção~\ref{sec:skewmap}). Os tamanhos por
+cliente vão de $535$ a $4\,902$ \emph{frames} (fator $\approx 9\times$).
+
+Para comparação, gerou-se um \emph{baseline} Dirichlet canônico de
+Hsu et al.\ (2019) e Li et al.\ (2022): para cada classe $c$,
+sorteia-se $\boldsymbol{\pi}_c \sim \text{Dir}(\alpha \cdot \mathbf{1}_K)$
+e atribui-se às $K$ clientes segundo $\boldsymbol{\pi}_c$ as imagens
+dominadas por $c$. Adotaram-se $K=8$, $\alpha \in \{0.3, 0.5\}$
+e sementes $\{0, 1, 2\}$ por configuração de $\alpha$.
+
+Sob particionamento natural, todos os clientes exibem distribuições
+de classes semelhantes (carro domina em $75$--$85\%$ das caixas),
+porque as sessões cobrem cenários urbanos comparáveis; sob Dirichlet
+$\alpha = 0.5$, as distribuições são deliberadamente divergentes,
+com classes minoritárias concentradas em poucos nós. A
+caracterização quantitativa dos dois regimes ao longo das três
+dimensões clássicas de \emph{skew} é apresentada na
+Seção~\ref{sec:skewmap}.
+
+\subsection{Protocolo Experimental}
+\label{sec:pipeline}\label{sec:hyperparams}
+
+O detector adotado é o YOLOv8-nano de Jocher et al.\ (2023)
+($3.007\,208$ parâmetros), treinado com o \emph{framework}
+Ultralytics 8.4.53. Os pesos iniciais $w_0$ foram derivados do
+\emph{checkpoint} oficial COCO (\texttt{yolov8n.pt}) por adaptação
+do \emph{head} de 80 para 8 classes via 1 \emph{epoch} de treino em
+um único \emph{frame}, e reusados por todos os clientes em todas as
+corridas como ponto de partida comum.
+
+A orquestração federada usa Flower 1.30.0 de Beutel et al.\ (2020)
+em modo \emph{simulation} com \emph{backend} Ray, com $K$ clientes
+sequenciais em uma única GPU (\texttt{num\_gpus}$=1$). Cada cliente
+mantém persistente seu \texttt{train.txt}, \texttt{data.yaml} e,
+para SCAFFOLD, o vetor de variáveis de controle local $c_k$.
+
+A cada \emph{round} $t = 1, \dots, R$, o servidor difunde $w_t$ a
+todos os $K$ clientes, e cada cliente $k$ treina localmente sobre
+$\mathcal{D}_k$ por $E = 15$ \emph{epochs} de SGD-momentum. O
+servidor então agrega via média ponderada pelo tamanho do
+\emph{dataset}:
+$w_{t+1} = \sum_k (|\mathcal{D}_k| / N) \cdot w_t^k$,
+onde $N = \sum_k |\mathcal{D}_k| = 22\,976$.
+
+No FedProx (Li et al., 2020), durante o passo local, a perda de cada
+\emph{mini-batch} recebe o termo proximal
+$\tfrac{\mu}{2}\,\|w - w_t\|_2^2$ aplicado a todos os parâmetros do
+\emph{backbone} e \emph{head}, com $\mu = 0.01$ (valor canônico de
+Li et al., 2020). A implementação faz \emph{monkey-patch} do método
+\texttt{model.loss} do detector via \emph{callback}
+\texttt{on\_pretrain\_routine\_end} do Ultralytics, capturando
+$w_t$ por referência detached antes do início do treino local.
+
+No SCAFFOLD (Karimireddy et al., 2020), mantêm-se variáveis de
+controle $c_k$ persistidas por cliente (CPU) e $c$ global no servidor
+(inicializadas em zero). Durante o passo local, a perda recebe o
+termo linear $\langle c - c_k, w \rangle$ (gradiente: $c - c_k$).
+Após o treino local, o cliente atualiza $c_k$ via \emph{Option II}
+de Karimireddy et al.\ (2020):
+%
+\begin{equation*}
+  c_k^{\text{new}} = c_k - c + \frac{w_t - w_t^k}{K_{\text{steps}} \cdot \eta},
+\end{equation*}
+%
+onde $K_{\text{steps}} = E \cdot \lceil |\mathcal{D}_k| / B \rceil$
+é o número de passos locais (com $B$ o \emph{batch size}) e
+$\eta$ é o \emph{learning rate} usado para a atualização (aqui
+alinhado ao $\eta_0 = 0.01$ do SGD). O servidor agrega
+$c \mathrel{+}=
+(S/N_{\text{clients}}) \cdot \text{mean}(\Delta c_k)$, com $S$ o
+número de clientes que retornaram delta naquele \emph{round}.
+
+A configuração de treino adota $R = 10$ \emph{rounds}, $E = 15$
+\emph{epochs} locais, \emph{batch size} $B = 64$, resolução de entrada
+$640 \times 640$, otimizador SGD com $\eta_0 = 0.01$, \emph{momentum}
+$0.937$ e \emph{weight decay} $5 \times 10^{-4}$. Esses valores
+seguem o FedPylot de Quéméneur e Cherkaoui (2024) e o FL-JSDDC de
+Yu et al.\ (2026), referências próximas em detecção federada.
+
+A \emph{augmentation} é a padrão do Ultralytics (\emph{mosaic},
+\emph{hsv}, \emph{flip}, \emph{scale} $\pm 0.5$). Os hiperparâmetros
+específicos dos algoritmos federados são $\mu_{\text{FedProx}} =
+0.01$ e taxa de atualização do controle do SCAFFOLD igual a
+$0.01$, ambos valores canônicos das publicações originais.
+
+A semente do \emph{split} de \emph{dataset} é $42$ e a semente-base
+de treino é $0$; a cada \emph{round} $t$ a semente efetiva passada ao
+Ultralytics é $\text{seed} + 1000 \cdot t$, garantindo embaralhamento
+determinístico dos \emph{mini-batches} de cada cliente e cada
+\emph{round}. Para o \emph{baseline} Dirichlet, foram usadas três
+sementes do gerador da partição: $\{0, 1, 2\}$.
+
+Todas as corridas foram executadas em uma GPU NVIDIA GeForce
+GTX 1080 Ti ($11\,264$~MiB de VRAM, \emph{compute capability} 6.1),
+driver 575.64, CUDA \emph{runtime} 12.1, com 8 \emph{cores} de CPU,
+$62$~GiB de RAM e Ubuntu Linux 5.15. As versões do \emph{stack} de
+\emph{software} são Python 3.10.12, PyTorch 2.3.1+cu121, Torchvision
+0.18.1+cu121, Ultralytics 8.4.53, Flower (\texttt{flwr}) 1.30.0,
+NumPy 2.2.6 e Ray 2.51.1.
+
+Após cada \emph{round}, o servidor agrega os pesos e executa
+\texttt{model.val} do Ultralytics sobre o \emph{split} de validação
+global ($4\,923$ \emph{frames}), reportando mAP@$0.5$,
+mAP@$0.5{:}0.95$, precisão e \emph{recall}. As métricas
+reportadas são mAP@$0.5$ ao longo dos \emph{rounds} e quatro
+agregados ao final (pico, valor final, média das últimas 5
+\emph{rounds} e \emph{drift} pico-final).
+
+Como teto de comparação, foi treinado um modelo centralizado sobre
+os mesmos \emph{splits} por $50$ \emph{epochs} com \emph{early
+stopping} (\emph{patience} $100$). O treino centralizado atingiu
+mAP@$0.5 = 0.365$ no conjunto de teste, valor que define o teto
+prático contra o qual o desempenho federado é confrontado.
+
+% ============================================================================
+\section{Resultados}\label{sec:results}\label{sec:skewmap}\label{sec:results_3way}
+
+A Figura~\ref{fig:skewmap} apresenta a assinatura quantitativa de
+heterogeneidade das duas famílias de particionamento sobre o AU-AIR
+($K=8$), medida em três dimensões clássicas da literatura federada
+(Kairouz et al., 2021; Li et al., 2022). O \emph{label-skew} é a KL
+média das distribuições marginais de classe por cliente; o
+\emph{feature-skew} é a Wasserstein-1 média par-a-par entre as
+distribuições de \emph{embeddings} de imagem dos clientes (backbone
+YOLOv8-nano pré-treinado em COCO, truncado após o SPPF, com PCA
+para 32 dimensões); o \emph{quantity-skew} é o coeficiente de
+variação de $|\mathcal{D}_k|$. Para Dirichlet, reporta-se média
+$\pm$ desvio sobre 3 sementes; o particionamento natural é
+determinístico.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/skew_map_K8.png}
+  \caption{Assinatura de heterogeneidade por estratégia de
+  particionamento sobre AU-AIR ($K=8$).}
+  \label{fig:skewmap}
+\end{figure}
+\FloatBarrier
+
+Os três painéis revelam assinaturas \emph{quase ortogonais} no
+espaço de \emph{skew}. No painel de \emph{label-skew}, Dirichlet
+domina (KL $\approx 0.45$ para $\alpha = 0.5$ e $0.62$ para
+$\alpha = 0.3$), enquanto a partição natural apresenta KL apenas
+$0.09$, pois cada sessão de voo cobre regiões urbanas similares.
+
+No painel de \emph{feature-skew}, o padrão se inverte: a partição
+natural atinge $W_1 \approx 0.105$ entre sessões, cerca de
+$6\times$ o valor induzido por Dirichlet ($\sim 0.018$). Cada
+sessão de voo exibe distribuições próprias de iluminação, geometria,
+escala e cena, e o particionamento por voo herda essas diferenças
+sem modelagem explícita.
+
+O \emph{quantity-skew} está presente em ambas as famílias, mais
+agressivo em Dirichlet $\alpha = 0.3$ (CoV $\approx 0.95$, com
+clientes contendo de $\sim 100$ a $\sim 11\,000$ \emph{frames}) que
+na partição natural (CoV $\approx 0.55$). Em síntese, o
+particionamento natural por voo não é uma versão ``mais severa'' do
+Dirichlet, mas uma forma de heterogeneidade qualitativamente
+diferente, alinhada à unidade operacional de um enxame de VANT.
+
+A Figura~\ref{fig:feattsne} torna a métrica de \emph{feature-skew}
+diretamente visível: a mesma projeção t-SNE 2D dos \emph{embeddings}
+YOLOv8-nano é colorida por cliente em cada um dos dois regimes.
+Sob particionamento natural, os clientes ocupam regiões distintas do
+\emph{manifold} de \emph{features}, refletindo as condições próprias
+de cada sessão de voo. Sob Dirichlet $\alpha = 0.5$, os clientes
+compartilham o mesmo \emph{manifold} global, consistente com o
+$W_1 \approx 6\times$ menor reportado na Figura~\ref{fig:skewmap}.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig/feat_tsne.png}
+  \caption{Projeção t-SNE 2D dos \emph{embeddings} YOLOv8-nano sobre
+  AU-AIR ($\sim 4\,000$ imagens amostradas), com pontos coloridos por
+  cliente.}
+  \label{fig:feattsne}
+\end{figure}
+\FloatBarrier
+
+A avaliação 3-via dos algoritmos FedAvg, FedProx ($\mu = 0.01$) e
+SCAFFOLD foi conduzida sob ambos os regimes de particionamento com
+$K=8$, sob a configuração descrita na Seção~\ref{sec:hyperparams}. A
+Figura~\ref{fig:fl3way} sobrepõe as curvas de convergência nos dois
+regimes lado a lado.
+
+\FloatBarrier
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/fl_3way_crossregime.png}
+  \caption{Convergência 3-via sobre AU-AIR ($K=8$): partição natural
+  por voo (esquerda) e Dirichlet $\alpha = 0.5$ (direita).}
+  \label{fig:fl3way}
+\end{figure}
+\FloatBarrier
+
+A Tabela~\ref{tab:fl3way} consolida os agregados das corridas 3-via
+nos três regimes de particionamento (natural, Dirichlet $\alpha = 0.5$
+e Dirichlet $\alpha = 0.3$), cada célula como média $\pm$ desvio padrão
+sobre três sementes. Para cada combinação algoritmo $\times$ regime,
+reporta-se o pico de mAP@$0.5$, o valor final em $r{=}10$, a média das
+últimas cinco rodadas e o par precisão/\emph{recall} no \emph{round}
+terminal.
+
+\FloatBarrier
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Natural por sessão de voo ($K=8$, 3 sementes)}} \\
+    \hline
+    Pico mAP@$0.5$         & $0.256 \pm 0.002$ & $0.257 \pm 0.004$ & $\mathbf{0.278 \pm 0.005}$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.255 \pm 0.002$ & $0.254 \pm 0.002$ & $\mathbf{0.277 \pm 0.003}$ \\
+    \hline
+    Média últimas 5 \emph{rounds} & $0.254 \pm 0.002$ & $0.255 \pm 0.002$ & $\mathbf{0.273 \pm 0.003}$ \\
+    \hline
+    Precisão / \emph{Recall} (r10) & $0.281 / 0.372$ & $\mathbf{0.299} / 0.371$ & $0.295 / \mathbf{0.411}$ \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Dirichlet $\alpha = 0.5$ ($K=8$, 3 sementes)}} \\
+    \hline
+    Pico mAP@$0.5$         & $0.324 \pm 0.002$ & $\mathbf{0.326 \pm 0.003}$ & $0.318 \pm 0.005$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.320 \pm 0.001$ & $\mathbf{0.323 \pm 0.003}$ & $0.317 \pm 0.006$ \\
+    \hline
+    Média últimas 5 \emph{rounds} & $0.321 \pm 0.002$ & $\mathbf{0.323 \pm 0.003}$ & $0.316 \pm 0.006$ \\
+    \hline
+    Precisão / \emph{Recall} (r10) & $0.369 / 0.401$ & $0.373 / \mathbf{0.408}$ & $\mathbf{0.378} / 0.399$ \\
+    \hline\hline
+    \multicolumn{4}{|l|}{\cellcolor[gray]{0.92}\textit{Dirichlet $\alpha = 0.3$ ($K=8$, 3 sementes)}} \\
+    \hline
+    Pico mAP@$0.5$         & $\mathbf{0.330 \pm 0.003}$ & $0.327 \pm 0.007$ & $0.300 \pm 0.017$ \\
+    \hline
+    Final mAP@$0.5$ (r10)  & $0.323 \pm 0.005$ & $\mathbf{0.323 \pm 0.005}$ & $0.281 \pm 0.035$ \\
+    \hline
+    Média últimas 5 \emph{rounds} & $\mathbf{0.325 \pm 0.004}$ & $0.324 \pm 0.006$ & $0.285 \pm 0.033$ \\
+    \hline
+    Precisão / \emph{Recall} (r10) & $0.381 / \mathbf{0.404}$ & $\mathbf{0.385} / 0.397$ & $0.333 / 0.368$ \\
+    \hline
+  \end{tabular}
+  \caption{Comparativo 3-via sobre AU-AIR sob os regimes de
+  particionamento ($K=8$, $R=10$, $E=15$). Todas as células
+  reportadas como média $\pm$ desvio padrão sobre 3 sementes
+  (natural: sementes de treino; Dirichlet: sementes da partição).
+  Em negrito, o melhor valor por linha.}
+  \label{tab:fl3way}
+\end{table}
+\FloatBarrier
+
+Cada algoritmo de mitigação de heterogeneidade domina o regime para
+o qual sua matemática foi projetada, e a ordenação relativa muda
+entre os regimes de partição. Sob Dirichlet $\alpha = 0.5$
+($\text{FedProx} > \text{FedAvg} > \text{SCAFFOLD}$, pico FedProx
+$0.326 \pm 0.003$), o FedProx mantém vantagem pequena e consistente
+de $+0.2$ a $+0.3$~pp sobre FedAvg, enquanto o SCAFFOLD fica
+$\sim 0.6$~pp abaixo. Ao intensificar o \emph{label-skew} para
+$\alpha = 0.3$, o SCAFFOLD degrada de forma marcada (pico
+$0.300 \pm 0.017$, final $0.281 \pm 0.035$), ficando $\sim 3$~pp
+abaixo de FedAvg/FedProx e com desvio entre sementes $\sim 6\times$
+maior que o dos outros dois, ao passo que FedAvg e FedProx
+permanecem em torno de $0.33$. Na partição natural a ordem se inverte
+para $\text{SCAFFOLD} > \text{FedAvg} \approx \text{FedProx}$:
+sobre três sementes de treino, o SCAFFOLD entrega
+mAP@$0.5$ final de $0.277 \pm 0.003$, contra $0.255 \pm 0.002$ do
+FedAvg e $0.254 \pm 0.002$ do FedProx. A vantagem do SCAFFOLD
+sobre o FedAvg é $+2.16 \pm 0.23$~pp (variação mínima entre
+sementes $+1.90$~pp; máxima $+2.31$~pp), e $+2.28 \pm 0.19$~pp
+sobre o FedProx, em ambos os casos com intervalo de variação que
+não cruza zero.
+
+Os três algoritmos perdem $\sim 4$~pp ao migrar de Dirichlet
+($\sim 0.32$) para natural ($\sim 0.28$, com SCAFFOLD),
+indicando que o \emph{feature-skew} dominante na partição natural é
+mais difícil de mitigar do que o \emph{label-skew} puro deste regime
+de Dirichlet. A magnitude da queda é metade do que se observava sob
+ordenação canônica ($\sim 6.5$~pp): o algoritmo correto para o
+regime correto recupera parte da diferença que parecia inerente à
+heterogeneidade real.
+
+O \emph{trade-off} precisão/\emph{recall} ao final do treino revela
+um padrão não visível pelo mAP agregado. Na partição natural,
+SCAFFOLD obtém o maior \emph{recall} médio ($0.411 \pm 0.010$) com
+precisão moderada ($0.295$), enquanto FedAvg ($0.372$) e FedProx
+($0.371$) ficam empatados em \emph{recall} mas com precisão um
+pouco menor (FedAvg $0.281$, FedProx $0.299$). Em Dirichlet
+$\alpha = 0.5$ o \emph{trade-off} é mais plano (P $\in [0.37, 0.38]$,
+R $\in [0.40, 0.41]$), em linha com a maior homogeneidade na
+distribuição de classes; sob $\alpha = 0.3$ a precisão do SCAFFOLD
+cai para $0.333$, acompanhando sua degradação de mAP.
+
+A vantagem do SCAFFOLD sob \emph{feature-skew} alto é o sinal mais
+forte e confirma a hipótese declarada na Seção~1. Karimireddy
+et al.\ (2020) demonstram que as variáveis de controle locais
+$c_k$ corrigem o \emph{client drift} causado por dissimilaridade
+de gradiente entre clientes; o regime natural produz exatamente
+esse tipo de drift, com cada sessão de voo treinando sobre
+\emph{embeddings} próprios de iluminação, geometria e escala. A
+combinação de correção pós-passo com a taxa de aprendizagem
+corrente do \emph{schedule} do Ultralytics garante que a correção
+respeite o \emph{warmup} e o decaimento lineares do otimizador.
+
+A neutralidade do SCAFFOLD sob Dirichlet $\alpha = 0.5$ também é
+compatível com a hipótese. Em \emph{label-skew} moderado, a
+dissimilaridade de gradiente entre clientes é menor (cada cliente vê
+uma fração da distribuição de classes, mas o domínio visual é o
+mesmo), o controle global $c$ converge para próximo de zero e a
+correção $-c_k + c$ perde magnitude, aproximando o SCAFFOLD do
+FedAvg (final $0.317$ contra $0.320$) sem custo adicional de
+convergência. Sob \emph{label-skew} mais forte ($\alpha = 0.3$),
+porém, a redução de variância torna-se contraproducente: o SCAFFOLD
+perde $\sim 3$~pp para FedAvg/FedProx e o desvio entre sementes
+cresce para $\pm 0.035$, comportamento coerente com Baumgart
+et al.\ (2024) e Li et al.\ (2023), que reportam degradação e
+instabilidade do SCAFFOLD sob partições Dirichlet.
+
+A escolha prática de algoritmo de FL para detecção em
+\emph{multi-}VANT depende, portanto, do regime de heterogeneidade
+dominante. Sob \emph{feature-skew} alto (sessões de voo
+distintas), SCAFFOLD é a opção mais forte; sob \emph{label-skew}
+puro (Dirichlet sintético), FedProx mantém pequena vantagem com
+menor custo de comunicação. A recomendação derivada de
+\emph{benchmarks} Dirichlet de classificação ($\text{FedProx} >
+\text{SCAFFOLD} > \text{FedAvg}$) precisa ser refinada por
+caracterização explícita do regime antes de transferência para
+\emph{deployment} aéreo.
+
+A perda agregada entre regimes mantém o desempenho federado a
+$\sim 8$~pp do teto centralizado ($0.365$), delimitando uma
+diferença que algoritmos especializados em \emph{feature-skew}
+(FedBN, MOON, FedDyn) ou em inconsistência de objetivo (FedNova)
+podem ajudar a reduzir. A comparação dessas variantes sob a
+mesma configuração experimental é o passo seguinte natural deste
+trabalho.
+
+% ============================================================================
+\section{Considerações Finais}\label{sec:final}
+
+Este trabalho relata uma caracterização empírica do efeito do
+regime de particionamento sobre a ordenação dos três
+\emph{baselines} canônicos do FL aplicados a detecção em imagens
+de \emph{drone}. Os dois regimes comparados (Dirichlet sintético
+e natural por sessão de voo) ocupam regiões quase ortogonais do
+espaço de \emph{skew}: o natural atinge \emph{feature-skew}
+$\sim 6\times$ maior nos \emph{embeddings} de imagem, enquanto o
+Dirichlet maximiza \emph{label-skew} ($\text{KL} \approx 0.45$).
+
+A avaliação \emph{cross-regime} com YOLOv8-nano sobre AU-AIR, com
+três sementes por configuração, mostrou que a ordenação relativa
+muda entre os regimes. Sob Dirichlet $\alpha = 0.5$ predomina
+$\text{FedProx} > \text{FedAvg} > \text{SCAFFOLD}$ (pico FedProx
+$0.326 \pm 0.003$, vantagem de $\sim 0.2$ a $0.3$~pp sobre FedAvg);
+ao intensificar o \emph{label-skew} para $\alpha = 0.3$, o SCAFFOLD
+cai $\sim 3$~pp abaixo dos outros dois, com variância entre sementes
+$\sim 6\times$ maior. Sob particionamento natural, a ordem se inverte
+para $\text{SCAFFOLD} > \text{FedAvg} \approx \text{FedProx}$, com
+SCAFFOLD entregando mAP@$0.5$ final $0.277 \pm 0.003$ contra
+$0.255 \pm 0.002$ do FedAvg e $0.254 \pm 0.002$ do FedProx.
+A vantagem do SCAFFOLD sobre o FedAvg
+($+2.16 \pm 0.23$~pp) e sobre o FedProx ($+2.28 \pm 0.19$~pp)
+mantém o mesmo sinal em todas as sementes avaliadas.
+
+A observação é compatível com a hipótese declarada na
+Seção~1 e com a análise de Karimireddy et al.\ (2020): o SCAFFOLD
+corrige a dissimilaridade de gradiente entre clientes, padrão
+observado sob \emph{feature-skew} alto entre sessões de voo, e
+tem efeito neutro-a-negativo sob \emph{label-skew} (desprezível em
+$\alpha = 0.5$, prejudicial em $\alpha = 0.3$), onde a
+dissimilaridade de gradiente é menor. A implicação prática é
+direta: a recomendação de algoritmo obtida em \emph{benchmarks}
+Dirichlet sintéticos não transfere automaticamente para o regime
+de sessões reais.
+
+A perda agregada de $\sim 4$~pp na transição entre regimes, somada
+à diferença remanescente de $\sim 8$~pp em relação ao teto
+centralizado ($0.365$), localiza o gargalo observado em
+\emph{feature-skew}.
+
+As observações reportadas têm escopo limitado. O AU-AIR cobre $8$
+sessões de voo em cenário urbano de Ankara em datas próximas, e não
+esgota o espaço de variações operacionais de \emph{multi-}VANT
+(agricultura de precisão, monitoramento ambiental, resposta a
+desastres, operações noturnas, climas adversos); o sinal de
+\emph{feature-skew} observado pode subestimar ou superestimar o
+\emph{feature-skew} de outros domínios de aplicação. A avaliação
+usa um único detector (YOLOv8-nano), $K=8$ clientes (pequeno frente
+aos cenários reais) e $R=10$ \emph{rounds} (convergência incompleta
+em algumas curvas). A transferência das observações para
+configurações com $K$ maior, detectores de duas passagens
+(\emph{e.g.}, Faster R-CNN) ou múltiplos \emph{datasets} aéreos
+depende de avaliação adicional.
+
+Como continuação natural, planeja-se adicionar à comparação
+variantes especializadas (FedBN, MOON, FedDyn, FedNova) e estender
+a avaliação a outros detectores (YOLOv5s, RT-DETR, Faster R-CNN) e
+ao VisDrone-DET para avaliação cruzada entre \emph{datasets} aéreos.
+
+% Agradecimentos omitidos para a versão de revisão double-anonymous.
+% \section*{Agradecimentos}
+% Trabalho parcialmente financiado pelo CNPq, pela CAPES (Código de
+% Financiamento 001) e pela FAPEAM por meio do projeto POSGRAD.
+
+% ----------------------------------------------------------------------------
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}

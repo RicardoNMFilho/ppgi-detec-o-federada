@@ -1,0 +1,367 @@
+\chapter{Resultados Parciais}\label{cap:partial_results}
+
+Este capítulo reporta os resultados obtidos até a qualificação em duas
+frentes: a validação da infraestrutura federada por replicação do
+NIID-Bench (Seção~\ref{sec:res_niidbench}) e os experimentos sobre o
+dataset AU-AIR~\citep{bozcan2020auair}, foco atual do trabalho
+(Seção~\ref{sec:res_auair}). O conteúdo da Seção~\ref{sec:res_auair} foi
+submetido ao \textit{Encontro Nacional de Inteligência Artificial e
+Computacional} (ENIAC 2026) em 28 de maio de 2026, sob revisão
+\textit{double-anonymous}.
+
+\section{NIID-Bench}\label{sec:res_niidbench}
+
+Antes de aplicar o pipeline federado proposto sobre detecção de objetos em
+imagens aéreas, optou-se por uma etapa de replicação do
+\textit{benchmark} de \citet{li2022noniidsilos}, doravante denominado
+\textit{NIID-Bench}. O objetivo desta etapa é triplo: (i) validar a
+implementação dos algoritmos federados (FedAvg, FedProx e SCAFFOLD) contra
+números publicados em um cenário canônico de classificação sob assimetria de
+rótulos induzida por Dirichlet; (ii) calibrar o particionador de Dirichlet, que será
+portado para o pipeline de detecção; e (iii) estabelecer uma cadeia de
+proveniência entre a implementação utilizada na tese e a literatura de
+referência.
+
+\subsection{Configuração experimental}
+
+Foram executadas $3 \times 3 = 9$ corridas, combinando três algoritmos
+(FedAvg~\citep{pmlr-v54-mcmahan17a}, FedProx com $\mu=0{,}01$
+\citep{li2020fedprox} e
+SCAFFOLD~\citep{karimireddy2020scaffold}) e três sementes
+($s_0, s_1, s_2$). Cada corrida treinou uma arquitetura \textit{simple-CNN}
+(2 camadas convolucionais + 3 camadas densas) sobre o
+\textit{CIFAR-10}, com $K=10$ clientes, 50 \textit{rounds} de comunicação,
+10 épocas locais por \textit{round}, \textit{batch size} 64, otimizador SGD
+com $\eta=0{,}01$ e momento $0{,}9$. O particionamento seguiu o esquema
+Dirichlet de assimetria de rótulos com $\alpha=0{,}5$.
+
+\subsection{Resultados}
+
+A Tabela~\ref{tab:niidbench_repl} compara a acurácia final obtida em cada
+corrida contra as médias publicadas em \citet[Tabela~III]{li2022noniidsilos}.
+
+\begin{table}[H]
+\centering
+\caption[Replicação do NIID-Bench (CIFAR-10, Dir($\alpha=0{,}5$)).]{Acurácia final (\%) da replicação do NIID-Bench; $\bar{x}\pm\sigma$ sobre 3 sementes, $\Delta$ vs.\ \citet{li2022noniidsilos}.}
+\label{tab:niidbench_repl}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|c|c|}
+\hline
+\textbf{Algoritmo} & $\mathbf{s_0}$ & $\mathbf{s_1}$ & $\mathbf{s_2}$ & $\boldsymbol{\bar{x} \pm \sigma}$ & \textbf{Publicado} & $\boldsymbol{\Delta}$ \textbf{(pp)} \\
+\hline
+FedAvg   & 66{,}38 & 66{,}90 & 64{,}37 & $65{,}88 \pm 1{,}10$ & $68{,}2 \pm 0{,}7$ & $-2{,}32$ \\
+\hline
+FedProx  & 65{,}67 & 66{,}87 & 65{,}93 & $66{,}16 \pm 0{,}51$ & $67{,}9 \pm 0{,}7$ & $-1{,}74$ \\
+\hline
+SCAFFOLD & 69{,}53 & 68{,}10 & 68{,}25 & $\mathbf{68{,}63 \pm 0{,}60}$ & $69{,}8 \pm 0{,}7$ & $\mathbf{-1{,}17}$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+As nove corridas reproduzem qualitativamente a ordenação $\text{SCAFFOLD} > \text{FedProx} > \text{FedAvg}$ relatada na Tabela~III do NIID-Bench original, com diferenças absolutas inferiores a 2{,}5~pp em todas as células. A Figura~\ref{fig:replication_overlay} sobrepõe as nove curvas de convergência ao longo dos 50 \textit{rounds}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{fig/results/replication_overlay.png}
+\caption[Convergência das 9 corridas de replicação do NIID-Bench.]{Convergência das 9 corridas; linhas pontilhadas são as médias de \citet{li2022noniidsilos}.}
+\label{fig:replication_overlay}
+\end{figure}
+
+\subsection{Análise}
+
+Adotando como critério de aceitação \textbf{Tier-1} um intervalo de
+$\pm 2{,}5$~pp em relação à média publicada e a preservação da ordenação
+relativa entre algoritmos, os três algoritmos foram aprovados: FedAvg ficou
+\textit{borderline} ($-2{,}32$~pp) com a maior dispersão entre sementes
+($\sigma = 1{,}10$), refletindo o efeito amplificado do \textit{client drift}
+sob assimetria de rótulos moderado; FedProx ($-1{,}74$~pp) confirmou a hipótese
+de que a borderline observada para $s_0$ em uma execução inicial era
+variância de inicialização, não regressão numérica; SCAFFOLD obteve o
+resultado mais próximo do publicado ($-1{,}17$~pp) e o menor desvio
+($\sigma = 0{,}60$), comportamento esperado pela neutralização do
+\textit{drift} via variáveis de controle. A ordenação relativa
+$\text{SCAFFOLD} > \text{FedProx} \approx \text{FedAvg}$ foi preservada em
+todas as sementes, replicando o ordenamento da Tabela~III de
+\citet{li2022noniidsilos}. Conclui-se que a infraestrutura federada está
+validada contra a literatura, e que o particionador de Dirichlet pode ser
+portado para o pipeline de detecção sem risco de viés sistemático.
+
+\section{AU-AIR}\label{sec:res_auair}
+
+Validada a infraestrutura, o pipeline é estendido para detecção de
+objetos em imagens aéreas com YOLOv8-nano~\citep{jocher2023yolov8}
+sobre o AU-AIR~\citep{bozcan2020auair}, com os oito drones do dataset
+particionados entre $K=8$ clientes em dois regimes contrastantes: o
+natural por sessão de voo e o Dirichlet sintético. O resultado central
+desta seção é que \textbf{a ordenação dos três algoritmos de agregação
+depende do regime de particionamento}: o SCAFFOLD domina sob a partição
+natural, enquanto FedProx e FedAvg lideram sob Dirichlet, onde o
+SCAFFOLD chega a se desestabilizar. A Seção~\ref{sec:res_auair_cr}
+estabelece esse achado na bancada \textit{cross-regime}, e a
+Seção~\ref{sec:res_auair_part} mostra que ele se explica pela
+quase-ortogonalidade dos dois regimes no espaço de assimetria.
+
+\subsection{Protocolo experimental}\label{sec:res_auair_base}
+
+O AU-AIR distribui-se em $|\mathcal{S}|=8$ sessões de voo distintas,
+identificáveis pelo \textit{timestamp} embutido no nome de cada arquivo
+(\texttt{frame\_$\langle$YYYYMMDDhhmmss$\rangle$\_x\_$\langle$num$\rangle$.jpg}).
+Cada cliente corresponde a um drone que contribui ao treinamento
+global com sua sessão completa de voo, sem indução sintética de
+heterogeneidade. Sobre o conjunto de treino (22\,976 quadros após
+\textit{split} $70/15/15$ estratificado com semente $42$), constroem-se
+duas famílias de partição com $K = 8$ clientes. A primeira é o Dirichlet
+canônico de \citet{hsu2019fedavgm}, com $\alpha \in \{0{,}3,\,0{,}5\}$ e
+sementes $\{0,1,2\}$ por configuração, totalizando 6 partições. A
+segunda é a partição natural por sessão de voo, determinística, em que
+$\mathcal{D}_k = \{(x_i, y_i, s_i): s_i = s_k\}$ e os tamanhos por
+cliente vão de 535 a 4\,902 quadros (fator $\approx 9\times$). Essa
+partição induz simultaneamente \textit{label-}, \textit{feature-} e
+\textit{quantity-skew}, porque cada cliente herda a faixa de altitude,
+a geometria de captura e a cena próprias do drone que voou aquela
+sessão.
+
+Como teto de referência, treinou-se um YOLOv8-nano de forma
+centralizada sobre o AU-AIR com a mesma partição $70/15/15$, resolução
+$640 \times 640$, \textit{batch size} 64, SGD com $\eta_0 = 0{,}01$ e
+\textit{momentum} $0{,}937$, por 50 \textit{epochs} com \textit{early
+stopping} (\textit{patience} 100). O treino atingiu
+mAP@$0{,}5 = 0{,}365$ no conjunto de teste, valor que define o teto
+contra o qual o desempenho federado é confrontado.
+
+O protocolo federado adota $K=8$ clientes, $R=10$ \textit{rounds} de
+comunicação, $E=15$ \textit{epochs} locais e o mesmo otimizador SGD do
+centralizado, seguindo o FedPylot de \citet{quemeneur2024fedpylot} e o
+FL-JSDDC de \citet{yu2026fljsddc}. Os pesos iniciais $w_0$ são
+derivados do \textit{checkpoint} oficial COCO (\texttt{yolov8n.pt}) por
+adaptação do \textit{head} de 80 para 8 classes em uma \textit{epoch}
+de treino sobre um único \textit{frame}, e reusados por todos os
+clientes em todas as corridas. Para FedProx adota-se $\mu = 0{,}01$ e
+para SCAFFOLD a taxa de atualização do controle igual a $0{,}01$,
+valores canônicos das publicações originais.
+
+\subsection{Avaliação \textit{cross-regime}}\label{sec:res_auair_cr}
+
+A avaliação \textit{cross-regime} compara FedAvg, FedProx e SCAFFOLD
+sob três regimes com $K=8$: natural por sessão de voo, Dirichlet
+$\alpha = 0{,}5$ e Dirichlet $\alpha = 0{,}3$, cada um com três
+sementes ($s_0, s_1, s_2$). A Figura~\ref{fig:fl_3way_cr} sobrepõe as
+curvas de convergência do regime natural e do Dirichlet $\alpha = 0{,}5$
+lado a lado; o nível $\alpha = 0{,}3$ é consolidado na
+Tabela~\ref{tab:auair_3way_cr}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/results/fl_3way_crossregime.png}
+\caption[Convergência 3-via sobre AU-AIR, \textit{cross-regime} ($K=8$).]{Convergência 3-via (AU-AIR, $K=8$): natural (esq.)\ e Dirichlet $\alpha=0{,}5$ (dir.); linha horizontal = teto centralizado.}
+\label{fig:fl_3way_cr}
+\end{figure}
+
+A figura mostra a trajetória por \textit{round}; a
+Tabela~\ref{tab:auair_3way_cr} consolida o pico, o valor final e a
+média das últimas cinco \textit{rounds} das nove combinações
+algoritmo\,$\times$\,regime (27 corridas ao todo).
+
+\begin{table}[H]
+\centering
+\caption[Comparativo 3-via \textit{cross-regime} sobre AU-AIR ($K=8$).]{Comparativo 3-via sob os três regimes, todos em $\bar{x}\pm\sigma$ (3 sementes); \textbf{negrito} = melhor por linha.}
+\label{tab:auair_3way_cr}
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+\textbf{Métrica} & \textbf{FedAvg} & \textbf{FedProx} & \textbf{SCAFFOLD} \\
+\hline\hline
+\multicolumn{4}{|c|}{\cellcolor{LightGray}\textit{Natural por sessão de voo ($K=8$, 3 sementes)}} \\
+\hline
+Pico mAP@$0{,}5$                        & $0{,}256 \pm 0{,}002$ & $0{,}257 \pm 0{,}004$ & $\mathbf{0{,}278 \pm 0{,}005}$ \\
+\hline
+Final mAP@$0{,}5$ (r10)                  & $0{,}255 \pm 0{,}002$ & $0{,}254 \pm 0{,}002$ & $\mathbf{0{,}277 \pm 0{,}003}$ \\
+\hline
+Média das últimas 5 \textit{rounds}      & $0{,}254 \pm 0{,}002$ & $0{,}255 \pm 0{,}002$ & $\mathbf{0{,}273 \pm 0{,}003}$ \\
+\hline
+Precisão / \textit{Recall} (r10)         & $0{,}281 / 0{,}372$ & $\mathbf{0{,}299} / 0{,}371$ & $0{,}295 / \mathbf{0{,}411}$ \\
+\hline\hline
+\multicolumn{4}{|c|}{\cellcolor{LightGray}\textit{Dirichlet $\alpha = 0{,}5$ ($K=8$, 3 sementes)}} \\
+\hline
+Pico mAP@$0{,}5$                        & $0{,}324 \pm 0{,}002$ & $\mathbf{0{,}326 \pm 0{,}002}$ & $0{,}318 \pm 0{,}004$ \\
+\hline
+Final mAP@$0{,}5$ (r10)                  & $0{,}320 \pm 0{,}001$ & $\mathbf{0{,}323 \pm 0{,}002}$ & $0{,}317 \pm 0{,}005$ \\
+\hline
+Média das últimas 5 \textit{rounds}      & $0{,}321 \pm 0{,}001$ & $\mathbf{0{,}323 \pm 0{,}002}$ & $0{,}316 \pm 0{,}005$ \\
+\hline
+Precisão / \textit{Recall} (r10)         & $0{,}369 / 0{,}401$ & $0{,}373 / \mathbf{0{,}408}$ & $\mathbf{0{,}378} / 0{,}399$ \\
+\hline\hline
+\multicolumn{4}{|c|}{\cellcolor{LightGray}\textit{Dirichlet $\alpha = 0{,}3$ ($K=8$, 3 sementes)}} \\
+\hline
+Pico mAP@$0{,}5$                        & $\mathbf{0{,}330 \pm 0{,}002}$ & $0{,}327 \pm 0{,}006$ & $0{,}300 \pm 0{,}014$ \\
+\hline
+Final mAP@$0{,}5$ (r10)                  & $0{,}323 \pm 0{,}004$ & $\mathbf{0{,}323 \pm 0{,}004}$ & $0{,}281 \pm 0{,}028$ \\
+\hline
+Média das últimas 5 \textit{rounds}      & $\mathbf{0{,}325 \pm 0{,}003}$ & $0{,}324 \pm 0{,}005$ & $0{,}285 \pm 0{,}027$ \\
+\hline
+Precisão / \textit{Recall} (r10)         & $0{,}381 / \mathbf{0{,}404}$ & $\mathbf{0{,}385} / 0{,}397$ & $0{,}333 / 0{,}368$ \\
+\hline
+\end{tabularx}
+\end{table}
+
+Cada algoritmo de mitigação de heterogeneidade domina o regime para
+o qual sua matemática foi projetada, e a ordenação relativa entre os
+três \textit{baselines} muda entre os regimes de partição. Sob os dois
+níveis de Dirichlet a ordem é $\text{FedProx} \gtrsim \text{FedAvg} >
+\text{SCAFFOLD}$: em $\alpha = 0{,}5$ o FedProx lidera com pico
+$0{,}326 \pm 0{,}002$, à frente do FedAvg ($0{,}324 \pm 0{,}002$) por
+margem estreita, e o SCAFFOLD fica atrás ($0{,}318 \pm 0{,}004$); em
+$\alpha = 0{,}3$ o FedAvg alcança o maior pico ($0{,}330 \pm 0{,}002$),
+empatando com o FedProx no valor final ($0{,}323$), enquanto o SCAFFOLD
+não só perde como se desestabiliza ($0{,}300 \pm 0{,}014$ no pico,
+$0{,}281 \pm 0{,}028$ no final), com desvio entre sementes uma ordem de
+grandeza maior que o dos outros dois. Sob particionamento natural, em
+três sementes de treino, a ordem se inverte para
+$\text{SCAFFOLD} > \text{FedAvg} \approx \text{FedProx}$:
+SCAFFOLD entrega mAP@$0{,}5$ final de $0{,}277 \pm 0{,}003$, contra
+$0{,}255 \pm 0{,}002$ do FedAvg e $0{,}254 \pm 0{,}002$ do FedProx.
+A vantagem do SCAFFOLD sobre o FedAvg é $+2{,}16 \pm 0{,}23$~pp
+(variação mínima entre sementes $+1{,}90$~pp; máxima $+2{,}31$~pp),
+e $+2{,}28 \pm 0{,}19$~pp sobre o FedProx, em ambos os casos com
+intervalo de variação que não cruza zero.
+
+Os três algoritmos perdem $\sim 4$--$5$~pp ao migrar de Dirichlet
+($0{,}32$--$0{,}33$) para natural ($\sim 0{,}28$, com SCAFFOLD),
+indicando que o \textit{feature-skew} dominante na partição natural é
+mais difícil de mitigar do que o \textit{label-skew} puro do Dirichlet,
+em qualquer dos dois níveis de $\alpha$. A magnitude da queda é cerca
+de metade do que se observa sob a ordenação canônica preservada
+($\sim 6{,}5$~pp): o algoritmo correto para o regime correto recupera
+parte da diferença que parecia inerente à heterogeneidade real.
+
+O \textit{trade-off} precisão/\textit{recall} no \textit{round} final
+revela um padrão não visível pelo mAP agregado. Na partição natural,
+SCAFFOLD obtém o maior \textit{recall} médio ($0{,}411 \pm 0{,}010$)
+com precisão moderada ($0{,}295$); FedAvg ($0{,}372$) e FedProx
+($0{,}371$) ficam empatados em \textit{recall} mas com precisão um
+pouco menor (FedAvg $0{,}281$, FedProx $0{,}299$). Em Dirichlet o
+\textit{trade-off} é mais plano ($P \in [0{,}37, 0{,}39]$,
+$R \in [0{,}40, 0{,}41]$), em linha com a maior homogeneidade na
+distribuição de classes entre clientes.
+
+A vantagem do SCAFFOLD sob \textit{feature-skew} alto confirma a
+hipótese declarada no Capítulo~\ref{cap:intro}.
+\citet{karimireddy2020scaffold} demonstram que as variáveis de
+controle locais $c_k$ corrigem o \textit{client drift} causado por
+dissimilaridade de gradiente entre clientes; o regime natural produz
+exatamente esse tipo de drift, com cada sessão de voo treinando sobre
+\textit{embeddings} próprios de iluminação, geometria e escala. A
+implementação usada aqui aplica a correção pós-passo do otimizador
+com a taxa de aprendizagem corrente do \textit{schedule} do Ultralytics,
+o que faz a magnitude da correção respeitar o \textit{warmup}
+e o decaimento lineares de cada \textit{round}.
+
+O comportamento do SCAFFOLD sob \textit{label-skew} também é compatível
+com a hipótese, mas com um limite claro em função da intensidade da
+assimetria. Em $\alpha = 0{,}5$ a dissimilaridade de gradiente entre
+clientes é moderada (cada cliente vê uma fração da distribuição de
+classes, mas o domínio visual é o mesmo), o controle global $c$ converge
+para próximo de zero ao longo dos \textit{rounds}, a correção
+$-c_k + c$ diminui em magnitude e o SCAFFOLD fica apenas ligeiramente
+abaixo do FedAvg ($-0{,}6$~pp no pico) sem custo adicional relevante de
+convergência. Em $\alpha = 0{,}3$, porém, o \textit{label-skew} extremo
+(KL$\,\approx 0{,}62$, com clientes vendo uma ou duas classes) torna as
+estimativas de controle $c_k$ ruidosas e enviesadas por cliente, e a
+correção passa a atrapalhar: o SCAFFOLD cai para $0{,}300 \pm 0{,}014$
+no pico e $0{,}281 \pm 0{,}028$ no final, com a maior dispersão entre
+sementes de toda a bancada. O mesmo mecanismo que resgata o SCAFFOLD sob
+\textit{feature-skew} torna-se contraproducente quando a heterogeneidade
+é de rótulo e severa.
+
+A leitura agregada é que a escolha prática de algoritmo de FL para
+detecção em \textit{multi-}VANT depende do regime de heterogeneidade
+dominante. Sob \textit{feature-skew} alto (sessões de voo distintas),
+SCAFFOLD é a opção mais forte das três; sob \textit{label-skew} puro
+(Dirichlet sintético, nos dois níveis de $\alpha$), FedProx e FedAvg
+lideram por margem estreita e o SCAFFOLD deixa de compensar, chegando a
+prejudicar em $\alpha = 0{,}3$. A recomendação derivada de bancadas Dirichlet
+de classificação ($\text{FedProx} > \text{SCAFFOLD} > \text{FedAvg}$)
+precisa ser refinada por caracterização explícita do regime antes de
+ser transferida para \textit{deployment} aéreo.
+
+A diferença remanescente de $\sim 9$~pp entre o melhor federado sob
+partição natural ($0{,}278$, com SCAFFOLD) e o teto centralizado
+($0{,}365$) localiza o gargalo observado em \textit{feature-skew}.
+
+\subsection{Por que a ordenação muda: caracterização do espaço de assimetria}\label{sec:res_auair_part}
+
+A ordenação observada na Seção~\ref{sec:res_auair_cr} explica-se pela
+natureza qualitativamente distinta da heterogeneidade que cada regime
+induz. A heterogeneidade entre clientes é medida em três dimensões
+clássicas da literatura federada \citep{kairouz2021advances,li2022noniidsilos}.
+O \textit{label-skew} é a divergência de Kullback-Leibler média entre
+as distribuições marginais de classe por cliente. O \textit{feature-skew}
+é a Wasserstein-1 média par-a-par entre as distribuições de
+\textit{embeddings} de imagem dos clientes, com o \textit{backbone}
+YOLOv8-nano pré-treinado em COCO, truncado após o módulo SPPF, e PCA a
+32 dimensões; a escolha segue a recomendação de
+\citet{kairouz2021advances} de medir $P_k(x) \neq P_j(x)$ no espaço de
+representações do modelo. O \textit{quantity-skew} é o coeficiente de
+variação de $|\mathcal{D}_k|$.
+
+As oito sessões de voo do AU-AIR diferem de forma visível entre si, em
+altitude, geometria de captura, iluminação e cena, como ilustra a
+Figura~\ref{fig:auair_variety_quali} com um quadro representativo de cada
+sessão ordenado por altitude. É essa variação operacional, e não uma
+escolha sintética, que a partição natural converte em heterogeneidade
+entre clientes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig/auair_variety}
+\caption[Variedade de visadas e altitudes entre as sessões do AU-AIR.]{Um quadro por sessão de voo do AU-AIR (S1--S8), ordenado por altitude ($12$--$30$~m).}
+\label{fig:auair_variety_quali}
+\end{figure}
+
+A Figura~\ref{fig:skew_map_quali} apresenta a assinatura resultante,
+com médias $\pm$ desvio sobre as 3 sementes para Dirichlet. O Dirichlet
+maximiza \textit{label-skew} ($\text{KL} \approx 0{,}45$ para
+$\alpha = 0{,}5$ e $0{,}62$ para $\alpha = 0{,}3$) com
+\textit{feature-skew} desprezível. A partição natural inverte o padrão:
+$\text{KL} \approx 0{,}09$ em rótulos, e $W_1 \approx 0{,}105$ em
+\textit{features}, cerca de $6\times$ o valor induzido por Dirichlet
+($\sim 0{,}018$). O \textit{quantity-skew} aparece em ambas, mais
+agressivo em Dirichlet $\alpha = 0{,}3$ (CoV $\approx 0{,}95$) do que
+na partição natural (CoV $\approx 0{,}55$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/results/skew_map_K8.png}
+\caption[Assinatura de heterogeneidade: Dirichlet \textit{vs.}\ natural por voo.]{Assinatura de heterogeneidade por regime de particionamento (AU-AIR, $K=8$).}
+\label{fig:skew_map_quali}
+\end{figure}
+
+O particionamento natural por voo, portanto, não é uma versão ``mais
+severa'' do Dirichlet: é uma forma qualitativamente distinta de
+heterogeneidade. Comparar FedAvg, FedProx e SCAFFOLD sob ambas as
+famílias com mesmo $K$ e mesmo detector isola a resposta de cada
+algoritmo a cada tipo de heterogeneidade, o que constitui a
+contribuição metodológica deste trabalho.
+
+A Figura~\ref{fig:feat_tsne_quali} torna a métrica de
+\textit{feature-skew} visível. A mesma projeção t-SNE 2D dos
+\textit{embeddings} YOLOv8-nano é colorida por cliente em cada um dos
+dois regimes. Sob a partição natural, os clientes ocupam regiões
+distintas do \textit{manifold} de \textit{features}, refletindo as
+condições próprias de cada sessão. Sob Dirichlet $\alpha = 0{,}5$, os
+clientes compartilham o mesmo \textit{manifold} global, consistente
+com o $W_1$ cerca de $6\times$ menor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig/results/feat_tsne.png}
+\caption[Projeção t-SNE dos \textit{embeddings} YOLOv8-nano, por estratégia de partição.]{Projeção t-SNE dos \textit{embeddings} por cliente; esquerda natural, direita Dirichlet $\alpha=0{,}5$.}
+\label{fig:feat_tsne_quali}
+\end{figure}
+
+A continuação natural desta dissertação é avaliar, sob a mesma
+configuração experimental, variantes especializadas em \textit{feature-skew}
+(FedBN~\citep{li2021fedbn}, MOON~\citep{li2021moon},
+FedDyn~\citep{acar2021feddyn}) e em inconsistência de objetivo
+(FedNova~\citep{wang2020fednova}), e estender a comparação a outros
+detectores (YOLOv5s, RT-DETR, Faster R-CNN) e ao VisDrone-DET.
