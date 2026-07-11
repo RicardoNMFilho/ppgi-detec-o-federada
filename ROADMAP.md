@@ -1,136 +1,140 @@
-# ROADMAP — Próximos Experimentos
+# ROADMAP — Upcoming Experiments
 
-Planejamento priorizado dos experimentos de Aprendizado Federado (FL) que faltam para fechar as
-perguntas de pesquisa da dissertação e preencher as tabelas de resultados. Ancorado nas perguntas
-QP1/QP2 e no cronograma 2026 da dissertação (`manuscripts/dissertation/`).
+Prioritized plan of the Federated Learning (FL) experiments still needed to answer the
+dissertation's research questions and fill the result tables. Anchored on questions RQ1/RQ2 and on
+the dissertation's 2026 schedule (`manuscripts/dissertation/`).
 
-> Fonte da verdade: perguntas e objetivos em `capIntroducao.tex`; cenários C0–C6 e cronograma
-> (Tabela 4.4) em `capResults.tex`; resultados executados e caracterização de skew em
-> `capResultadosParciais.tex`. **Mantenha este arquivo reconciliado com o cronograma da dissertação.**
+> Source of truth: questions and objectives in `capIntroducao.tex`; scenarios C0–C6 and the schedule
+> (Table 4.4) in `capResults.tex`; executed results and skew characterization in
+> `capResultadosParciais.tex`. **Keep this file reconciled with the dissertation schedule.**
 
-## Contexto
+## Context
 
-- **QP1 — dependência de regime.** Sob particionamento natural por sessão de voo (1 voo = 1 cliente),
-  algoritmos de heterogeneidade (FedProx, SCAFFOLD) preservam/ampliam a vantagem sobre FedAvg que
-  têm no Dirichlet sintético? O resultado central é que **a ordenação dos algoritmos depende do regime
-  de partição** — os dois regimes são quase ortogonais no espaço de skew (Dirichlet maximiza
-  *label-skew*, KL≈0,45; natural maximiza *feature-skew*, W1≈0,105, ~6× maior).
-- **QP2 — limiar de viabilidade.** O custo de coordenar a federação compensa o ganho sobre o melhor
-  modelo local-only por cliente, quando a heterogeneidade emerge das sessões de voo? Critério:
-  FL é viável sse `mAP_FL_global > mAP_local_best`.
-- **Já entregue (até jul/2026):** pipeline FL + YOLOv8n (Flower + Ultralytics); **matriz AU-AIR
-  K=8 completa com 3 sementes** — FedAvg/FedProx/SCAFFOLD × {natural, Dirichlet α=0,5, Dirichlet
-  α=0,3} (grade Dirichlet concluída em 25/06); replicação NIID-Bench validada; teto centralizado
-  medido (0,365); descritores quantitativos do AU-AIR (`analysis/plot_auair_stats.py`). Escrita:
-  submissão ENIAC 2026 (28/05), papers KDMILE e SBESC (track Embedded AI) + slides, capítulo de
-  resultados parciais.
+- **RQ1 — regime dependence.** Under natural per-flight-session partitioning (1 flight = 1 client),
+  do heterogeneity algorithms (FedProx, SCAFFOLD) preserve or widen the advantage over FedAvg that
+  they hold under synthetic Dirichlet? The central finding is that **the algorithm ordering depends
+  on the partition regime** — the two regimes are nearly orthogonal in skew space (Dirichlet
+  maximizes *label-skew*, KL ≈ 0.45; natural maximizes *feature-skew*, W1 ≈ 0.105, ~6× higher).
+- **RQ2 — viability threshold.** Does the cost of coordinating the federation pay off over the best
+  per-client local-only model, when heterogeneity emerges from flight sessions? Criterion: FL is
+  viable iff `mAP_FL_global > mAP_local_best`.
+- **Delivered (through Jul/2026):** FL pipeline + YOLOv8n (Flower + Ultralytics); **complete AU-AIR
+  K=8 matrix with 3 seeds** — FedAvg/FedProx/SCAFFOLD × {natural, Dirichlet α=0.5, Dirichlet α=0.3}
+  (Dirichlet grid finished on Jun 25); validated NIID-Bench replication; measured centralized
+  ceiling (0.365); quantitative AU-AIR descriptors (`analysis/plot_auair_stats.py`). Writing: ENIAC
+  2026 submission (May 28), KDMILE and SBESC papers (Embedded AI track) + slides, partial-results
+  chapter.
 
-## Estado atual — matriz de cobertura
+## Current state — coverage matrix
 
-AU-AIR, K=8, YOLOv8-nano, R=10 rounds, E=15 epochs locais, batch 64, SGD lr0=0,01.
+AU-AIR, K=8, YOLOv8-nano, R=10 rounds, E=15 local epochs, batch 64, SGD lr0=0.01.
 
 ```
-              Natural (bysession)   Dirichlet α=0,5      Dirichlet α=0,3
+              Natural (bysession)   Dirichlet a=0.5      Dirichlet a=0.3
               s0    s1    s2         s0    s1    s2        s0    s1    s2
-FedAvg        ✓     ✓     ✓          ✓     ✓     ✓         ✓     ✓     ✓
-FedProx       ✓     ✓     ✓          ✓     ✓     ✓         ✓     ✓     ✓
-SCAFFOLD      ✓     ✓     ✓          ✓     ✓     ✓         ✓     ✓     ✓
-FedNova       ✗     ✗     ✗          ✗     ✗     ✗         ✗     ✗     ✗   (impl.+chain prontas, nunca rodou)
-MOON          ~     ✗     ✗          ✗     ✗     ✗         ✗     ✗     ✗   (só natural s0, 6/10 rounds)
+FedAvg        v     v     v          v     v     v         v     v     v
+FedProx       v     v     v          v     v     v         v     v     v
+SCAFFOLD      v     v     v          v     v     v         v     v     v
+FedNova       x     x     x          x     x     x         x     x     x    (impl.+chain ready, never run)
+MOON          ~     x     x          x     x     x         x     x     x    (only natural s0, 6/10 rounds)
 ```
 
-- **Matriz das 3-vias completa (27 corridas):** s0 das 3-vias (natural + Dirichlet α=0,5) em
-  `fed_yolo/runs/fl_runs/paper_eniac/`; demais sementes e todo o α=0,3 no nível de
-  `fed_yolo/runs/fl_runs/` (`{fedavg,fedprox,scaffold}_{natbs,dir05,dir03}_K8[_s{1,2}]/`).
-- **NIID-Bench / CIFAR-10:** replicado (FedAvg/FedProx/SCAFFOLD × 3 sementes), ordenação
-  SCAFFOLD > FedProx ≈ FedAvg preservada vs. Li et al. (2022); diferenças < 2,5 pp.
-- **Teto centralizado AU-AIR:** mAP@0,5 = 0,365 (já medido).
-- **Resultado consolidado (mean ± σ, 3 sementes):** natural SCAFFOLD > FedAvg ≈ FedProx
-  (+2,16 ± 0,23 pp sobre FedAvg); α=0,5 empate (FedProx com leve vantagem); α=0,3 SCAFFOLD degrada
-  (final 0,281, σ ~6× maior). Confirma QP1 com barra de erro nos dois regimes.
+- **Complete 3-way matrix (27 runs):** the 3-way s0 runs (natural + Dirichlet α=0.5) live in
+  `fed_yolo/runs/fl_runs/paper_eniac/`; the remaining seeds and all of α=0.3 sit at the
+  `fed_yolo/runs/fl_runs/` level (`{fedavg,fedprox,scaffold}_{natbs,dir05,dir03}_K8[_s{1,2}]/`).
+- **NIID-Bench / CIFAR-10:** replicated (FedAvg/FedProx/SCAFFOLD × 3 seeds); the ordering
+  SCAFFOLD > FedProx ≈ FedAvg is preserved vs. Li et al. (2022), with differences < 2.5 pp.
+- **AU-AIR centralized ceiling:** mAP@0.5 = 0.365 (measured).
+- **Consolidated result (mean ± σ, 3 seeds):** natural SCAFFOLD > FedAvg ≈ FedProx
+  (+2.16 ± 0.23 pp over FedAvg); α=0.5 tie (FedProx with a slight edge); α=0.3 SCAFFOLD degrades
+  (final 0.281, σ ~6× larger). Confirms RQ1 with error bars in both regimes.
 
-## Fases priorizadas
+## Prioritized phases
 
-Cada corrida FL custa ~horas de GPU. Resultados sempre em `fed_yolo/runs/fl_runs/<run>/`
-(`config.json`, `history.json` com `per_class`, `weights/{last,best,round_NNN}.pt`).
+Each FL run costs ~hours of GPU. Results always in `fed_yolo/runs/fl_runs/<run>/`
+(`config.json`, `history.json` with `per_class`, `weights/{last,best,round_NNN}.pt`).
 
-### Fase 0 — Fechar a matriz AU-AIR Dirichlet · responde QP1 com variância · **CONCLUÍDA (25/06)**
+### Phase 0 — Close the AU-AIR Dirichlet matrix · answers RQ1 with variance · **DONE (Jun 25)**
 
-**Lacuna (resolvida):** Dirichlet α=0,5 só tinha semente 0 e o regime extremo α=0,3 não tinha
-nenhuma corrida. Sem 3 sementes em ambos os α não havia barra de erro no regime sintético.
+**Gap (resolved):** Dirichlet α=0.5 only had seed 0, and the extreme regime α=0.3 had no run at all.
+Without 3 seeds in both α values there were no error bars in the synthetic regime.
 
-**Feito (15 corridas):** FedAvg, FedProx e SCAFFOLD em α=0,5 (sementes 1 e 2) e α=0,3 (sementes
-0, 1 e 2), via `K8_dirichlet_grid.sh` (disparado 18/06, concluído 25/06, GTX 1080 Ti). Resultados
-em `fed_yolo/runs/fl_runs/{fedavg,fedprox,scaffold}_dir0{5,3}_K8[_s{1,2}]/`, cada um com
-`history.json` de 10 rounds.
+**Done (15 runs):** FedAvg, FedProx and SCAFFOLD at α=0.5 (seeds 1 and 2) and α=0.3 (seeds 0, 1
+and 2), via `K8_dirichlet_grid.sh` (launched Jun 18, finished Jun 25, GTX 1080 Ti). Results in
+`fed_yolo/runs/fl_runs/{fedavg,fedprox,scaffold}_dir0{5,3}_K8[_s{1,2}]/`, each with a 10-round
+`history.json`.
 
-**Saída:** matriz de 3 sementes fechada em natural + α=0,5 + α=0,3, base dos números `x̄ ± σ` das
-Tabelas dos papers (ENIAC/KDMILE/SBESC) e do capítulo de resultados parciais.
+**Output:** 3-seed matrix closed on natural + α=0.5 + α=0.3, the basis for the `x̄ ± σ` numbers in
+the paper tables (ENIAC/KDMILE/SBESC) and the partial-results chapter.
 
-### Fase 1 — Baseline local-only por cliente + teto (jul) · responde QP2 · **PRÓXIMO**
+### Phase 1 — Per-client local-only baseline + ceiling (Jul) · answers RQ2 · **NEXT**
 
-**Lacuna:** não existe runner local-only. Sem ele não há como medir `Δ = mAP_FL_global − mAP_local_best`,
-que é a resposta direta de QP2. O teto centralizado AU-AIR já está medido (0,365).
+**Gap:** there is no local-only runner. Without it there is no way to measure
+`Δ = mAP_FL_global − mAP_local_best`, the direct answer to RQ2. The AU-AIR centralized ceiling is
+already measured (0.365).
 
-**Fazer:** para cada cliente k, treinar YOLOv8n só com `D_k` sob o mesmo orçamento `R·E` (epochs
-efetivas ajustadas para passos/amostra comparáveis), avaliar no teste global, computar
-`mAP_local_best` e `mAP_local_avg`. Aplicar nos dois regimes (natural e Dirichlet).
+**To do:** for each client k, train YOLOv8n on `D_k` only under the same `R·E` budget (effective
+epochs adjusted for comparable per-sample steps), evaluate on the global test set, and compute
+`mAP_local_best` and `mAP_local_avg`. Apply to both regimes (natural and Dirichlet).
 
-**Bloqueio:** escrever o script local-only (não há chain para isso). Reusar `ultralytics_glue.py`
-para get/set de pesos e o mesmo split de teste de `fed_avg.py`.
+**Blocker:** write the local-only script (there is no chain for it). Reuse `ultralytics_glue.py` for
+weight get/set and the same test split as `fed_avg.py`.
 
-### Fase 2 — Bateria VisDrone (jul–set) · generaliza QP1/QP2
+### Phase 2 — VisDrone battery (Jul–Sep) · generalizes RQ1/RQ2
 
-**Lacuna:** VisDrone só tem `visdrone_meta.csv` — sem imagens/labels/splits nem partições.
+**Gap:** VisDrone only has `visdrone_meta.csv` — no images/labels/splits or partitions.
 
-**Fazer:** (1) popular `data/visdrone/` (imagens/labels, splits, símlinks) via `detectors/visdrone_setup/`;
-(2) gerar partições Dirichlet + natural por sequência; (3) repetir 3-vias (FedAvg/FedProx/SCAFFOLD)
-nos dois regimes. Confirma se o achado de regime se sustenta num 2º dataset.
+**To do:** (1) populate `data/visdrone/` (images/labels, splits, symlinks) via
+`detectors/visdrone_setup/`; (2) generate Dirichlet + natural-per-sequence partitions; (3) repeat the
+3-way (FedAvg/FedProx/SCAFFOLD) in both regimes. Confirms whether the regime finding holds on a
+second dataset.
 
-### Fase 3 — Multi-detector (ago–out) · objetivo específico 1
+### Phase 3 — Multi-detector (Aug–Oct) · specific objective 1
 
-**Fazer:** integrar YOLOv5s, Faster R-CNN e RT-DETR (além do YOLOv8n) e rodar a bateria
-4-detectores × 3-algoritmos × 2-datasets. `detectors/fasterrcnn/` já iniciado. Como `fl_core` é
-model-agnostic, o esforço é de *glue* análogo a `ultralytics_glue.py` por detector.
+**To do:** integrate YOLOv5s, Faster R-CNN and RT-DETR (besides YOLOv8n) and run the
+4-detectors × 3-algorithms × 2-datasets battery. `detectors/fasterrcnn/` is already started. Since
+`fl_core` is model-agnostic, the effort is *glue* analogous to `ultralytics_glue.py` per detector.
 
-### Fase 4 — Extensão algorítmica (out–nov) · trabalho futuro
+### Phase 4 — Algorithmic extension (Oct–Nov) · future work
 
-Mantida como fase posterior; o núcleo da dissertação permanece FedAvg/FedProx/SCAFFOLD.
+Kept as a later phase; the dissertation core stays on FedAvg/FedProx/SCAFFOLD.
 
-- **FedNova:** implementação e `K8_fednova.sh` **prontos, nunca executados**. É o caso ideal para
-  *quantity-skew* (frames/cliente variam ~9× no natural, 535→4 902). Baixo custo de execução.
-- **MOON:** só `moon_natbs_K8` (natural, s0) e **incompleto (6/10 rounds)** — refazer e estender
-  para sementes 1/2 e para Dirichlet.
-- **FedBN, FedDyn:** ainda não implementados em `fl_core/algorithms/`.
+- **FedNova:** implementation and `K8_fednova.sh` **ready, never executed**. It is the ideal case for
+  *quantity-skew* (frames/client vary ~9× in the natural regime, 535→4,902). Low run cost.
+- **MOON:** only `moon_natbs_K8` (natural, s0) and **incomplete (6/10 rounds)** — redo and extend to
+  seeds 1/2 and to Dirichlet.
+- **FedBN, FedDyn:** not yet implemented in `fl_core/algorithms/`.
 
-### Fase 5 — Assimetria × degradação + calibração IHc (out–nov) · objetivo específico 4
+### Phase 5 — Asymmetry × degradation + CHI calibration (Oct–Nov) · specific objective 4
 
-**Fazer:** correlacionar a degradação federada com a assinatura de skew,
-`Δ_mAP = f(KL_label, W1_feature, CoV_quantity)`, sobre todos os cenários executados; calibrar o
-limiar IHc\* (Índice de Heterogeneidade Composta) e propor a heurística de decisão
-(qual algoritmo / federar vs. treinar local). Usa `analysis/` (métricas de skew, embeddings, t-SNE).
+**To do:** correlate the federated degradation with the skew signature,
+`Δ_mAP = f(KL_label, W1_feature, CoV_quantity)`, over all executed scenarios; calibrate the CHI\*
+threshold (Composite Heterogeneity Index) and propose the decision heuristic (which algorithm /
+federate vs. train locally). Uses `analysis/` (skew metrics, embeddings, t-SNE).
 
-## Backlog — cenários da metodologia ainda não instanciados na pipeline FL
+## Backlog — methodology scenarios not yet instantiated in the FL pipeline
 
-A metodologia define C0–C6; só C1 (Dirichlet *label-skew*) e C6 (natural por voo) foram rodados.
-Faltam, se houver tempo:
+The methodology defines C0–C6; only C1 (Dirichlet *label-skew*) and C6 (natural per-flight) have been
+run. Missing, time permitting:
 
-- **C0 — IID** (split aleatório uniforme): baseline de referência.
-- **C2 — *feature-skew*** por *buckets* de altitude (`auair_altitude.py` já existe) / domínio visual.
-- **C3 — *quantity-skew*** (razão ≥10:1 entre maior/menor cliente).
-- **C4/C5 — compostos sintéticos** (label+feature; label+feature+quantity).
+- **C0 — IID** (uniform random split): reference baseline.
+- **C2 — *feature-skew*** by altitude *buckets* (`auair_altitude.py` already exists) / visual domain.
+- **C3 — *quantity-skew*** (ratio ≥10:1 between largest/smallest client).
+- **C4/C5 — synthetic composites** (label+feature; label+feature+quantity).
 
-## Reprodutibilidade
+## Reproducibility
 
-- Ambiente: chains do `fed_yolo` fazem `source` do `.venv` na raiz (→ `/data/ricardo.filho/.venv-fed-yolo`);
-  alternativa interativa `conda activate fed-yolo`. NIID-Bench usa `conda activate niid-bench`.
-- Sementes: `{0, 1, 2}`; semente por round = `seed + 1000·t`.
-- Salvar sempre checkpoints `{last,best,round_NNN}.pt` e `per_class` no `history.json`.
-- Limpeza de cache antes de cada corrida: `rm -f experiments/data/auair/*.cache`.
+- Environment: `fed_yolo` chains `source` the root `.venv` (→ `/data/ricardo.filho/.venv-fed-yolo`);
+  interactive alternative `conda activate fed-yolo`. NIID-Bench uses `conda activate niid-bench`.
+  See `docker/` for a container that mirrors this stack.
+- Seeds: `{0, 1, 2}`; per-round seed = `seed + 1000·t`.
+- Always save `{last,best,round_NNN}.pt` checkpoints and `per_class` in `history.json`.
+- Clear the cache before each run: `rm -f experiments/data/auair/*.cache`.
 
-## Riscos / dependências
+## Risks / dependencies
 
-- **Setup do VisDrone** (Fase 2) é pré-requisito de tudo que envolve o 2º dataset — é o maior bloqueio.
-- **Tempo de GPU:** matriz Dirichlet (Fase 0) ≈ 6 corridas; bateria multi-detector (Fase 3) é o item
-  mais caro. Sequenciar via chains (`set -uo pipefail`, tmux/`nohup`).
-- **Runner local-only** (Fase 1) ainda precisa ser escrito — não existe chain para isso.
+- **VisDrone setup** (Phase 2) is a prerequisite for everything involving the second dataset — the
+  biggest blocker.
+- **GPU time:** the Dirichlet matrix (Phase 0) ≈ 6 runs; the multi-detector battery (Phase 3) is the
+  most expensive item. Sequence via chains (`set -uo pipefail`, tmux/`nohup`).
+- **Local-only runner** (Phase 1) still needs to be written — there is no chain for it.
