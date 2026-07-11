@@ -1,6 +1,20 @@
-# =========================
-# LaTeX build artifacts
-# =========================
+# =========================================================
+# Assistente / notas locais — não versionar
+# =========================================================
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+
+# =========================================================
+# Artefatos de build / pacotes gerados
+# =========================================================
+*.zip
+entrega_evaat_gcn.zip
+texput.log
+
+# =========================================================
+# LaTeX — intermediários de compilação (mantém os .pdf finais)
+# =========================================================
 *.aux
 *.bbl
 *.blg
@@ -29,62 +43,46 @@
 *.ps
 *.thm
 *.xdy
-
-# LaTeX intermediate "converted-to" files
 *-eps-converted-to.pdf
 
-# Build logs from QualiMestradoPPGI
-QualiMestradoPPGI_RicardoMiranda/build*.txt
-QualiMestradoPPGI_RicardoMiranda/bibtex_*.txt
-QualiMestradoPPGI_RicardoMiranda/main_test.*
-
-# =========================
+# =========================================================
 # Python
-# =========================
+# =========================================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 *.egg-info/
+.ipynb_checkpoints/
+
+# Ambientes virtuais (o .venv da raiz é um symlink externo)
+.venv
 .venv/
 venv/
 env/
-.ipynb_checkpoints/
 
-# =========================
-# Datasets (too large / reproducible)
-# =========================
-Experimentos/data/cifar-10-batches-py/
-Experimentos/data/cifar-10-python.tar.gz
-Experimentos/data/MNIST/
-Experimentos/data/**/*.tar.gz
-Experimentos/data/**/*.zip
-Experimentos/data/**/raw/
-Experimentos/data/**/processed/
+# =========================================================
+# Datasets — imagens/rótulos grandes e símlinks externos
+# (mantém CSVs de metadados, YAMLs e as listas de partição .txt)
+# =========================================================
+experiments/data/*/images
+experiments/data/*/labels
+experiments/data/*/raw
+experiments/data/**/*.jpg
+experiments/data/**/*.jpeg
+experiments/data/**/*.png
+experiments/data/**/*.cache
+experiments/data/**/*.tar.gz
+experiments/data/**/*.zip
+# datasets de classificação usados na replicação NIID-Bench
+**/cifar-10-batches-py/
+**/cifar-10-python.tar.gz
+**/MNIST/
 
-# fed_yolo datasets (AU-AIR, VisDrone) — too large; keep only YAML/configs
-Experimentos/fed_yolo/data/auair/images/
-Experimentos/fed_yolo/data/auair/labels/
-Experimentos/fed_yolo/data/auair/annotations.json
-Experimentos/fed_yolo/data/auair/annotations.zip
-Experimentos/fed_yolo/data/auair/**/*.jpg
-Experimentos/fed_yolo/data/auair/**/*.jpeg
-Experimentos/fed_yolo/data/auair/**/*.png
-Experimentos/fed_yolo/data/auair/**/*.txt
-Experimentos/fed_yolo/data/visdrone/images/
-Experimentos/fed_yolo/data/visdrone/labels/
-Experimentos/fed_yolo/data/visdrone/**/*.jpg
-Experimentos/fed_yolo/data/visdrone/**/*.jpeg
-Experimentos/fed_yolo/data/visdrone/**/*.png
-Experimentos/fed_yolo/data/visdrone/**/*.txt
-Experimentos/fed_yolo/data/**/*.zip
-Experimentos/fed_yolo/data/**/*.tar.gz
-Experimentos/fed_yolo/data/**/*.cache
-
-# =========================
-# Model weights (large binary, reproducible from training)
-# =========================
+# =========================================================
+# Pesos de modelo (binários grandes, reproduzíveis pelo treino)
+# =========================================================
 *.pt
 *.pth
 *.onnx
@@ -92,34 +90,41 @@ Experimentos/fed_yolo/data/**/*.cache
 *.ckpt
 *.safetensors
 
-# =========================
-# External cloned repos
-# =========================
-Experimentos/repos/
+# =========================================================
+# Saídas geradas em execução (Ultralytics / Flower)
+# =========================================================
+# lixo do Ultralytics quando executado fora de fed_yolo/ (só a raiz)
+/runs/
+experiments/**/runs/detect/
+# workspaces transientes dos clientes Flower
+experiments/fed_yolo/runs/fl_work/
+# corridas FL: manter history.json e config.json; descartar o resto
+experiments/fed_yolo/runs/fl_runs/**/weights/
+experiments/fed_yolo/runs/fl_runs/**/*.log
+experiments/fed_yolo/runs/fl_runs/**/*.png
+experiments/fed_yolo/runs/fl_runs/**/*.pdf
+# replicação NIID-Bench: logs grandes; agregados regeneráveis
+experiments/runs/**/*.log
+experiments/runs/_aggregated/
+# embeddings/caches grandes de análise (CSVs pequenos ficam)
+experiments/analysis/cache/*.npy
+experiments/analysis/cache/*.png
+experiments/analysis/cache/*.pdf
+experiments/analysis/cache/*.jpg
+# repositórios externos clonados sob experiments/
+experiments/repos/
 
-# =========================
-# Experimental run outputs (large logs, videos, weights)
-# =========================
-Experimentos/fed_yolo/runs/
-Experimentos/runs/**/stdout.log
-Experimentos/runs/**/*.log
-Experimentos/runs/_aggregated/
-Experimentos/fed_yolo/setup.log
-
-# Videos / images output from inference demos
+# =========================================================
+# Vídeos / mídia de saída de inferência
+# =========================================================
 *.mp4
 *.avi
 *.mov
 *.mkv
 
-# =========================
-# Large draft / presentation source
-# =========================
-Rascunho/*.pptx
-
-# =========================
-# OS / editor
-# =========================
+# =========================================================
+# SO / editores
+# =========================================================
 .DS_Store
 Thumbs.db
 *.swp
@@ -127,3 +132,16 @@ Thumbs.db
 *~
 .idea/
 .vscode/
+
+# =========================================================
+# Clones externos (obter via git clone; não versionar)
+# =========================================================
+/MOON/
+/NIID-Bench/
+
+# =========================================================
+# Corpus de artigos lidos — grandes e obteníveis via DOI
+# (os prints das 1as páginas ficam em reports/assets/refs/)
+# =========================================================
+manuscripts/references/*.pdf
+manuscripts/examples/**/*.pdf
