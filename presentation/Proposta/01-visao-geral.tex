@@ -1,0 +1,35 @@
+\begin{frame}{Proposta II}
+  \framesubtitle{Visão geral}
+  \begin{center}
+  \begin{tikzpicture}[
+      node distance=0.45cm and 0.4cm,
+      box/.style={rectangle,rounded corners,draw=ufamblue,fill=ufamblue!10,
+                  minimum height=0.85cm,minimum width=2.2cm,align=center,font=\scriptsize},
+      arr/.style={->,>=Latex,ufamblue!80,thick}
+    ]
+    \node[box] (data)   {Datasets reais\\ (VisDrone, AU-AIR)};
+    \node[box,right=of data] (cen) {Cenários\\C0--C6};
+    \node[box,right=of cen]  (alg) {Algoritmos FL\textsuperscript{*}\\(FedAvg, FedProx, SCAFFOLD)};
+    \node[box,right=of alg]  (mod) {Detector\\(YOLOv8-n)};
+    \node[box,below=of alg, yshift=0.0cm] (eval) {Avaliação\\(mAP\textsuperscript{*}, \emph{skews}, local-only)};
+
+    \draw[arr] (data) -- (cen);
+    \draw[arr] (cen)  -- (alg);
+    \draw[arr] (alg)  -- (mod);
+    \draw[arr] (mod.south) |- (eval.east);
+    \draw[arr] (cen.south)  |- (eval.west);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.4em}
+  \footnotesize \textbf{Caracterização:} estudo experimental, aplicado,
+  exploratório e avaliativo, com abordagem quantitativa.
+  \emph{Framework:} \alert{Flower} \citep{beutel2020flower} $+$ Ultralytics
+  $+$ PyTorch. Avaliação 3-via $\{$FedAvg, FedProx, SCAFFOLD$\}$ $\times$
+  YOLOv8n sobre AU-AIR e VisDrone, em particionamento natural por voo
+  ($K=8$ no AU-AIR; por sequência no VisDrone) e Dirichlet sintético.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning};\quad
+    \textsuperscript{*}\textbf{mAP}: \emph{mean Average Precision}.}
+\end{frame}

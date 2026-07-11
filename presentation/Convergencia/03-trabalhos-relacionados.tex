@@ -1,0 +1,122 @@
+% ============================================================
+% Trabalhos Relacionados — slide I: agrupamento por tema
+% ============================================================
+\begin{frame}{Trabalhos Relacionados I}
+  \framesubtitle{Surveys, FL multi-UAV e estratégias de mitigação de heterogeneidade}
+  \scriptsize
+
+  \begin{block}{1. Surveys e revisões sistemáticas}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Kairouz et al.\ (2021) --- referência seminal (210 p.) sobre problemas em aberto.
+      \item Wang et al.\ (2021) --- \emph{Field Guide} para otimização federada.
+      \item Jimenez-Solans et al.\ (2024) --- 235 artigos; taxonomia de Non-IID.
+      \item Ye et al.\ (2024) --- heterogeneidade multinível (dados, modelos, dispositivos).
+      \item \alert{Al-Bataineh et al.\ (2025)} --- 43 estudos de FL+UAV.
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{2. Aprendizado Federado em Multi-UAV}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Zeng et al.\ (2020); Qu et al.\ (2021) --- frameworks pioneiros (CIFAR-10).
+      \item Tang et al.\ (2024); Lim et al.\ (2023) --- otimização de trajetória/recursos.
+      \item Yang et al.\ (2025) --- FL multi-tarefa com \emph{task attention}.
+      \item \alert{Foco predominante:} otimização de recursos, não robustez à heterogeneidade.
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{3. Estratégias de mitigação da heterogeneidade}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Regularização/correção:} FedProx, SCAFFOLD, FedNova.
+      \item \textbf{Avanços recentes:} FL-Joint (Zhao 2024), FedCVG (2025).
+      \item \textbf{Personalização:} Ditto (Li 2021).
+      \item \textbf{Destilação \& clusterização:} FedDF, KDFL, ClusteredFD.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ============================================================
+% Trabalhos Relacionados — slide II: detecção federada
+% ============================================================
+\begin{frame}{Trabalhos Relacionados II}
+  \framesubtitle{FL $+$ detecção de objetos: veicular e drones}
+  \scriptsize
+
+  \begin{block}{4. FL+detecção em cenários veiculares}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Liu et al.\ (2020) --- FedVision}: primeiro \emph{platform}
+            industrial (YOLOv3, Faster R-CNN; \emph{smart cities}); sem heterogeneidade.
+      \item \textbf{Quéméneur \& Cherkaoui (2024) --- FedPylot}: FL+YOLOv7 em IoV;
+            aborda \emph{label skew} e \emph{drift}.
+      \item \textbf{Yu et al.\ (2024)}: revisão IEEE em veículos inteligentes (CARLA, KITTI).
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{5. FL+detecção em imagens de drone --- mais próximos da tese}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Yu H.\ et al.\ (2026) --- FL-JSDDC}: FL+YOLOv8n em
+            \alert{VisDrone-DET}, 5/15/35 clientes; auto-destilação $+$ compensação
+            de \emph{drift}; mAP@50 $32{,}6\%$ (IID) $\to 20{,}3\%$ (Non-IID severo).
+      \item \textbf{Wei et al.\ (2025) --- DroneFL}: FL multi-UAV para \emph{tracking}
+            (YOLO congelado $+$ transformer); \emph{feature skew} via AdaIN dependente de altitude.
+      \item \textbf{Aldughayfiq et al.\ (2025) --- ForestGuard}: FL+YOLO em drones DJI;
+            inferência na borda (Jetson Nano, 55~ms/\emph{frame}).
+    \end{itemize}
+  \end{block}
+
+  \begin{alertblock}{Posicionamento}\tiny
+    \textbf{FL-JSDDC} é o mais próximo. Diferenciais: \alert{(i)} label$+$feature$+$quantity
+    simultâneos; \alert{(ii)} partição natural por sessão de voo; \alert{(iii)}
+    contraste contra \emph{local-only} (QP\textsubscript{2}); \alert{(iv)} AU-AIR$+$VisDrone
+    e múltiplas arquiteturas (YOLOv8n, YOLOv5s, Faster R-CNN, RT-DETR).
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+% Trabalhos Relacionados — slide III: síntese e lacunas
+% ============================================================
+\begin{frame}{Trabalhos Relacionados III}
+  \framesubtitle{Posicionamento e síntese das lacunas}
+  \scriptsize
+  \begin{table}\centering\tiny
+    \renewcommand{\arraystretch}{0.82}
+    \resizebox{\textwidth}{!}{%
+      \begin{tabular}{|p{2.7cm}|p{1.5cm}|p{2.0cm}|p{1.7cm}|c|c|}
+        \hline
+        \textbf{Trabalho} & \textbf{Algoritmo} & \textbf{Skew(s)} & \textbf{Dataset} & \textbf{UAV?} & \textbf{Det.?} \\
+        \hline\hline
+        \multicolumn{6}{|l|}{\cellcolor{ufamblue!10}\emph{Algoritmos federados / FL em Multi-UAV}} \\
+        \hline
+        Karimireddy et al.\ (2020) & SCAFFOLD & Label, Feature & CIFAR-10 & Não & Não \\
+        \hline
+        Tang et al.\ (2024) & FedAvg & Label & CIFAR-10 & Não & Não \\
+        \hline
+        \multicolumn{6}{|l|}{\cellcolor{ufamblue!10}\emph{FL+detecção (veicular)}} \\
+        \hline
+        Quéméneur \& C. (2024) & FedAvg, FedProx & Label, drift & MS-COCO & Não & \alert{Sim} \\
+        \hline
+        \multicolumn{6}{|l|}{\cellcolor{ufamblue!10}\emph{FL+detecção em \alert{drone}}} \\
+        \hline
+        \alert{Yu H. (2026) FL-JSDDC} & 7 \emph{baselines}{+}JSDDC & Label & \alert{VisDrone} & \alert{Sim} & \alert{Sim} \\
+        \hline
+        Wei et al. (2025) DroneFL & FedAvg{+}AdaIN & Feature & Próprio (tracking) & \alert{Sim} & \alert{Sim}$^\dagger$ \\
+        \hline
+        Aldughayfiq (2025) ForestGuard & FedAvg & --- & DJI (incêndio) & \alert{Sim} & \alert{Sim} \\
+        \hline\hline
+        \rowcolor{ufamblue!25}
+        \alert{\textbf{Esta proposta}} & \textbf{FedAvg, FedProx, SCAFFOLD} & \textbf{Label$+$Feat.$+$Quant.}
+                                       & \textbf{AU-AIR{+}VisDrone}
+                                       & \textbf{Sim} & \textbf{Sim} \\
+        \hline
+      \end{tabular}%
+    }
+  \end{table}
+
+  \vspace{0.1em}
+  \tiny
+  \textbf{Lacuna central:} FL-JSDDC trata só \emph{label skew}; DroneFL só
+  \emph{feature skew} em \emph{tracking}. Nenhum combina \alert{(i)}
+  label$+$feature$+$quantity simultâneos via partição natural; \alert{(ii)}
+  contraste contra \emph{local-only} (QP\textsubscript{2}); \alert{(iii)}
+  caracterização quantitativa das três dimensões. \hfill
+  $^\dagger$tracking via YOLO + transformer
+\end{frame}

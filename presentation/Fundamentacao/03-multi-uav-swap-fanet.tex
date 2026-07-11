@@ -1,0 +1,58 @@
+\begin{frame}{Sistemas Multi-UAV III}
+  \footnotesize
+  As restrições \alert{SWaP\textsuperscript{*}} (\emph{Size, Weight, Power}) do
+  hardware embarcado \alert{induzem decisões de \textit{design}} na pipeline
+  federada: cada limitação física de borda mapeia para uma escolha algorítmica.
+
+  \vspace{0.4em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\scriptsize, align=center, inner sep=2pt},
+      swap/.style={rectangle, rounded corners=3pt, draw=tomato!70!black,
+                   fill=tomato!18, minimum width=2.6cm, minimum height=1.05cm,
+                   text width=2.5cm, line width=0.5pt},
+      fl/.style={rectangle, rounded corners=3pt, draw=ufamblue!70!black,
+                 fill=ufamblue!12, minimum width=2.8cm, minimum height=1.05cm,
+                 text width=2.7cm, line width=0.5pt},
+      arr/.style={->, >=Latex, ufamblue!80, line width=0.6pt},
+      hdr/.style={font=\scriptsize\bfseries, anchor=south}
+    ]
+    %% Header rows
+    \node[hdr, tomato!70!black]   at (-2.2, 3.45) {Restrição SWaP};
+    \node[hdr, ufamblue!80!black] at ( 3.0, 3.45) {Implicação para FL};
+
+    %% Row 1 — Compute
+    \node[swap] (s1) at (-2.2, 2.6) {\textbf{Compute embarcado}\\
+      Jetson Nano/Orin, RPi\\ \scriptsize 4--16~GB RAM};
+    \node[fl]   (f1) at ( 3.0, 2.6) {Modelo $< 10$M params\\
+      \textbf{(YOLOv8-n: 3,0M)}};
+    \draw[arr] (s1.east) -- (f1.west);
+
+    %% Row 2 — Energy
+    \node[swap] (s2) at (-2.2, 1.3) {\textbf{Energia}\\
+      bateria $15$--$40$ min\\ \scriptsize por sessão de voo};
+    \node[fl]   (f2) at ( 3.0, 1.3) {\textbf{Sincronização frequente}\\
+      $\Rightarrow E$ pequeno por \emph{round}};
+    \draw[arr] (s2.east) -- (f2.west);
+
+    %% Row 3 — Comm
+    \node[swap] (s3) at (-2.2, 0.0) {\textbf{Largura de banda}\\
+      FANET $5$--$50$~Mbps\\ \scriptsize intermitente};
+    \node[fl]   (f3) at ( 3.0, 0.0) {Tolerância a \emph{stragglers},
+      \emph{dropouts} e \alert{compressão} de gradientes};
+    \draw[arr] (s3.east) -- (f3.west);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{-0.4em}
+  \begin{center}
+    \scriptsize Cada \emph{drone} $k \in \mathcal{K}$ é um \emph{edge node}
+    com \emph{dataset} privado $\mathcal{D}_k$, sensor $\phi_k$ e altitude
+    $h_k$ próprios.
+  \end{center}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{SWaP}: \emph{Size, Weight and Power};\quad
+    \textsuperscript{*}\textbf{FANET}: \emph{Flying Ad-hoc Network};\quad
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning}.}
+\end{frame}

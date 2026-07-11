@@ -1,0 +1,53 @@
+\begin{frame}{Proposta VIII}
+  \framesubtitle{Métricas de avaliação}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Desempenho de detecção}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item mAP\textsuperscript{*}@0,5 e mAP@0,5:0,95 (global e por cliente)
+      \item Precision e Recall
+      \item \emph{Variância inter-clientes} do mAP --- equidade
+      \item \alert{Pior cliente:} $\min_k \text{mAP}_k$ (\emph{worst-case})
+    \end{itemize}
+
+    \vspace{0.4em}
+    \textbf{Viabilidade federada (QP\textsubscript{2})}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \alert{Ganho federado:} $\Delta = \text{mAP}_{\text{FL}}^{\text{global}}
+            - \text{mAP}_{\text{melhor}}^{\text{local}}$
+      \item Cenário é \emph{viável} se $\Delta > 0$
+      \item Perfis de \emph{skew} associados a $\Delta \le 0$
+    \end{itemize}
+
+    \column{0.5\textwidth}
+    \textbf{Eficiência de convergência}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Rodadas até convergência $T^*$ (variação $<0{,}5\%$ em 5)
+      \item Curvas mAP $\times$ $T$ por algoritmo
+      \item \emph{Drift} pico--final em pp (instabilidade)
+      \item Correlação $\Delta\text{mAP}$ vs.\ \emph{skew} por dimensão (label, feature, quantity) --- responde à QP\textsubscript{1}
+    \end{itemize}
+
+    \vspace{0.4em}
+    \textbf{Tempo \& comunicação}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \emph{Wall-clock} por \emph{round} $\bar{t}_{\text{round}}$
+      \item Tempo até convergência $T_{\text{conv}}^{\text{wall}}$
+      \item Bytes transferidos / \emph{round} e acumulado
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.4em}
+  \begin{block}{Análise principal}\footnotesize
+    Para cada cenário $\mathcal{C}_i$ e algoritmo $A$:
+    $\Delta\text{mAP}(A, \mathcal{C}_i) = \text{mAP}(A, \mathcal{C}_i)
+                                          - \text{mAP}(\text{FedAvg}, \mathcal{C}_i)$
+    (ganho relativo ao \emph{baseline}); $\Delta_{\text{local}} =
+    \text{mAP}_{\text{FL}} - \text{mAP}_{\text{local-only}}^{\text{melhor}}$
+    (viabilidade federada).
+  \end{block}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{mAP}: \emph{mean Average Precision}.}
+\end{frame}

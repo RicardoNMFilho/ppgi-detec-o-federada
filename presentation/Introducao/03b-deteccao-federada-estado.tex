@@ -1,0 +1,37 @@
+\begin{frame}{Introdução V}
+  \framesubtitle{Detecção federada: o que já existe}
+  \footnotesize
+  Aplicar FL\textsuperscript{*} a detecção de objetos \alert{não é território
+  inexplorado} --- o esforço se concentrou em \textbf{cenários veiculares}:
+
+  \vspace{0.2em}
+  \begin{block}{Detecção federada em veículos (IoV, \emph{smart cities})}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Liu et al.\ (2020) --- FedVision}: primeira plataforma industrial
+            (YOLOv3, Faster R-CNN); viabilidade em escala.
+      \item \textbf{Quéméneur \& Cherkaoui (2024) --- FedPylot}: FL$+$YOLOv7 em IoV;
+            \emph{label skew} e \emph{drift}.
+      \item \textbf{Yu et al.\ (2024)}: revisão IEEE em veículos inteligentes (CARLA, KITTI).
+    \end{itemize}
+  \end{block}
+
+  Para \alert{drones (UAV)}, o cenário é \alert{muito mais restrito}:
+
+  \begin{block}{Detecção federada em imagens de drone}\tiny
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Yu H.\ et al.\ (2026) --- FL-JSDDC}: o mais próximo da nossa
+            proposta --- FL$+$YOLOv8n em VisDrone, mas \alert{apenas \emph{label skew}}.
+      \item \textbf{Wei et al.\ (2025) --- DroneFL}: \emph{tracking} (não detecção pura)
+            com YOLO congelado.
+      \item \textbf{Aldughayfiq et al.\ (2025) --- ForestGuard}: nicho específico
+            (incêndios), sem heterogeneidade explícita.
+    \end{itemize}
+  \end{block}
+
+  \tiny\alert{O fluxo veicular não transfere para drones}; trabalhos drone-específicos
+  ainda são pontuais.
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{FL}: \emph{Federated Learning};\quad
+    \textsuperscript{*}\textbf{IoV}: \emph{Internet of Vehicles}.}
+\end{frame}

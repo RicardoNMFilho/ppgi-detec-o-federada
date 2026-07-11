@@ -1,0 +1,124 @@
+\begin{frame}{Heterogeneidade de Dados III}
+  \footnotesize
+  Cada padrão de \emph{skew} é mensurado por uma métrica independente; todas
+  $\to 0$ no caso IID\textsuperscript{*}.
+
+  \vspace{0.2em}
+  \begin{table}\centering\scriptsize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{|c|c|p{5.6cm}|}
+      \hline
+      \textbf{\emph{Skew}} & \textbf{Métrica} & \textbf{O que mede} \\
+      \hline\hline
+      \emph{Label} &
+      $D_{KL}\!\left(P_k(y) \,\|\, P(y)\right)$ &
+      Divergência KL\textsuperscript{*} entre a distribuição de classes
+      do cliente $k$ e a global. \\
+      \hline
+      \emph{Feature} &
+      $W_1\!\left(P_k(x), P_j(x)\right)$ &
+      EMD\textsuperscript{*}: custo mínimo de transporte entre as
+      distribuições de \emph{features} de dois clientes. \\
+      \hline
+      \emph{Quantity} &
+      $n_k / \bar{n}$ &
+      Tamanho relativo do \emph{dataset} local em relação à média entre
+      clientes. \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+  \vspace{0.4em}
+  \textbf{Como cada \emph{skew} se manifesta entre dois drones:}
+
+  \vspace{0.2em}
+  \begin{center}
+  \begin{tikzpicture}[
+      every node/.style={font=\tiny, align=center, inner sep=1pt},
+      panel/.style={rectangle, rounded corners=2pt, draw=ufamblue!60,
+                    fill=ufamblue!7, minimum width=3.4cm, minimum height=2.55cm,
+                    line width=0.5pt},
+      hdr/.style={font=\scriptsize\bfseries, ufamblue!80!black, anchor=south},
+      uavlbl/.style={font=\tiny, anchor=west, text=black!75}
+    ]
+    %% ============================================================
+    %% Panel 1 — LABEL SKEW (stacked bars)
+    %% ============================================================
+    \node[panel] (p1) at (-4.4, 0) {};
+    \node[hdr] at (-4.4, 1.0) {Label skew};
+    \node[font=\tiny\itshape, text=black!60] at (-4.4, 0.75)
+      {$P_k(y) \neq P_j(y)$};
+
+    % UAV A: rodovia (80% carros)
+    \node[uavlbl] at (-5.85, 0.4) {Drone A};
+    \node[font=\tiny, text=black!55, anchor=west] at (-5.85, 0.05)
+      {rodovia};
+    \fill[Brown1!80] (-4.6, 0.05) rectangle (-3.4, 0.35);  % 80% car
+    \fill[azul!60]  (-3.4, 0.05) rectangle (-3.25, 0.35);  % 10% ped
+    \fill[Green2!60] (-3.25, 0.05) rectangle (-3.1, 0.35); % 10% outros
+
+    % UAV B: praça (70% pessoas)
+    \node[uavlbl] at (-5.85, -0.5) {Drone B};
+    \node[font=\tiny, text=black!55, anchor=west] at (-5.85, -0.85)
+      {praça};
+    \fill[Brown1!80] (-4.6, -0.85) rectangle (-4.45, -0.55); % 10% car
+    \fill[azul!60]  (-4.45, -0.85) rectangle (-3.4, -0.55);  % 70% ped
+    \fill[Green2!60] (-3.4, -0.85) rectangle (-3.1, -0.55);  % 20% outros
+
+    % Legend
+    \fill[Brown1!80] (-5.85, -1.25) rectangle (-5.65, -1.10);
+    \node[font=\tiny, anchor=west] at (-5.62, -1.18) {carros};
+    \fill[azul!60]  (-4.85, -1.25) rectangle (-4.65, -1.10);
+    \node[font=\tiny, anchor=west] at (-4.62, -1.18) {pessoas};
+    \fill[Green2!60](-3.65, -1.25) rectangle (-3.45, -1.10);
+    \node[font=\tiny, anchor=west] at (-3.42, -1.18) {outros};
+
+    %% ============================================================
+    %% Panel 2 — FEATURE SKEW (altitudes)
+    %% ============================================================
+    \node[panel] (p2) at (0, 0) {};
+    \node[hdr] at (0, 1.0) {Feature skew};
+    \node[font=\tiny\itshape, text=black!60] at (0, 0.75)
+      {$P_k(x|y) \neq P_j(x|y)$};
+
+    % Drone alto (30m): retângulo grande, carro pequeno
+    \node[uavlbl] at (-1.45, 0.45) {Drone A};
+    \node[font=\tiny, text=black!55, anchor=west] at (-1.45, 0.15) {alt.\ 30\,m};
+    \draw[Brown1!80, line width=0.6pt, fill=Brown1!30] (-0.05, 0.10) rectangle (0.05, 0.25);
+    \node[font=\tiny, text=black!55, anchor=west] at (0.20, 0.18) {carro pequeno};
+
+    % Drone baixo (5m): carro grande
+    \node[uavlbl] at (-1.45, -0.45) {Drone B};
+    \node[font=\tiny, text=black!55, anchor=west] at (-1.45, -0.75) {alt.\ 5\,m};
+    \draw[Brown1!80, line width=0.6pt, fill=Brown1!30] (-0.4, -0.95) rectangle (0.4, -0.6);
+    \node[font=\tiny, text=black!55, anchor=west] at (0.55, -0.78) {carro grande};
+
+    \node[font=\tiny\itshape, text=black!60] at (0, -1.18)
+      {Mesma classe, escalas distintas};
+
+    %% ============================================================
+    %% Panel 3 — QUANTITY SKEW (data bars)
+    %% ============================================================
+    \node[panel] (p3) at (4.4, 0) {};
+    \node[hdr] at (4.4, 1.0) {Quantity skew};
+    \node[font=\tiny\itshape, text=black!60] at (4.4, 0.75)
+      {$n_k \neq n_j$};
+
+    % Drone A: voo curto, n=535
+    \node[uavlbl] at (3.0, 0.45) {Drone A};
+    \fill[tomato!50] (3.0, 0.05) rectangle (3.4, 0.35);
+    \node[font=\tiny, anchor=west] at (3.45, 0.20) {$n_A = 535$ frames};
+    \node[font=\tiny, text=black!55, anchor=west] at (3.0, -0.18) {voo de 15 min};
+
+    % Drone B: voo longo, n=4902 (~9x)
+    \node[uavlbl] at (3.0, -0.45) {Drone B};
+    \fill[tomato!50] (3.0, -0.85) rectangle (5.3, -0.55);
+    \node[font=\tiny, anchor=west] at (3.0, -1.07) {$n_B = 4902$ frames (\,$\sim 9 \times$\,)};
+  \end{tikzpicture}
+  \end{center}
+
+  \acrofoot{%
+    \textsuperscript{*}\textbf{KL}: Kullback--Leibler;\quad
+    \textsuperscript{*}\textbf{EMD}: \emph{Earth Mover's Distance};\quad
+    \textsuperscript{*}\textbf{IID}: \emph{Independent and Identically Distributed}.}
+\end{frame}
