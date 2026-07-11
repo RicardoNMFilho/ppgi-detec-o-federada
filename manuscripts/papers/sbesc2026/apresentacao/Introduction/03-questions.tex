@@ -1,0 +1,17 @@
+\begin{frame}{Research questions and hypothesis}
+  \begin{block}{Research questions}\small
+    \begin{enumerate}
+      \item How does heterogeneity from \textbf{synthetic Dirichlet} differ
+        from \textbf{natural per-flight-session} partitioning?
+      \item Under each regime, how do FedAvg, FedProx, and SCAFFOLD behave
+        for detection on a real aerial dataset?
+    \end{enumerate}
+  \end{block}
+  \vspace{0.9em}
+  \begin{block}{Hypothesis}\small
+    SCAFFOLD gains the most under natural partitioning: flight sessions
+    produce \textbf{high feature-skew} $\Rightarrow$ high gradient
+    dissimilarity, exactly what SCAFFOLD's control variables correct.
+    Under pure label-skew the gain should vanish.
+  \end{block}
+\end{frame}

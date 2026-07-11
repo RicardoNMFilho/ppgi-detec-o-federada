@@ -1,0 +1,223 @@
+\chapter{Definição do Problema}\label{cap:definition}
+
+Este capítulo define o problema central da dissertação e o situa na literatura. A Seção~\ref{sec:multi_uav_ecosystem} formaliza a detecção federada de objetos em sistemas Multi-UAV sob heterogeneidade composta, incluindo o critério de viabilidade frente ao treinamento local; a Seção~\ref{sec:related_work} posiciona o trabalho no estado da arte e expõe a lacuna que ele preenche; e a Seção~\ref{sec:applications} descreve seus domínios de aplicação.
+
+\section{Formalização do Problema}\label{sec:multi_uav_ecosystem}\label{subsec:heterogeneity_char}
+
+A definição do problema articula três frentes interdependentes: a otimização federada de um detector sob heterogeneidade composta real, a natureza da tarefa de detecção e a decisão sobre quando a federação compensa o treinamento isolado. Esta seção formaliza cada uma delas e enuncia as questões de pesquisa que orientam o trabalho.
+
+O sistema é uma frota de $K$ drones em uma missão de captura aérea, cada um atuando como \textbf{cliente} federado conectado a uma estação base por uma rede ad hoc de banda limitada (Seção~\ref{subsec:swarms}). Em sua sessão de voo $s_k$, o drone $k$ adquire um conjunto local de imagens anotadas $\mathcal{D}_k = \{(x_i, y_i)\}_{i=1}^{|\mathcal{D}_k|}$, amostrado de uma distribuição conjunta própria $P_k(x,y)$ (Seção~\ref{subsec:formal_distribution}). As imagens brutas nunca deixam o drone: apenas parâmetros do modelo trafegam até o servidor de agregação, restrição imposta pela banda, pela privacidade e pela conectividade intermitente discutidas no Capítulo~\ref{cap:intro}.
+
+O modelo treinado é um \textbf{detector} $f_w$, de pesos $w$, que mapeia uma imagem $x$ em um conjunto de detecções
+\begin{equation}
+    f_w(x) = \{(\hat{b}_j, \hat{c}_j, \hat{p}_j)\}_{j=1}^{n(x)},
+    \label{eq:detector}
+\end{equation}
+onde $\hat{b}_j \in \mathbb{R}^4$ é uma caixa delimitadora, $\hat{c}_j$ a classe predita e $\hat{p}_j$ a confiança; a anotação de referência $y = \{(b_m, c_m)\}_m$ associa a cada objeto uma caixa e uma classe. Ao contrário da classificação, cuja saída é um único rótulo, a detecção localiza e classifica um número variável de instâncias por imagem (Seção~\ref{subsec:detection_paradigms}).
+
+O desempenho do detector em um cliente é medido pelo risco empírico local
+\begin{equation}
+    F_k(w) = \frac{1}{|\mathcal{D}_k|} \sum_{(x,y) \in \mathcal{D}_k} \ell\big(f_w(x),\, y\big),
+    \label{eq:local_risk}
+\end{equation}
+cuja perda de detecção $\ell$ é \textbf{composta}, somando termos de localização e de classificação,
+\begin{equation}
+    \ell = \lambda_{\text{box}}\,\ell_{\text{box}} + \lambda_{\text{cls}}\,\ell_{\text{cls}} + \lambda_{\text{dfl}}\,\ell_{\text{dfl}},
+    \label{eq:det_loss}
+\end{equation}
+com $\ell_{\text{box}}$ penalizando o erro das caixas, $\ell_{\text{cls}}$ a classificação e $\ell_{\text{dfl}}$ a distribuição das bordas, ponderados pelos coeficientes $\lambda$ \citep{jocher2023yolov8}. Essa estrutura multitermo distingue a detecção federada da classificação federada usual: a assimetria entre clientes incide sobre vários componentes da perda ao mesmo tempo, não apenas sobre a classe.
+
+O objetivo federado é encontrar $w$ que minimize a média ponderada dos riscos locais (Equação~\ref{eq:fl_objective}), resolvida pelo protocolo de \textit{rounds} de comunicação da Seção~\ref{subsec:fed_theory}: a cada \textit{round}, o servidor difunde os pesos, cada cliente treina sobre $\mathcal{D}_k$ e devolve a atualização, agregada no modelo global. A restrição definidora é que essa minimização deve ocorrer sem nunca reunir os $\mathcal{D}_k$ em um repositório único.
+
+Como os clientes são drones distintos, as distribuições $P_k(x,y)$ diferem entre si, e o cenário é não-IID. A marca do problema é que as três assimetrias da taxonomia da Seção~\ref{subsec:skew_taxonomy} atuam \emph{simultaneamente} e de forma acoplada: rótulos $P_k(y)$, características $P_k(x)$ e quantidade $|\mathcal{D}_k|$. Esse acoplamento, raramente avaliado em conjunto na literatura, é o objeto de estudo.
+
+O trabalho contrasta duas formas de instanciar essa heterogeneidade. No \textbf{particionamento natural por sessão de voo}, cada cliente recebe a sessão completa de um drone,
+\begin{equation}
+    \mathcal{D}_k = \{(x_i, y_i, s_i) : s_i = s_k\},
+    \label{eq:natural_partition}
+\end{equation}
+e a assimetria emerge da estrutura de captura, sem injeção artificial. No \textbf{particionamento de Dirichlet}, sintético e predominante na literatura, a assimetria de rótulos é induzida amostrando, para cada classe $c$, as proporções entre os clientes de uma distribuição de Dirichlet,
+\begin{equation}
+    (\pi_{c,1}, \dots, \pi_{c,K}) \sim \mathrm{Dir}(\alpha),
+    \label{eq:dirichlet}
+\end{equation}
+em que o parâmetro de concentração $\alpha$ regula a intensidade da assimetria (quanto menor $\alpha$, maior o desbalanceamento) \citep{hsu2019fedavgm}. Os dois regimes produzem perfis opostos (Figura~\ref{fig:partition_regimes}): o Dirichlet maximiza a assimetria de rótulos com características homogêneas, enquanto o natural inverte esse padrão.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize]
+        \fill[azul!45] (0,0) rectangle (0.9,0.9);
+        \fill[Green2!50] (1.15,0) rectangle (2.05,0.9);
+        \fill[tomato!50] (2.3,0) rectangle (3.2,0.9);
+        \node at (0.45,-0.28) {$\mathcal{D}_1$};
+        \node at (1.6,-0.28) {$\mathcal{D}_2$};
+        \node at (2.75,-0.28) {$\mathcal{D}_3$};
+    \end{tikzpicture}
+    \caption{Natural: uma sessão por cliente}\label{fig:partition_natural}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize]
+        \fill[blue!55] (0,0) rectangle (0.9,0.63); \fill[red!55] (0,0.63) rectangle (0.9,0.9);
+        \fill[blue!55] (1.15,0) rectangle (2.05,0.27); \fill[red!55] (1.15,0.27) rectangle (2.05,0.9);
+        \fill[blue!55] (2.3,0) rectangle (3.2,0.45); \fill[red!55] (2.3,0.45) rectangle (3.2,0.9);
+        \node at (0.45,-0.28) {$\mathcal{D}_1$};
+        \node at (1.6,-0.28) {$\mathcal{D}_2$};
+        \node at (2.75,-0.28) {$\mathcal{D}_3$};
+    \end{tikzpicture}
+    \caption{Dirichlet: proporções de classe por cliente}\label{fig:partition_dirichlet}
+\end{subfigure}
+\caption[Regimes de particionamento]{Regimes de particionamento: natural (cada cliente é uma sessão de domínio próprio) e Dirichlet (clientes diferem na proporção de classes).}
+\label{fig:partition_regimes}
+\end{figure}
+\FloatBarrier
+
+Um exemplo concreto torna o regime natural tangível. A Tabela~\ref{tab:instance_example} descreve uma frota de três drones sobre uma cidade. Sob o particionamento natural, cada drone é um cliente, e suas sessões diferem \emph{ao mesmo tempo} em rótulos (rodovia repleta de veículos contra praça repleta de pedestres), em características (altitude e ângulo de visada distintos) e em quantidade (uma travessia longa de rodovia gera muito mais quadros que uma ronda curta de praça). Um detector treinado apenas no drone~2 (\textit{local-only}) reconheceria mal os caminhões do drone~1; a federação busca um único detector que generalize para as três sessões, e a viabilidade (QP2) depende de esse modelo global superar o melhor especialista local.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Instância de exemplo sob particionamento natural]{Instância de exemplo sob particionamento natural, com três drones.}
+\label{tab:instance_example}
+\begin{tabular}{|c|l|l|l|c|}
+\hline
+\textbf{Drone} & \textbf{Cena} & \textbf{Visada / altitude} & \textbf{Classe predominante} & \textbf{Quadros} \\
+\hline
+1 & rodovia & nadir, $\sim$90~m & carros e caminhões & $\sim$1500 \\
+\hline
+2 & praça & oblíqua, $\sim$25~m & pedestres & $\sim$250 \\
+\hline
+3 & cruzamento & nadir-oblíqua, $\sim$55~m & mistura de classes & $\sim$700 \\
+\hline
+\end{tabular}
+\end{table}
+
+Cada partição $\mathcal{C} = \{\mathcal{D}_k\}_{k=1}^{K}$ recebe uma \textbf{assinatura de heterogeneidade} nas três dimensões, medida pelas métricas $D_{KL}$, $W_1$ e CoV da Seção~\ref{subsec:skew_taxonomy}. A hipótese central da dissertação é que os dois regimes ocupam regiões distintas e quase ortogonais desse espaço de assimetria e que, por isso, a ordenação de desempenho dos algoritmos de agregação depende do regime de particionamento (\textbf{QP1}), afirmação avaliada no Capítulo~\ref{cap:partial_results}.
+
+A segunda frente é decidir \emph{quando} a federação compensa. O problema admite dois \textit{baselines} de referência: o \textbf{teto centralizado}, um detector treinado sobre a união $\bigcup_k \mathcal{D}_k$, que ignora a restrição federada e limita o desempenho alcançável; e o \textbf{piso \textit{local-only}}, em que cada cliente treina um modelo apenas sobre $\mathcal{D}_k$, sem agregação, com desempenho $\mathrm{mAP}_k^{\text{local}}$. A federação só se justifica se o modelo global superar o melhor modelo local (Figura~\ref{fig:viability}),
+\begin{equation}
+    \mathrm{mAP}^{\text{global}}_{\text{FL}} > \mathrm{mAP}^{\text{local}}_{\text{melhor}}, \qquad \mathrm{mAP}^{\text{local}}_{\text{melhor}} = \max_{k}\, \mathrm{mAP}_k^{\text{local}},
+    \label{eq:viability}
+\end{equation}
+caso em que o ganho federado $\Delta = \mathrm{mAP}^{\text{global}}_{\text{FL}} - \mathrm{mAP}^{\text{local}}_{\text{melhor}}$ é positivo (\textbf{QP2}). Estabelecer esse limiar em função do perfil de heterogeneidade é parte do problema; a operacionalização das métricas e dos \textit{baselines} é detalhada na Seção~\ref{sec:metrics}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=stealth]
+    \draw[->, thick] (0,0) -- (10.4,0) node[right] {mAP};
+    \draw[thick] (1.8,-0.1) -- (1.8,0.1);
+    \draw[thick] (5.0,-0.1) -- (5.0,0.1);
+    \draw[thick] (8.2,-0.1) -- (8.2,0.1);
+    \node[below, align=center] at (1.8,-0.18) {piso\\\textit{local-only}};
+    \node[below, align=center] at (5.0,-0.18) {modelo\\federado};
+    \node[below, align=center] at (8.2,-0.18) {teto\\centralizado};
+    \draw[<->, azul!70!black, thick] (1.8,0.55) -- (5.0,0.55) node[midway, above] {$\Delta$ (ganho federado)};
+\end{tikzpicture}
+\caption[Espectro de viabilidade da federação]{Piso \textit{local-only}, modelo federado e teto centralizado no eixo de desempenho.}
+\label{fig:viability}
+\end{figure}
+\FloatBarrier
+
+Em resumo, o problema reúne a otimização federada sob heterogeneidade composta real (Equações~\ref{eq:local_risk}--\ref{eq:dirichlet}), a tarefa de detecção com perda composta (Equação~\ref{eq:det_loss}) e o critério de viabilidade frente ao treinamento local (Equação~\ref{eq:viability}). As duas questões de pesquisa, QP1 (dependência de regime) e QP2 (viabilidade), guiam a avaliação. As seções seguintes posicionam o problema na literatura (Seção~\ref{sec:related_work}) e descrevem suas aplicações (Seção~\ref{sec:applications}).
+
+\section{Trabalhos Relacionados}\label{sec:related_work}
+
+A literatura relevante a este trabalho organiza-se em dois grandes grupos, resumidos na Tabela~\ref{tab:related_work}: o Aprendizado Federado sob heterogeneidade avaliado em \emph{classificação} (algoritmos canônicos, estudos comparativos e aplicações em Multi-UAV) e o Aprendizado Federado aplicado à \emph{detecção de objetos} (em cenários veiculares e em imagens de drone). Cada linha indica o algoritmo, os tipos de assimetria avaliados e o dataset, e assinala se o trabalho usa imagens reais de drones (coluna \textbf{UAV?}) e se avalia detecção (coluna \textbf{Det.?}). Os parágrafos seguintes percorrem esses grupos e situam a proposta na lacuna que eles deixam em aberto.
+
+\FloatBarrier
+\begin{table}[!ht]
+\centering
+\caption[Trabalhos relacionados]{Comparação dos trabalhos relacionados. \cmark{}: sim;\, \xmark{}: não;\, --: não se aplica.}
+\label{tab:related_work}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{|p{2.5cm}|c|p{3.2cm}|p{2.2cm}|p{2cm}|c|c|}
+\hline
+\textbf{Trabalho} & \textbf{Ano} & \textbf{Algoritmo(s)} & \textbf{Tipo(s) de Assimetria} & \textbf{Dataset} & \textbf{UAV?} & \textbf{Det.?} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{azul!25}\textbf{I.~Aprendizado Federado sob heterogeneidade (classificação)}} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Algoritmos canônicos}} \\
+\hline
+Zhao et al. & 2018 & FedAvg & Label & CIFAR-10 & \xmark & \xmark \\
+\hline
+Li et al. (FedProx) & 2020 & FedProx & Label & FEMNIST & \xmark & \xmark \\
+\hline
+Karimireddy et al. & 2020 & SCAFFOLD & Label, Feature & EMNIST & \xmark & \xmark \\
+\hline
+Wang et al. (FedNova) & 2020 & FedNova & Quantity & CIFAR-10 & \xmark & \xmark \\
+\hline
+Li et al. (Ditto) & 2021 & Ditto & Label & FEMNIST & \xmark & \xmark \\
+\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Estudo comparativo}} \\
+\hline
+Li et al. (NIID-Bench) & 2022 & FedAvg, FedProx, SCAFFOLD, FedNova & Label, Feat., Quant. & 9 datasets & \xmark & \xmark \\
+\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Em sistemas Multi-UAV}} \\
+\hline
+Zeng et al. & 2020 & FedAvg & IID & CIFAR-10 & \xmark & \xmark \\
+\hline
+Qu et al. & 2021 & FL descentralizado & Label & CIFAR-10 & \xmark & \xmark \\
+\hline
+Tang et al. & 2024 & FedAvg & Label & CIFAR-10 & \xmark & \xmark \\
+\hline
+Yang et al. & 2025 & Multi-tarefa FL & Label & CIFAR-10/100 & \xmark & \xmark \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{azul!25}\textbf{II.~Aprendizado Federado para detecção de objetos}} \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Cenários veiculares (terrestres)}} \\
+\hline
+Liu et al. (FedVision) & 2020 & FedAvg & -- & Próprio (smart city) & \xmark & \cmark \\
+\hline
+Quéméneur \& Cherkaoui (FedPylot) & 2024 & FedAvg, FedProx & Label, drift & MS-COCO (IoV) & \xmark & \cmark \\
+\hline
+Urmonov et al. & 2024 & FedAvg, FedProx & Label & CARLA, KITTI & \xmark & \cmark \\
+\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Imagens de drone}} \\
+\hline
+\textbf{Yu Hangsun et al.} (FL-JSDDC) & 2026 & 7 \textit{baselines} + JSDDC & Label & \textbf{VisDrone-DET} & \cmark & \cmark \\
+\hline
+Aldughayfiq et al. (ForestGuard) & 2025 & FedAvg & -- & Drones DJI (incêndio) & \cmark & \cmark \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{LightGray}\textit{Surveys e revisões}} \\
+\hline
+Zhang et al. & 2024 & Survey & Múltiplos & -- & -- & -- \\
+\hline
+Al-Bataineh et al. & 2025 & Survey & Múltiplos & -- & -- & -- \\
+\hline\hline
+\multicolumn{7}{|c|}{\cellcolor{azul}\textit{Proposta desta dissertação}} \\
+\hline
+\textbf{Este trabalho} & \textbf{2026} & \textbf{FedAvg, FedProx, SCAFFOLD} & \textbf{Label, Feat., Quant.} (3 simultâneos, sem injeção sintética) & \textbf{VisDrone, AU-AIR} & \cmark & \cmark \\
+\hline
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+O primeiro grupo reúne os \textbf{algoritmos de otimização federada}. O FedAvg \citep{pmlr-v54-mcmahan17a} estabeleceu o paradigma de média ponderada dos pesos, mas degrada sob não-IID. O FedProx \citep{li2020fedprox} acrescenta à perda local o termo proximal $\tfrac{\mu}{2}\lVert w - w_t \rVert^2$, que ancora o modelo local ao global e tolera trabalho parcial dos clientes; em ambientes altamente heterogêneos (com $90\%$ de \textit{stragglers}), melhora a acurácia média em cerca de $22$ pontos percentuais sobre o FedAvg. O SCAFFOLD \citep{karimireddy2020scaffold} corrige o \textit{client drift} com variáveis de controle que estimam a direção do gradiente global, atingindo a acurácia-alvo em muito menos \textit{rounds} (por exemplo, $77$ contra $258$ do FedAvg na regressão logística do EMNIST sob partição não-IID), ao custo de dobrar a comunicação por \textit{round}. Completam o grupo o FedNova \citep{wang2020fednova}, que normaliza as atualizações sob volumes desiguais de dados, e o Ditto \citep{li2021ditto}, que personaliza um modelo por cliente. Em comum, esses trabalhos validam-se sobre classificação em datasets canônicos e, em geral, sob um único tipo de assimetria por vez \citep{zhao2018noniid}.
+
+Particularmente relevante a esta dissertação é o estudo experimental de \citet{li2022noniidsilos}, o NIID-Bench, que avalia FedAvg, FedProx, SCAFFOLD e FedNova sob seis estratégias de particionamento não-IID (assimetrias de rótulos, características e quantidade) em nove datasets. O achado central é que \emph{nenhum algoritmo domina}: o FedProx tende a vencer sob assimetria de rótulos e de quantidade, o SCAFFOLD se sai melhor sob assimetria de características, e a assimetria de rótulos é o regime mais difícil. Essa observação, restrita à classificação sobre dados sintéticos, é justamente o que esta dissertação investiga em detecção e sob heterogeneidade natural (QP1); o NIID-Bench é replicado como validação da implementação no Capítulo~\ref{cap:partial_results}.
+
+Ainda no primeiro grupo, uma linha de trabalhos aplica o Aprendizado Federado a \textbf{sistemas Multi-UAV}, porém com foco em recursos, não em heterogeneidade estatística. \citet{zeng2020flsky} otimizam alocação de potência e \textit{scheduling}; \citet{qu2021decentralizedfl} propõem federação descentralizada para enxames; \citet{tang2024multiuavfl} e \citet{yang2025uavswarmfl} tratam coordenação e aprendizado multi-tarefa. Em todos, os dados permanecem sintéticos e a tarefa é classificação, sem caracterização da heterogeneidade que drones reais produzem.
+
+O segundo grupo leva o Aprendizado Federado à \textbf{detecção de objetos}, inicialmente em cenários veiculares terrestres. O FedVision \citep{liu2020fedvision} foi a primeira plataforma industrial de detecção federada: federa o YOLOv3 com agregação por FedAvg e compressão dos pesos por \textit{pruning} e, em implantações reais, reduziu a banda necessária para a atualização do modelo de cerca de $50$~MB/s para menos de $1$~MB/s e o tempo de otimização em mais de $20$ dias, ainda que sem comparar o desempenho federado ao centralizado. O FedPylot \citep{quemeneur2024fedpylot}, o trabalho mais próximo a este, federa o YOLOv7 em \textit{Internet of Vehicles} por meio de um protótipo baseado em \textit{MPI} com comunicação cifrada, avaliando desbalanceamento, \textit{concept drift} e assimetria de rótulos quanto a acurácia, custo de comunicação e velocidade de inferência; \citet{yu2024fodvehicles} avaliam detecção federada em datasets veiculares (CARLA, KITTI). A distância para o presente trabalho está em dois eixos: a tarefa é detecção em veículos terrestres, não em sensores aéreos, e a heterogeneidade tratada limita-se à assimetria de rótulos, sem assimetria de características nem particionamento natural.
+
+A linha mais recente, e a mais alinhada ao domínio desta dissertação, trata da \textbf{detecção federada em imagens de drone}. O FL-JSDDC \citep{yu2026fljsddc} aprimora a detecção federada sobre o VisDrone combinando auto-destilação (\textit{self-distillation}) e compensação de \textit{drift}: comparado a sete \textit{baselines} de agregação, acelera a convergência em cerca de $2{,}2\times$ e eleva a mAP@$0{,}5$ (por exemplo, de $28{,}4\%$ para $32{,}6\%$ no cenário IID com cinco clientes, e de $16{,}2\%$ para $20{,}3\%$ sob não-IID severo). O ForestGuard \citep{aldughayfiq2025forestguard} aplica FedAvg à detecção de incêndios com drones DJI. Ambos, porém, avaliam apenas a assimetria de rótulos e não contrastam o regime sintético com o particionamento natural por sessão de voo.
+
+Por fim, revisões sistemáticas \citep{zhang2024fluavswarms, Al-Bataineh2025-ec} mapeiam a interseção entre Aprendizado Federado e UAVs e confirmam que a maioria dos estudos foca em otimização de recursos (comunicação, energia, trajetória), deixando em aberto o tratamento algorítmico da heterogeneidade dos dados que os drones efetivamente produzem.
+
+A última linha da Tabela~\ref{tab:related_work} posiciona esta dissertação na lacuna que as cinco frentes deixam: avaliar FedAvg, FedProx e SCAFFOLD em \textbf{detecção} sobre \textbf{datasets reais de drones} (AU-AIR e VisDrone), sob as \textbf{três assimetrias atuando simultaneamente} e sem injeção sintética, contrastando o particionamento natural por sessão de voo com o Dirichlet. É essa combinação, ausente nas demais células da tabela, que o trabalho investiga e que conecta a definição do problema à proposta metodológica do Capítulo~\ref{cap:proposal}.
+
+\section{Aplicações}\label{sec:applications}
+
+A detecção federada de objetos em sistemas Multi-UAV é relevante em domínios operacionais nos quais os dados são sensíveis, volumosos ou capturados em regiões sem conectividade confiável. Esta seção descreve quatro deles, destacando por que a federação é necessária e que forma de heterogeneidade emerge em cada caso.
+
+Em \textbf{vigilância e monitoramento de tráfego}, frotas de drones cobrem zonas urbanas distintas para contagem de veículos, fiscalização e segurança pública \citep{ahmad2025surveillance, outay2025uavsafety}. As imagens são sensíveis do ponto de vista regulatório, o que desencoraja a centralização; e cada drone, restrito à sua zona, acumula uma distribuição própria de classes e cenários, gerando assimetrias de rótulos e de características entre clientes \citep{bozcan2020auair}. Na prática, cada drone (ou cada órgão municipal) treina o detector sobre as imagens da própria zona e envia à estação de agregação apenas os pesos do modelo, recebendo de volta o detector global; o vídeo sensível nunca deixa a origem.
+
+No \textbf{monitoramento ambiental}, drones detectam focos de incêndio, desmatamento ou poluição sobre áreas extensas e muitas vezes remotas \citep{bouguettaya2024wildfire, arif2025visionfire}. A conectividade com servidores externos é cara ou inexistente, tornando a federação a alternativa viável para agregar a experiência da frota; a raridade dos eventos de interesse e a variação de terreno e iluminação produzem forte assimetria de rótulos e de características. Aqui o Aprendizado Federado opera de forma intermitente: os drones treinam localmente em campo e sincronizam os pesos com a base apenas quando há enlace, consolidando a experiência da frota sem transmitir as imagens.
+
+Em \textbf{busca e salvamento e resposta a desastres}, drones vasculham terrenos heterogêneos sob urgência, à procura de pessoas e veículos \citep{papyan2024airescue, chandran2024disastermonitoring, sar2025yolodrone}. Cada aeronave cobre uma sub-região com altitude e geometria próprias, e o volume de dados por missão é desigual; é justamente onde a decisão entre federar e treinar localmente (QP2) tem maior peso operacional, pois um drone isolado pode dispor de poucos exemplos do alvo \citep{liu2024uavdetfl}. Cada aeronave treina sobre as cenas que encontra e contribui com atualizações ao modelo compartilhado durante a missão, aproveitando a experiência das demais sem centralizar dados sujeitos a restrições de soberania.
+
+Em todos esses domínios, a heterogeneidade entre clientes é composta e emerge naturalmente das condições de captura, não de injeção sintética, e a viabilidade da federação frente ao treinamento local é uma questão prática, não apenas teórica. Esses traços reforçam o enquadramento do problema formalizado na Seção~\ref{sec:multi_uav_ecosystem} e motivam a avaliação experimental do Capítulo~\ref{cap:proposal}.

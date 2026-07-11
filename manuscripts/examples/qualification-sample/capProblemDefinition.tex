@@ -1,0 +1,431 @@
+\chapter{Graphical Traveling Salesman Problem with release dates (GTSP-rd)}\label{cap:definition}
+
+
+Although previous and recently published works propose solutions for specific graph classes 
+in the TSP-rd, they define (model) the problem as a complete graph. This results in a mismatch between the problem 
+definition and the proposed solutions. To encompass potential solutions for specific graph classes, we define the 
+problem considering not only complete graph as input. A similar approach was taken in the creation of the 
+Graphical TSP \citep{fonlupt1993dynamic, cornuejols1985traveling, carr2023new}.
+
+In this chapter we define the GTSP with release dates (Section~\ref{sec:tsprd}) and detail previous results from literature
+ addressing graph classes (Section~\ref{sec:related_works}). Some notation used along the work are also defined. 
+
+\section{Problem Definition}\label{sec:tsprd}
+
+The Graphical Traveling Salesman Problem with release dates (GTSP-rd) can be defined as follows:
+Given a simple connected graph \( G = (V, E) \), where the vertex set is the union of two sets, \( V = \{0\} \cup N \). The vertex \( 0 \) denotes the 
+initial vertex (\textit{depot}), while the set of vertices \( N = \{1, \ldots, n\} \) 
+represents the set of \textit{customers} to be visited. Each edge $(i,j) \in E$ is associated with a travel time (distance), denoted by \(d_{ij}\). 
+Additionally, a release date $r_i \geq 0$ is associated with each vertex $i \in N$, indicating the earliest moment when the item to
+ be delivered at vertex $i$ can depart from the depot.
+
+A \textit{route} $\mathcal{R}$ is a closed walk in $G$ that starts and ends at the depot. 
+Formally, $\mathcal{R} = [v_0, v_1, \dots, v_s, v_{s+1}]$, where $v_0 = v_{s+1} = 0$, 
+\( S = \{v_1, \dots, v_s\} \subseteq N \), and \( (v_k, v_{k+1}) \in E \) for all \( k \in \{0, 1, \dots, s\} \). 
+The vertices in \( S \) are partitioned into two subsets: \( S^d \), which contains the vertices where deliveries 
+are made, referred to as \textit{delivery vertices}, and \( S^t = S \setminus S^d \), referred to as 
+\textit{traverse vertices}.
+The total distance traveled on a route is determined by
+    \( d_{\mathcal{R}} = \sum_{0}^{s}d_{(v_k, v_{k+1})} \).
+    The dispatch time of a route, \( T_\mathcal{R} \), is defined as the moment the salesman departs from the depot to 
+    serve the set \( S^d \). The route \( \mathcal{R} \) must only begin after the latest release date in \( S^d \),
+     ensuring \( T_\mathcal{R} \geq \max_{v \in S^d} \{r_v\} \).
+
+A \textit{solution} to GTSP-rd consists of a sequence of $x$ routes $\mathcal{R}_1, \mathcal{R}_2, \dots, \mathcal{R}_x$ 
+containing the vertices set $S_1,S_2, \dots, S_x$, these routes must be done consecutively by the Traveling Salesman in 
+order of dispatch time $ T_{\mathcal{R}_{1}} \leq  T_{\mathcal{R}_{2}} \leq \dots \leq T_{\mathcal{R}_{x}}$. A route $\mathcal{R}_{j}$ 
+can only leave the depot if the previous route has already been attended, that is,
+ $T_{\mathcal{R}_{j-1}}+d_{\mathcal{R}_{j-1}} \leq T_{\mathcal{R}_{j}}$ for $j \in \{1,\cdots, x\}$. 
+A solution to GTSP-rd is feasible if all the set $S_{j}^{d} \subseteq S_j$ form a partition of $N$.
+  
+  Figure \ref{fig:solution} provides an example of solution containing three routes. 
+  $ \mathcal{R}_1 = [0, 4, 8, $ $ 9, 3, 2, 7, 5, 0]$ (green), 
+    $ \mathcal{R}_2 = [0, 1, 5, 6, 5, 0]$ (orange) and 
+    $ \mathcal{R}_3 = [0, 9, 10,$ $ 9, 0]$ (red) with the delivery vertices $S_1^d = \{4,8,9,3,2,7\}$, $S_2^d = \{1,5,6\}$
+    and $S_3^d = \{10\}$. The dispatch times could be $T_{\mathcal{R}_1} = 5$, $T_{\mathcal{R}_2} = 22$ and
+      $T_{\mathcal{R}_3} = 43$. Route $\mathcal{R}_1$ leaves the vertex $0$ in time $5$ and complete at time $22$ when
+       route $\mathcal{R}_2$ can start. 
+    A solution of GTSP-rd consists of one or more routes, where, by definition, at least the vertex $0$ is repeated in 
+each route. Moreover, in some instances a vertex must be revisited several times.
+
+  \begin{figure}[h]
+    \begin{center}
+        
+        \resizebox{0.9\textwidth}{!}{
+    \begin{tikzpicture}
+      
+      \node[draw] (0) at (0,0) {0};
+      \node[draw,circle] (1) at (1,1.5) {1};
+      \node[draw,circle] (2) at (1,-1.5) {2};
+      \node[draw,circle] (3) at (-1,-2) {3};
+      \node[draw,circle] (4) at (-1,1.5) {4};
+      \node[draw,circle] (5) at (2,0) {5};
+      \node[draw,circle] (6) at (3,1) {6};
+      \node[draw,circle] (7) at (2.5,-1.5) {7};
+      \node[draw,circle] (8) at (-2,0.3) {8};
+      \node[draw,circle] (9) at (-2,-1) {9};
+      \node[draw,circle] (10) at (-3,-2) {10};
+      %
+      \node[above=0.1em of 1, blue] {$r_1 = 7$};
+      \node[right=0.1em of 5, blue] {$r_5 = 10$};
+      \node[above=0.1em of 6, blue] {$r_6 = 8$};
+      \node[below=0.1em of 7, blue] {$r_7 = 4$};
+      \node[below=0.1em of 2, blue] {$r_2 = 2$};
+      \node[below=0.1em of 3, blue] {$r_3 = 3$};
+      \node[right=0.1em of 9, blue] {$r_9 = 5$};
+      \node[below=0.1em of 10, blue] {$r_{10} = 15$};
+      \node[left=0.1em of 8, blue] {$r_{8} = 1$};
+      \node[above=0.1em of 4, blue] {$r_{4} = 5$};
+    
+      % Draw the highlighted edges with labels
+      \draw[->,line width=0.6mm, draw=orange] (0) -- (1) node[midway, left] {\scriptsize 1};
+      \draw[->,line width=0.6mm, draw=orange] (1) -- (5) node[pos=0.4, right] {\scriptsize 5};
+      \draw[->,line width=0.6mm, draw=orange] (5) -- (0) node[midway, below] {\scriptsize 1};
+      \draw[->,line width=0.6mm, draw=green] (5) to[bend right=20] (0);
+      \draw[->,line width=0.6mm, draw=orange] (6) -- (5) node[pos=0.3, left] {\scriptsize 7};
+      \draw[->,line width=0.6mm, draw=orange] (5) -- (6);
+      \draw[->,line width=0.6mm, draw=green] (7) -- (5) node[pos=0.5, right] {\scriptsize 2};
+      \draw (2) -- (5) node[midway, left] {\scriptsize 2};
+      \draw[->,line width=0.6mm, draw=green] (2) -- (7) node[midway, below] {\scriptsize 2};
+      \draw (2) -- (0) node[midway, left] {\scriptsize 7};
+      \draw[->,line width=0.6mm, draw=green] (0) -- (4) node[pos=0.4, right] {\scriptsize 2};
+      \draw (4) -- (1) node[midway, above] {\scriptsize 4};
+      \draw[->,line width=0.6mm, draw=green] (4) -- (8) node[midway, above] {\scriptsize 2};
+      \draw[->,line width=0.6mm, draw=green] (8) -- (9) node[pos=0.3, left] {\scriptsize 3};
+      \draw[->,line width=0.6mm, draw=purple] (0) -- (9) node[midway, above] {\scriptsize 5};
+      \draw[->,line width=0.6mm, draw=purple] (9) -- (0);
+      \draw[->,line width=0.6mm, draw=green] (9) -- (3) node[pos=0.2, below] {\scriptsize 2};
+      \draw[->,line width=0.6mm, draw=green] (3) -- (2) node[midway, below] {\scriptsize 3};
+      \draw[->,line width=0.6mm, draw=purple] (10) -- (9) node[pos=0.3, above] {\scriptsize 1};
+      \draw[->,line width=0.6mm, draw=purple] (9) -- (10);
+      
+      % \draw[->, line width=1mm, red] (B) -- (C) node[midway, right] {Label 2};
+      % \draw[->, line width=1mm, red] (C) -- (A) node[midway, left] {Label 3};
+    \end{tikzpicture}
+        }
+    \caption{\label{fig:solution} A GTSP-rd solution, containing the three routes $\mathcal{R}_1,\mathcal{R}_2,\mathcal{R}_3$.           
+    }
+
+\end{center}
+\end{figure}  
+
+Given the set of solutions, we focus on those that optimize two objective functions also explored other
+ works \citep{archetti2011complexity,archetti2015complexity,reyes2018complexity,montero2023solving}.
+   For the first, a deadline $D$ to complete all routes is given, and 
+   it seeks to minimize the total distance traveled $\sum_{i=1}^{x} d_{\mathcal{R}_i}$ 
+   (\textbf{GTSP-rd(distance)}). This type
+    of objective function is also known as total sum. To the second, no deadline is 
+   given and the total time needed to complete all routes $T_{\mathcal{R}_{x}}+d_{\mathcal{R}_{x}}$ is minimized
+    (\textbf{GTSP-rd(time)}), that is, minimize the makespan.
+
+Just like GTSP, the GTSP-rd are also NP-Hard. When all release dates are equal, that is,  $r_1 = r_2 = \cdots = r_n$, the 
+GTSP-rd (time) and GTSP-rd (distance) problems become equivalent.
+  Furthermore, GTSP and GTSP-rd are also equivalent in this scenario, making GTSP a special case of GTSP-rd. Hence, the
+   GTSP-rd problem is NP-Hard for both objective functions. 
+  
+
+In GTSP-rd, the solutions will consist of one or more routes, where, by definition, at least the vertex $0$ is repeated in 
+each route. Moreover, in some graph configurations a vertex must be revisited several times. As illustrated in
+ Figure~\ref{fig:tree}, to deliver to vertices $4$ and 
+   $5$ as depicted in, it's inevitable that we must traverse vertices $1$ and $3$ more than once.
+
+
+\begin{figure}[H]
+  \begin{center}
+     \begin{tikzpicture}
+
+      \tikzset{
+        vertex/.style={
+            draw,
+            minimum size=8mm,
+            font=\bfseries\large,
+            line width=0.3mm
+        }
+      }
+
+      \node[vertex] (0) at (0,0) {0};
+      \node[vertex,circle] (1) at (2,0) {1};
+      \node[vertex,circle] (2) at (2,-2) {2};
+      \node[vertex,circle] (3) at (4,0) {3};
+      \node[vertex,circle] (4) at (6,1) {4};
+      \node[vertex,circle] (5) at (6,-1) {5};       
+      
+      \draw (0) -- (2) node[pos=0.6, above] {4};
+      \draw[line width=1mm, draw=red] (0) -- (1) node[midway, above] {2};
+      \draw[line width=1mm, draw=red] (1) -- (3) node[midway, above] {2};
+      \draw[line width=1mm, draw=red] (3) -- (4) node[midway, above] {3};
+      \draw[line width=1mm, draw=red] (3) -- (5) node[midway, above] {3};
+
+      \end{tikzpicture}
+  \end{center}
+  \caption{\label{fig:tree} A Tree GTSP-rd instance. The vertex 3 was visited three times
+          in the route    $ \mathcal{R} = [0, 1, 3, 4, 3, 5, 3, 1, 0 ] $.            
+  }
+\end{figure}
+
+
+Although we can propose some variation of a GTSP integer programming formulation, or use some metaheuristic to solve the general case
+of GTSP-rd, we are interested in explore special graph classes discerning the levels of complexity and identifying 
+potential gaps for efficient solutions exploiting the inherent graph structure.
+ This examination serves to delineate the boundaries of tractability and the challenges posed by various graph structures.
+
+
+\section{Related Works}\label{sec:related_works}
+
+The \cite{archetti2015complexity} and \cite{reyes2018complexity} are the main literature results for
+ GTSP-rd. These works address this problem to graphs Star and Path. 
+In the rest of the chapter we explore the problem in these graph classes and shows the results.
+
+
+
+ \subsection{GTSP-rd on Star}\label{sec:on_star}
+ 
+ When the graph is a star, the works only considerate  that the depot are located in the center of star. 
+ It is easy to verify that the solution is composed by $n$ routes leaving the depot, one route for each vertex, independently of 
+ its release dates. Then the distance traveled by Salesman is constant and equal to $\sum_{i\in N} d_{0,i}$. Then, this is also
+ the solution when the objective is to minimize the distance traveled by Salesman (GTSP-rd(distance)).
+
+ When the objective is to minimize the total time to complete all routes, we must focus on reducing the waiting time between 
+ routes. The optimal solution in this case is to visit the vertices in non-decreasing order of their release dates. Then, if the input is a star, the GTSP-rd can be solved in polynomial-time in both objective functions.
+
+
+ The solutions above are proposed in \citet{archetti2015complexity}. An interesting question to be
+ answered is what happen if the depot are located in a leaf. This is really the simplest instance
+  (Figure \ref{fig:star_depot_any})
+  case to consider a bifurcation in the path between the depot and any other vertex.  
+ 
+ 
+  \begin{figure}[h]
+   \centering
+   \begin{tikzpicture}
+       \tikzset{
+           vertex/.style={
+               draw,
+               minimum size=5mm,
+               font=\bfseries\large,
+               line width=0.3mm
+           }
+       }
+       \node[vertex] (1) at (0,0) {};
+       \node[vertex,circle] (2) at (0,-2) {};
+       \node[vertex,circle] (3) at (0,-4) {};
+       \node[vertex,circle] (4) at (-1.5,-4) {};
+       \node[vertex,circle] (5) at (1.5,-4) {};
+       \node[] (6) at (0.8,-4) {$\dots$};
+ 
+       \draw (1) -- (2);
+       \draw (2) -- (3);
+       \draw (2) -- (4);
+       \draw (2) -- (5);
+ 
+   \end{tikzpicture}
+   \caption{Star with depot located in a leaf.}\label{fig:star_depot_any}
+ \end{figure}
+
+
+
+\subsection{GTSP-rd on Paths}\label{sec:on_path}  
+
+To address the GTSP-rd on paths, we first consider the special case where one of the 
+extremities of the path is the depot, specifically the path $P = (\{0\} \cup N, E = \{(v_i, v_{i+1}) : 0 \leq i \leq n-1\})$.
+ Without loss of generality, we assume that vertex $0$ is the left extremity and that the vertices are ordered as $1, \dots, n$. 
+After that, it can be used to construct a solution to general case where the depot is located anywhere in path.
+
+   The previous works \cite{archetti2015complexity, reyes2018complexity} proposes algorithms to solve 
+   the GTSP-rd in paths (Table~\ref{tbl1}).
+   They are related works, since the first one solves the general path case 
+   in $O(n^3)$ and the second one solves to special case where the depot is 
+   at a path extremity in $O(n^2)$. Both of them using dynamic programming as technique.
+  In the rest of this section we explore some properties and the two dynamic programming solutions proposed by \citet{reyes2018complexity}
+  to solve the GTSP-rd for the two objective functions. A solution to path in general is provided in the Chapter \ref{cap:results} 
+  using the properties and solutions described here.
+
+
+  \begin{table}[h]
+    \caption{Previous complexity results at GTSP-rd for paths.}\label{tbl1}
+
+    \begin{center}
+    \begin{tabular}{|c|c|c|c|}
+        \hline 
+    \textbf{Paper}                          & \textbf{Path}      & \textbf{time}     & \textbf{distance} \\ \hline
+    \multirow{2}{*}{\cite{archetti2015complexity}} & Depot at extremity & -                 & -                 \\ \cline{2-4} 
+                                            & General case       & $O(n^3)$          & $O(n^3)$          \\ \hline 
+    \multirow{2}{*}{\cite{reyes2018complexity}}    & Depot at extremity & $O(n^2)$          & $O(n^2)$          \\ \cline{2-4} 
+                                            & General case       & -                 & -                 \\ \hline
+    \end{tabular}
+    \end{center}
+    
+\end{table}
+
+
+    % \subsection{Special Case: depot at extremity}\label{subsec:path_depot_end}
+ 
+    The study discussed in \cite{reyes2018complexity} focuses on the GTSP-rd and proposes polynomial solutions for scenarios
+     where customers are arranged in a path where the depot is located at an extremity.
+    
+     To simplify, when discussing a path with the depot at an extremity, we denote the distance from vertex $u$ to
+     vertex $0$ (depot) as $\tau_u$, this distance can be found using a traverse graph algorithm (such as Depth First Search) 
+     along the path, where for a path $P' \subseteq P$ with vertex $u$ at one extremity and vertex $0$ at the other,
+      $\tau_u = \sum_{e \in E(P')} d_e$.
+        
+     The subsequent properties and definitions are crucial for solving the problem. Although they are addressed in
+     \citet{reyes2018complexity} and \citet{archetti2015complexity}, here we adjust them according to the adopted notation.
+        
+   
+        Without loss of generality, we can assume that $r_i \leq r_{i+1}$ for $i \in N$. With this assumption, 
+        Proposition~\ref{prop:p3} can also be applied:
+    
+        \vspace{1em}
+
+      \begin{proposition}\textbf{\cite{archetti2015complexity}}\label{prop:p3}
+          Given two vertices $i$ and $j$ such that $i<j$, if $\tau_i < \tau_j$ then there is exist an optimal solution such 
+          that $i$ and $j$ are delivered in the same route. 
+      \end{proposition}
+      
+  Thus, from this point forward, we only need to consider instances with pairs $i,j$ where
+      $i<j \text{ and } \tau_i \geq \tau_j$ as input. 
+     When it is false, we can simply disregard $i$ and retain only $j$ in the path
+       resulting in the same solution.
+      
+       \vspace{1em}
+
+      \begin{definition}\textbf{\cite{reyes2018complexity}}
+         Two routes $\mathcal{R}_1$ and $\mathcal{R}_2$ with $min\{r_i \text{ } | \text{ }  i \in S_{1}^{d}\} < min\{r_j \text{ } | \text{ } j
+         \in S_{2}^{d}\}$ are \textit{non-interlacing} if and only if $max\{r_i \text{ } | \text{ } i \in S_{1}^{d}\} < min\{r_j \text{ } 
+         | \text{ } j\in S_{2}^{d}\}$.
+      \end{definition}
+      
+      \vspace{0.5em}   
+     
+     \begin{definition}\textbf{\cite{reyes2018complexity}}
+         A solution $\mathcal{X} $ containing non-interlacing routes can be characterized by the set of
+         customers with highest index in each route, i.e., $\mathcal{X} = \{v_1, v_2, \dots , v_k, n\}$ with $1 \leq v_1 \leq v_2 \leq \dots \leq v_k \leq n$, 
+         indicating that customers $S_{1}^{d} = \{1, \dots , v_1\}$ are attended on the first route, orders $ S_{2}^{d} = \{v_{1 + 1}, \dots , v_2\}$ 
+         are delivered on the second route, and so on.
+      \end{definition}
+      
+      \vspace{0.5em}
+     
+      \begin{lemma}\textbf{\cite{reyes2018complexity}}\label{prop:p1}
+          Any feasible solution for a GTSP-rd on path with the depot on an extremity can be transformed into a feasible 
+          solution with non-interlacing routes, without increase in the total travel time.
+      \end{lemma}
+     
+      Following the Lemma~\ref{prop:p1},we can construct a solution to GTSP-rd (time) for the special case of paths where
+       the depot is located at one extremity. This solution uses only non-interlacing routes, meaning routes formed by
+        contiguous sequences of vertex indices.
+     
+        \vspace{1em}
+
+      \begin{lemma}\textbf{\cite{reyes2018complexity}}\label{prop:p2}
+          If a solution minimizing the completion time exists, then there exists an optimal
+          non-interlacing solution $\mathcal{X} = \{v_1, v_2, \dots , v_k, n\}$ with the property that each partial solution
+          $\mathcal{X}_{[1,p]} = \{v_1, v_2,$ $ \dots , v_p\}$, delivering orders $\{1,\dots, v_p\}$, for $p = 1, \dots , k$, completes
+           the delivery of these order subsets as early as possible.
+      \end{lemma} 
+   
+    Lemma~\ref{prop:p2} demonstrates that the problem exhibits an optimal substructure property, which allows for the 
+    application of dynamic programming solutions, as detailed below. First, we show a solution to GTSP-rd(time) and
+     after to GTSP-rd(distance).
+
+ 
+ 
+    \subsubsection{GTSP-rd (time)}\label{sec:tsp_rd_time}
+
+   The following recurrence relation is proposed (Equation~\ref{eq:reyes}), $c(i)$ calculates the minimum completion time 
+    to attend the customers $\{1,\dots,i\}$:
+    
+    \begin{equation}\label{eq:reyes}
+        c(i) = 
+        \begin{cases}
+             0 , \quad \text{if } i = 0 \\
+             \min_{ 0 \leq j < i} \{\max\{c(j),r_i\} + 2\tau_{j+1}\}, \quad \text{otherwise.}
+        \end{cases}
+    \end{equation}
+    
+    Consider the recursive step to compute $c(i)$. The delivery to customer $i$ can be included in two types of routes: the 
+    first one, is along with other delivery customers (vertices) $j+1, \dots, i-1$, and it is added to the partial solution 
+    attending the customers $\{1, \dots, j\}$ when $j \leq i-2$. The second type of route involves creating a new route 
+    containing only $i$ when $j = i-1$. In both cases, the minimum completion time for the new route including $i$ is the 
+    earliest possible dispatch time for this route, $\max\{c(j), r_i\}$, added to the travel time of route that would 
+    be $2\tau_{j+1}$. The Figure \ref{fig:dp_idea} illustrate the idea of inclusion of customer $i$ in a route.
+ 
+    \begin{figure}[h]
+      \begin{center}
+        \begin{tikzpicture}
+            \tikzstyle{every node}=[circle, draw, minimum size=0.9cm, inner sep=0]
+            
+            \draw 
+            (0, 0) node (0){0}
+            (2, 0) node[draw=none] (dot){$\cdots$}
+            (4, 0) node (i){i}
+            (6, 0) node[draw=none] (dot1){$\cdots$}
+            (8, 0) node (j1){\scriptsize{$j+1$}}
+            (10, 0) node (j){j}
+            (12, 0) node[draw=none] (dot2){$\cdots$};
+  
+            \path[-] (0) edge [bend left=0]  (dot);
+            \path[-] (dot) edge [bend left=0]  (i);
+            \path[-] (i) edge [bend left=0]  (dot1);
+            \path[-] (dot1) edge [bend left=0]  (j1);
+            \path[-] (j1) edge [bend left=0]  (j);
+            \path[-] (j) edge [bend left=0]  (dot2);
+  
+            % Adicione os destaques e rótulos
+          \draw[thick, dashed, red] (i.north) -- (j1.north) ;
+          \draw[thick, dashed, blue] (j.north) -- (dot2.north);
+  
+          \node[draw=none] at (6, 0.7) {\textcolor{red}{New route}};
+          \node[draw=none] at (12, 0.7) {\textcolor{blue}{Previous route}};
+  
+  
+            \end{tikzpicture}
+      \end{center}
+      \caption{\label{fig:dp_idea} Route of customer $i$ along with other vertices $j+1, \dots, i-1$. }
+    \end{figure}
+
+
+
+    It is not difficult to observe that this recurrence relation can be calculated in \( O(n^2) \), since for each \( i \in N \) we need
+    to compute the terms \( \max\{c(j),r_i\} + 2\tau_{j+1} \) for minimization where \( 0 \leq j < i \). 
+    
+\subsubsection{GTSP-rd (distance)}\label{sec:tsp_rd_dist}
+
+When the objective is to minimize the total distance traveled by the Salesman.
+If we consider a version of this problem where there's no final deadline $D$ (or if $D$ is sufficiently large), the optimal strategy is to wait until all
+packages are available before initiating deliveries, thus completing a single comprehensive route that includes all customers. The final cost will 
+be $2\tau_1$.
+
+ A similar approach could be employed when there is a final deadline $D$. We wait as long as possible to initiate deliveries, incorporating all
+     customers who are already available at the time of the latest dispatch. Then, we begin the second route with the first 
+     customer $u$ who hasn't been included in the first route by the time of the latest dispatch for $u$, and continue in this 
+     manner until there are no more customers left.
+   
+    Given that $\lambda(i)$ represents the latest time to dispatch customer $i$ in order to serve customers $\{i \cdots n\}$
+     with non-interlacing routes, 
+    the minimum total distance traveled by these routes is $D - \lambda(1)$. It happens because the latest time to dispatch 
+    customer $1$ depends on the latest dispatch time of the next routes, so we do not have waiting time between
+    two routes. This idea led \citet{reyes2018complexity} to formulate the 
+    following recurrence relation:
+    
+   \begin{equation}\label{eq:reyes2}
+       \lambda(i) = 
+       \begin{cases}
+            D , \quad \text{if } i = n+1 \\
+            \max_{ j > i} \{ \lambda(j) - 2\tau_i  \mid  \lambda(j) - 2\tau_i \geq r_{j-1} \}, \quad \text{otherwise}
+       \end{cases}
+   \end{equation}
+   
+   The base case involves introducing a hypothetical customer $n+1$, representing the final deadline $D$.  
+   As we are working with non-interlacing routes to determine  the latest time to dispatch customer $i$, 
+   we attempt to incorporate it into all previously established routes, such as $\{i, \cdots , j-1\}$.
+    To postpone 
+    dispatch as much as possible, the latest time to dispatch this route will be $\lambda(j)$ (the latest time for the next route dispatch) minus the cost of 
+    executing this route, which is $2\tau_i$.
+   
+   The feasibility condition $\lambda(j) - 2\tau_i \geq r_{j-1}$ ensures that the time of dispatch from this 
+   route is at least the greatest release date of the customers into this route, which is $r_{j-1}$.
+   
+   Therefore, it is not difficult to observe that this recurrence relation can be calculated in \( O(n^2) \) time complexity,
+    since for each $i \in N$, we need to compute the terms $\lambda(j) - 2\tau_i$ and choose the maximum among them, for 
+    each $j \in [i+1,n+1]$.

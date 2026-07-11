@@ -1,0 +1,217 @@
+\documentclass[mscexam,pdftex]{ppgi-ufam-labotim2}
+\usepackage[utf8]{inputenc}
+
+%\usepackage[latin1]{inputenc} %acentos
+\PassOptionsToPackage{hyphens}{url}
+
+\usepackage{multirow}
+
+\usepackage{hyperref}
+% \hypersetup{hidelinks}
+
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usetikzlibrary{arrows}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage{float} %para uso da opção H em figuras e tabelas
+\usepackage{comment}
+\usepackage{booktabs}
+\usepackage{lscape}
+\usepackage{multirow}
+\usepackage{color}
+
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{rotating}
+
+\usepackage{comment}
+\usepackage{colortbl}
+\usepackage{diagbox}
+
+
+\usepackage{sbc-template}
+%\usepackage{cite}
+\usepackage{natbib}
+
+%\usepackage[algoruled,linesnumbered]{algorithm2e}
+\usepackage[algoruled,linesnumbered]{algorithm2e/algorithm2e}
+\usepackage{tikz-network}
+
+
+\usepackage[colorinlistoftodos]{todonotes}
+
+\definecolor{azul}{rgb}{0.75,0.75,0.95}
+\definecolor{Green2}{RGB}{60,179,113}
+\definecolor{Brown1}{RGB}{222,88,37}
+\definecolor{LightGray}{RGB}{235,235,235}
+\definecolor{red}{RGB}{210,0,0}
+\definecolor{tomato}{RGB}{255,99,71}
+
+\usepackage[normalem]{ulem}
+\newcommand{\novo}[1]{\textcolor{blue}{#1}}
+\newcommand{\tirar}[1]{\textit{\textcolor{red}{\sout{#1}}}}
+\newcommand{\observar}[1]{{\textcolor{violet}{\uppercase{#1}}}}
+
+%\usepackage{pslatex}	        %ESSA PACKAGE DÁ ERRO NA FONTE, MUDA.
+%\usepackage{natbib, hyperref}  %ESSA PACKAGE DÁ ERRO NA BIBLIO
+%\usepackage{subfigure}		    %ESSA PACKAGE DÁ ERRO.
+\usepackage{subcaption}
+
+
+%\usepackage[longnamesfirst]{natbib} %1a citação coloca o nome  de todos os autores
+%\usepackage[sort]{natbib}
+% \usepackage[table,xcdraw]{xcolor}
+% \usepackage[boxruled, linesnumbered, portuguese]{algorithm2e}
+%\usepackage{algpseudocode}
+%\usepackage{algorithm}
+% \usepackage{rotating}
+% \usepackage{enumitem}
+
+% \usepackage{tkz-graph}
+% \usetikzlibrary{trees}
+% \usetikzlibrary{graphs}
+% \thispagestyle{empty}
+% \usepackage{pgf, tikz}
+% \usetikzlibrary{shapes,arrows}
+% \usepackage[algoruled,longend,plain,linesnumbered]{algorithm2e/algorithm2e}
+%\usepackage[english,algoruled,longend,plain, linesnumbered]{algorithm2e}
+
+
+\newcolumntype {+}{>{\global \let \currentrowstyle \relax}}
+\newcolumntype {^}{>{\currentrowstyle}}
+\newcommand {\rowstyle }[1]{\gdef \currentrowstyle {#1} %
+	#1\ignorespaces
+}
+%Preâmbulos de Definições
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}[section]
+% \newtheorem{exem}{Exemplo}
+% \newtheorem{prova}{Prova}
+\newtheorem{lemma}{Lemma}
+% \newtheorem{coro}{Corolário}
+
+\begin{document}
+
+% \definecolor{amethyst}{rgb}{0.6, 0.4, 0.8}
+% \definecolor{aqua}{rgb}{0.0, 1.0, 1.0}
+% \definecolor{awesome}{rgb}{1.0, 0.13, 0.32}
+% \definecolor{cardinal}{rgb}{0.77, 0.12, 0.23}
+% \definecolor{darkcoral}{rgb}{0.8, 0.36, 0.27}
+ \definecolor{electricpurple}{rgb}{0.75, 0.0, 1.0}
+% \definecolor{falured}{rgb}{0.5, 0.09, 0.09}
+% \definecolor{iris}{rgb}{0.35, 0.31, 0.81}
+% \definecolor{junebud}{rgb}{0.74, 0.85, 0.34}
+% \definecolor{liver}{rgb}{0.33, 0.29, 0.31}
+ \definecolor{mediumcandyapplered}{rgb}{0.89, 0.02, 0.17}
+ \definecolor{green}{RGB}{60,179,113}
+
+
+
+	%%%%%%%%%%%%--------------------------------------------------------------------------------
+	\title{Algorithms and Complexity of the Graphical Traveling Salesman Problem with Release Dates} 
+	\author{Thailsson Clementino de Andrade}{Clementino}
+	\advisor{Prof$^\text{a}$.}{Rosiane de Freitas}{Rodrigues}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	
+	\examiner{Prof.}{XXXXXXXXXXXXXXX}{Dr.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\examiner{Prof$^\text{a}$.}{XXXXXXXXXXXXXX}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\examiner{Prof.}{XXXXXXXXXXXXXXXXXXXXX}{D.Sc.}{Instituto de Computação}{Universidade Federal do Amazonas}
+	\department{IComp}
+	\date{04}{2025}
+	
+\maketitle %página frontal
+%
+%\frontmatter %folha da banca examinadora
+	 %\pagenumbering{roman}
+	 \begin{abstract}
+		% This work addresses the Graphical Traveling Salesman Problem with Release Dates (GTSP-rd), a variation of the
+		%  Traveling Salesman Problem that introduces temporal constraints and solves the problem directly on given graph structures
+		%  instead of transform into a complete graph. We focus on developing 
+		%  polynomial-time algorithms for specific classes of graphs we name as Path-based graphs, which include paths, cycles,
+		%   trees like caterpillars, and subdivided stars. The central aim of this research is to identify structural 
+		%   properties that influence the complexity of GTSP-rd, allowing for the design of more efficient algorithms in these
+		%    graphs. Preliminary results include improvements to existing dynamic programming solutions for GTSP-rd, 
+		%    achieving a linear-time solution for paths with a depot at an extremity when we want to minimize the 
+		%    completion time of routes and an $O(n \log n)$ solution 
+		%    for the same scenario when minimizing the total distance. Furthermore, we present algorithms with complexities
+		%     of $O(n^2)$ and $O(n^2 \log n)$ for a general path graph. These advancements not only reduce the 
+		% 	computational complexity for specific instances but also establish a foundation for exploring the problem 
+		% 	tractability in broader graph classes.
+
+
+	The Traveling Salesman Problem with Release Dates (TSP-rd) introduces temporal constraints to the classic TSP, requiring the 
+	optimization of multiple routes that respect specific release dates for each city. This dissertation addresses the Graphical 
+	Traveling Salesman Problem with Release Dates (GTSP-rd), a variant of TSP-rd where the problem is solved directly on the given
+	 graph instead of transform it in a complete graph. The primary objective is to propose algorithms with lower asymptotic 
+	 computational
+	  complexity for GTSP-rd in specific graph classes, which can be constructed using paths as fundamental components. This work 
+	  provides a review of existing research, for graphs like paths and stars, while explore whether improved polynomial-time solutions
+	   can be achieved for more complex path-based structures.
+
+	As partial contributions, we provide the development of improved dynamic programming algorithms for GTSP-rd, achieving $ O(n) $ and
+	 $O(n^2) $ solutions for minimizing total completion time when the depot is located at an extremity and
+	  when the depot is located anywhere, respectively. 
+	 We also, achieve the upper bounds of $ O(n \log \log n) $ and $ O(n^2 \log \log n) $ solutions for minimizing total distance 
+	 traveled in the same two
+	  scenarios for the depot. These advancements not only reduce the 
+	  computational complexity for specific instances but also establish a foundation for exploring the problem 
+	  tractability in broader graph classes.
+
+		\vspace{2em}
+	 	
+	 	\textbf{Keywords:} algorithms,  dynamic programming, graph theory, paths, polynomial complexity, Travelling Salesman Problem.
+	 \end{abstract}
+	 
+	%  \begin{foreignabstract}
+	%  	This research seeks combinatorial games based on towers, in order to disclose variations and determine their computational complexities.  Some combinatorial games are in the form of one or more towers (or stacks), as in the case of the classic game of the Tower of Hanoi, the best known and most popular, for which there are several applications.  Is it possible to theoretically describe a variation of the classic Tower of Hanoi, which presents different and interesting gameplay?  This is the hypothesis of this work, which we intend to achieve by investigating known variations of the Tower of Hanoi that differ by the structure of the game and/or by inserting/relaxing rules, such as: the Tower of Bucharest, Tower of Oxford and Tower of London.  Thus, as partial results of this dissertation, we have the characterization of these games, proposing those that were not found in the literature, such as algorithms, computational complexity and even graph modeling.  As well as the contribution in the game InCircle and finally, the proposal of a new variation of the Tower of Hanoi, the game Tower of Hanoi-London, exploring its structure, rules, final objective, gameplay, algorithm and graph modeling.
+	 	
+	% 	 \vspace{2em}
+
+	%  	\textbf{Keywords:}   
+	%  \end{foreignabstract}
+	 
+	 
+
+ 
+	\tableofcontents
+ 
+	 \mainmatter
+ 
+\listoffigures
+\listoftables
+%\listofalgorithms
+
+\include{capIntroducao}
+\include{capFundamentacao}
+\include{capProblemDefinition}
+% \include{capMetodologia}
+\include{capResults}
+\include{capConclusao}
+
+
+\phantomsection
+\renewcommand{\bibname}{References}
+\addcontentsline{toc}{chapter}{References} 
+
+\bibliographystyle{apalike} %anterior
+\bibliography{ref}
+
+%\bibliographystyle{unsrt}  %
+%\bibliographystyle{apalike}
+%\bibliographystyle{plainnat}  %atual-doi-url
+%  \bibliographystyle{sbc}
+% \include{apendice}
+%
+% %----------------- anexos, se houver ---------------------------
+% 
+% \include{anexo}
+ 
+\end{document}

@@ -1,0 +1,22 @@
+\begin{frame}{UAV swarms at the edge}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \begin{itemize}\small\setlength{\itemsep}{2pt}
+      \item UAV swarms = networks of \textbf{resource-constrained embedded
+        systems} (Size, Weight, Power --- SWaP).
+      \item \textbf{On-board object detection} already runs on the drone
+        with lightweight detectors (YOLO).
+      \item But \textbf{training} is still centralized: ship all images to
+        a server, train, send the model back.
+    \end{itemize}
+    \vspace{0.3em}
+    \begin{block}{The edge makes centralization infeasible}\small
+      Limited bandwidth, restricted energy, privacy, and operation without
+      a stable Internet link.
+    \end{block}
+    \column{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{auair_dataset}\\
+    {\tiny Top-view frame: dozens of small vehicles per image.}
+  \end{columns}
+\end{frame}
