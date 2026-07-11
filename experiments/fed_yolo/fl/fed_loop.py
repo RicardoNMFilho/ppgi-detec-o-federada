@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Loop federado direto (sem Flower/Ray): FedAvg/FedProx/SCAFFOLD com YOLOv8.
 
-Equivalente matemático a `fed_avg.py`, sem o overhead de actors/serialização.
+Equivalente matemático a `driver.py`, sem o overhead de actors/serialização.
 Uma única instância YOLO é reutilizada: a cada cliente, troca-se o state_dict
 para os pesos globais, treina-se 1 epoch local, extrai-se o state_dict de volta
 e descarta-se o checkpoint em disco. A agregação é média ponderada por
@@ -12,7 +12,10 @@ Hooks de loss (FedProx, SCAFFOLD) são instalados via callback
 trainer já criou seu próprio nn.Module (que substitui o da instância YOLO),
 então patchear `trainer.model.loss` chega ao caminho de execução real.
 
-Uso (mesmos args do fed_avg.py):
+Os helpers (hooks, descoberta de clientes, (de)serialização e agregação) vivem
+em `fed_loop_lib.py`; este arquivo é só o loop principal.
+
+Uso (mesmos args do driver.py):
     python fed_loop.py --exp natural_bysession_K8 --rounds 50 \\
         --local-epochs 1 --batch 64 --eval-on val \\
         --name fedavg_natbs_K8 --seed 0 --algorithm fedavg
@@ -23,107 +26,22 @@ import os
 import shutil
 import time
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Dict, List
 
 import numpy as np
 import torch
 from ultralytics import YOLO
 
+from fed_loop_lib import (
+    aggregate_fedavg,
+    install_global_weights,
+    load_clients,
+    make_fedprox_hook,
+    make_scaffold_hook,
+    state_to_numpy,
+)
+
 FED = Path(os.environ.get("FED", Path(__file__).resolve().parents[1]))
-
-
-# ============================================================
-# Hooks de loss (FedProx, SCAFFOLD)
-# ============================================================
-
-def make_fedprox_hook(w_global: Dict[str, torch.Tensor], mu: float) -> Callable:
-    """Retorna um callback Ultralytics que monkeypatch trainer.model.loss
-    adicionando o termo proximal (mu/2)||w - w_global||^2."""
-    def hook(trainer):
-        orig_loss = trainer.model.loss
-
-        def loss_with_prox(batch, preds=None):
-            base, items = orig_loss(batch, preds)
-            prox = base.new_zeros(())
-            for name, p in trainer.model.named_parameters():
-                if name in w_global:
-                    wg = w_global[name].to(p.device)
-                    prox = prox + ((p - wg) ** 2).sum()
-            return base + (mu / 2.0) * prox, items
-
-        trainer.model.loss = loss_with_prox
-    return hook
-
-
-def make_scaffold_hook(c_k: Dict[str, torch.Tensor],
-                       c_global: Dict[str, torch.Tensor]) -> Callable:
-    """Callback que adiciona termo linear <c_global - c_k, w> à loss local."""
-    def hook(trainer):
-        orig_loss = trainer.model.loss
-
-        def loss_with_scaffold(batch, preds=None):
-            base, items = orig_loss(batch, preds)
-            corr = base.new_zeros(())
-            for name, p in trainer.model.named_parameters():
-                if name in c_k and name in c_global:
-                    delta = (c_global[name].to(p.device)
-                             - c_k[name].to(p.device)).detach()
-                    corr = corr + (delta * p).sum()
-            return base + corr, items
-
-        trainer.model.loss = loss_with_scaffold
-    return hook
-
-
-# ============================================================
-# Cliente: um dicionário, sem classe
-# ============================================================
-
-def load_clients(exp_dir: Path) -> List[Dict]:
-    clients = []
-    for cdir in sorted(exp_dir.glob("client_*")):
-        cid = int(cdir.name.split("_")[1])
-        data_yaml = cdir / "data.yaml"
-        n_train = sum(1 for ln in (cdir / "train.txt").open() if ln.strip())
-        clients.append({"cid": cid, "data_yaml": data_yaml, "n_train": n_train})
-    return clients
-
-
-# ============================================================
-# Loop principal
-# ============================================================
-
-def state_to_numpy(state: Dict[str, torch.Tensor]) -> Dict[str, np.ndarray]:
-    return {k: v.detach().cpu().numpy() for k, v in state.items()}
-
-
-def aggregate_fedavg(client_states: List[Dict[str, np.ndarray]],
-                     client_sizes: List[int]) -> Dict[str, np.ndarray]:
-    """Média ponderada por n_train. Acumulado em float64 p/ estabilidade."""
-    total = sum(client_sizes)
-    weights = [s / total for s in client_sizes]
-    keys = client_states[0].keys()
-    agg = {}
-    for k in keys:
-        ref = client_states[0][k]
-        if ref.dtype.kind in "iu":  # ints (não fazer média de buffers int)
-            agg[k] = client_states[0][k].copy()
-        else:
-            acc = np.zeros_like(ref, dtype=np.float64)
-            for w, cs in zip(weights, client_states):
-                acc += w * cs[k].astype(np.float64)
-            agg[k] = acc.astype(ref.dtype)
-    return agg
-
-
-def install_global_weights(model: YOLO, global_np: Dict[str, np.ndarray]) -> None:
-    """Carrega global_np (dict de numpy) em model.model.state_dict()."""
-    sd = model.model.state_dict()
-    new_sd = {}
-    for k in sd:
-        v = global_np[k]
-        new_sd[k] = torch.from_numpy(v).to(sd[k].device).to(sd[k].dtype)
-    model.model.load_state_dict(new_sd, strict=True)
 
 
 def main():
